@@ -1,0 +1,122 @@
+import type { LayoutStyle, LinkComponent, SectionType } from '../types';
+import type { SiteLocale } from '../i18n';
+import { normalizeSectionType } from '../normalize';
+import { parseSectionData } from '../validators';
+import {
+  BlogPostsSection,
+  ChambersSection,
+  CtaSection,
+  DoctorProfileSection,
+  ExperienceSection,
+  FaqSection,
+  GallerySection,
+  HospitalAffiliationsSection,
+  QualificationsSection,
+  ServicesSection,
+  SpecialtiesSection,
+  TestimonialsSection,
+} from './ContentSections';
+import { HeroSection } from './HeroSection';
+import {
+  AppointmentBookingSection,
+  ContactSection,
+  type BookingChamber,
+} from './InteractiveSections';
+
+export function SectionRenderer({
+  type,
+  data,
+  layoutStyle,
+  linkComponent,
+  websiteId,
+  apiUrl,
+  chambers,
+  specialty,
+  locale,
+  demoSlug,
+}: {
+  type: SectionType | string;
+  data: unknown;
+  layoutStyle?: LayoutStyle;
+  linkComponent?: LinkComponent;
+  websiteId?: string;
+  apiUrl?: string;
+  chambers?: BookingChamber[];
+  specialty?: string | null;
+  locale?: SiteLocale | string | null;
+  demoSlug?: string | null;
+}) {
+  const mapped = normalizeSectionType(String(type));
+  if (!mapped) return null;
+  const safe = parseSectionData(mapped, data);
+
+  switch (mapped) {
+    case 'hero':
+      return (
+        <HeroSection
+          data={safe}
+          layoutStyle={layoutStyle}
+          specialty={specialty}
+          locale={locale}
+          demoSlug={demoSlug}
+        />
+      );
+    case 'doctor-profile':
+      return <DoctorProfileSection data={safe} locale={locale} />;
+    case 'qualifications':
+      return <QualificationsSection data={safe} />;
+    case 'experience':
+      return <ExperienceSection data={safe} />;
+    case 'specialties':
+      return <SpecialtiesSection data={safe} />;
+    case 'services':
+      return <ServicesSection data={safe} />;
+    case 'hospital-affiliations':
+      return <HospitalAffiliationsSection data={safe} />;
+    case 'chambers':
+      return <ChambersSection data={safe} locale={locale} />;
+    case 'appointment-booking':
+      return (
+        <AppointmentBookingSection
+          data={safe}
+          websiteId={websiteId}
+          apiUrl={apiUrl}
+          chambers={chambers}
+          locale={locale}
+        />
+      );
+    case 'testimonials':
+      return <TestimonialsSection data={safe} />;
+    case 'blog-posts':
+      return (
+        <BlogPostsSection
+          data={safe}
+          linkComponent={linkComponent}
+          locale={locale}
+          demoSlug={demoSlug}
+        />
+      );
+    case 'faq':
+      return <FaqSection data={safe} />;
+    case 'gallery':
+      return <GallerySection data={safe} />;
+    case 'contact':
+      return (
+        <ContactSection
+          data={safe}
+          websiteId={websiteId}
+          apiUrl={apiUrl}
+          locale={locale}
+        />
+      );
+    case 'cta':
+      return <CtaSection data={safe} />;
+    default:
+      return null;
+  }
+}
+
+export * from './ContentSections';
+export * from './HeroSection';
+export * from './shared';
+export * from './InteractiveSections';

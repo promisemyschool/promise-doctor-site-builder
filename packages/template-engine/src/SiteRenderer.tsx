@@ -1,0 +1,178 @@
+import './site.css';
+import type {
+  LinkComponent,
+  PageConfig,
+  SectionConfig,
+  SiteRenderModel,
+} from './types';
+import { themeToCssVars } from './theme';
+import { SectionRenderer } from './sections';
+import { MobileBar, SiteFooter, SiteHeader } from './SiteChrome';
+import { getSpecialtyMedia, specialtyMediaKey } from './media';
+import { normalizeLocale } from './i18n';
+import { localizeSiteModel } from './localize';
+
+function DefaultLink({
+  href,
+  children,
+  className,
+  style,
+  ...rest
+}: {
+  href: string;
+  children: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+  'data-active'?: string;
+}) {
+  return (
+    <a href={href} className={className} style={style} {...rest}>
+      {children}
+    </a>
+  );
+}
+
+function sectionsForPage(
+  sections: SectionConfig[],
+  page?: PageConfig,
+): SectionConfig[] {
+  const enabled = sections
+    .filter((s) => s.enabled)
+    .sort((a, b) => a.order - b.order);
+
+  if (!page?.sectionIds?.length) {
+    if (page && !page.isHome && page.slug !== '/') {
+      const slug = page.slug.replace(/^\//, '');
+      if (slug === 'services') {
+        return enabled.filter((s) =>
+          ['services', 'gallery', 'appointment-booking', 'cta'].includes(s.type),
+        );
+      }
+      if (slug === 'about') {
+        return enabled.filter((s) =>
+          [
+            'doctor-profile',
+            'qualifications',
+            'experience',
+            'specialties',
+            'hospital-affiliations',
+          ].includes(s.type),
+        );
+      }
+      if (slug === 'contact') {
+        return enabled.filter((s) =>
+          ['contact', 'chambers', 'appointment-booking', 'cta'].includes(s.type),
+        );
+      }
+      if (slug === 'blog' || slug.startsWith('blog/')) {
+        return enabled.filter((s) => s.type === 'blog-posts');
+      }
+    }
+    return enabled;
+  }
+
+  const map = new Map(enabled.map((s) => [s.id, s]));
+  return page.sectionIds
+    .map((id) => map.get(id))
+    .filter((s): s is SectionConfig => !!s);
+}
+
+function contactPhone(model: SiteRenderModel): string {
+  if (model.contactPhone) return model.contactPhone;
+  const contact = model.sections.find((s) => s.type === 'contact');
+  const phone = contact?.data?.phone;
+  if (typeof phone === 'string' && phone) return phone;
+  const chambers = model.sections.find((s) => s.type === 'chambers');
+  const items = chambers?.data?.items;
+  if (Array.isArray(items) && items[0] && typeof items[0] === 'object') {
+    const first = items[0] as { phone?: string };
+    if (first.phone) return first.phone;
+  }
+  return '';
+}
+
+export function SiteRenderer({
+  model,
+  linkComponent,
+}: {
+  model: SiteRenderModel;
+  linkComponent?: LinkComponent;
+}) {
+  const Link = linkComponent || DefaultLink;
+  const localized = localizeSiteModel(model);
+  const currentPath = localized.currentPath || '/';
+  const isBlogPost = /^\/blog\/[^/]+/.test(currentPath);
+  const locale = normalizeLocale(localized.locale);
+  const media = getSpecialtyMedia(localized.specialtyName);
+
+  const page =
+    localized.pages.find((p) => {
+      if (p.isHome || p.slug === '/') return currentPath === '/' || currentPath === '';
+      return (
+        currentPath === p.slug ||
+        currentPath === `${p.slug}/` ||
+        currentPath.startsWith(`${p.slug}/`)
+      );
+    }) ||
+    localized.pages.find((p) => p.isHome) ||
+    localized.pages[0];
+
+  const sections = isBlogPost ? [] : sectionsForPage(localized.sections, page);
+  const cssVars = themeToCssVars(localized.theme);
+  const phone = contactPhone(localized);
+  const framed: SiteRenderModel = {
+    ...localized,
+    locale,
+    logoUrl: localized.logoUrl,
+  };
+
+  return (
+    <div
+      className="ds-site-root"
+      style={cssVars}
+      lang={locale}
+      data-specialty={specialtyMediaKey(localized.specialtyName)}
+      data-layout={localized.layoutStyle || 'split-hero'}
+    >
+      <SiteHeader model={framed} />
+      <main>
+        {localized.blogPost ? (
+          <article className="ds-wrap ds-main">
+            <p style={{ color: 'var(--ds-muted)', fontSize: '0.9rem' }}>
+              {localized.blogPost.publishedAt
+                ? new Date(localized.blogPost.publishedAt).toLocaleDateString(
+                    locale === 'bn' ? 'bn-BD' : 'en-GB',
+                  )
+                : ''}
+            </p>
+            <h1>{localized.blogPost.title}</h1>
+            {localized.blogPost.excerpt ? (
+              <p style={{ color: 'var(--ds-muted)' }}>{localized.blogPost.excerpt}</p>
+            ) : null}
+            <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.75 }}>
+              {localized.blogPost.content}
+            </div>
+          </article>
+        ) : (
+          sections.map((section) => (
+            <SectionRenderer
+              key={section.id}
+              type={section.type}
+              data={section.data}
+              layoutStyle={localized.layoutStyle}
+              linkComponent={Link}
+              websiteId={localized.websiteId}
+              apiUrl={localized.apiUrl}
+              chambers={localized.chambers}
+              specialty={localized.specialtyName}
+              locale={locale}
+              demoSlug={localized.demoSlug}
+            />
+          ))
+        )}
+      </main>
+      <SiteFooter model={framed} phone={phone} />
+      <MobileBar phone={phone} locale={locale} />
+    </div>
+  );
+}

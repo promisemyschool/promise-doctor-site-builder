@@ -1,0 +1,289 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
+import { DataSource, In, Not, Repository } from 'typeorm';
+import { Appointment } from './entities/appointment.entity';
+import { AppointmentStatusHistory } from './entities/appointment-status-history.entity';
+import { AppointmentStatus } from './entities/appointment-status.enum';
+import { Chamber } from '../chambers/entities/chamber.entity';
+import { ChamberSchedule } from '../chambers/entities/chamber-schedule.entity';
+import { Website } from '../websites/entities/website.entity';
+import { TenantContextService } from '../../common/services/tenant-context.service';
+import { AuthUser } from '../../common/decorators/current-user.decorator';
+import { QUEUE_EMAIL } from '../queues/queues.constants';
+import type { EmailJobPayload } from '../queues/email.processor';
+import {
+  CreatePublicAppointmentDto,
+  RescheduleAppointmentDto,
+} from './dto/appointment.dto';
+import { WebsiteStatus } from '../websites/entities/website-status.enum';
+
+@Injectable()
+export class AppointmentsService {
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly tenantContext: TenantContextService,
+    @InjectQueue(QUEUE_EMAIL)
+    private readonly emailQueue: Queue<EmailJobPayload>,
+    @InjectRepository(Appointment)
+    private readonly appointmentsRepo: Repository<Appointment>,
+    @InjectRepository(Chamber)
+    private readonly chambersRepo: Repository<Chamber>,
+    @InjectRepository(ChamberSchedule)
+    private readonly schedulesRepo: Repository<ChamberSchedule>,
+    @InjectRepository(Website)
+    private readonly websitesRepo: Repository<Website>,
+  ) {}
+
+  async listForDoctor(user: AuthUser) {
+    const ctx = await this.tenantContext.requireDoctorTenant(user);
+    return this.appointmentsRepo.find({
+      where: { tenantId: ctx.tenantId },
+      relations: { chamber: true },
+      order: { scheduledDate: 'DESC', startTime: 'DESC' },
+    });
+  }
+
+  private normalizeTime(t: string): string {
+    return t.length === 5 ? `${t}:00` : t;
+  }
+
+  private addMinutes(time: string, minutes: number): string {
+    const [h, m] = this.normalizeTime(time).split(':').map(Number);
+    const total = h * 60 + m + minutes;
+    const hh = Math.floor(total / 60) % 24;
+    const mm = total % 60;
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`;
+  }
+
+  private timeToMinutes(time: string): number {
+    const [h, m] = this.normalizeTime(time).split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  async getAvailableSlots(websiteId: string, chamberId: string, date: string) {
+    const website = await this.websitesRepo.findOne({
+      where: { id: websiteId, status: WebsiteStatus.PUBLISHED },
+    });
+    if (!website) throw new NotFoundException('Website not found');
+
+    const chamber = await this.chambersRepo.findOne({
+      where: {
+        id: chamberId,
+        doctorId: website.doctorId,
+        isActive: true,
+      },
+    });
+    if (!chamber) throw new NotFoundException('Chamber not found');
+
+    const dayOfWeek = new Date(`${date}T00:00:00`).getDay();
+    const schedule = await this.schedulesRepo.findOne({
+      where: { chamberId, dayOfWeek },
+    });
+    if (!schedule || schedule.isClosed) {
+      return { date, chamberId, slots: [] as string[] };
+    }
+
+    const duration = chamber.appointmentDurationMinutes || 30;
+    const open = this.timeToMinutes(schedule.openTime);
+    const close = this.timeToMinutes(schedule.closeTime);
+    const allSlots: string[] = [];
+    for (let t = open; t + duration <= close; t += duration) {
+      const hh = String(Math.floor(t / 60)).padStart(2, '0');
+      const mm = String(t % 60).padStart(2, '0');
+      allSlots.push(`${hh}:${mm}`);
+    }
+
+    const booked = await this.appointmentsRepo.find({
+      where: {
+        chamberId,
+        scheduledDate: date,
+        status: Not(
+          In([AppointmentStatus.CANCELLED, AppointmentStatus.REJECTED]),
+        ),
+      },
+    });
+    const bookedStarts = new Set(
+      booked.map((b) => this.normalizeTime(b.startTime).slice(0, 5)),
+    );
+
+    return {
+      date,
+      chamberId,
+      slots: allSlots.filter((s) => !bookedStarts.has(s)),
+    };
+  }
+
+  async createPublic(websiteId: string, dto: CreatePublicAppointmentDto) {
+    const website = await this.websitesRepo.findOne({
+      where: { id: websiteId, status: WebsiteStatus.PUBLISHED },
+    });
+    if (!website) throw new NotFoundException('Website not found');
+
+    const startTime = this.normalizeTime(dto.startTime);
+
+    return this.dataSource.transaction(async (manager) => {
+      // Lock chamber row to serialize bookings
+      await manager.query(
+        `SELECT id FROM chambers WHERE id = $1 FOR UPDATE`,
+        [dto.chamberId],
+      );
+
+      const chamber = await manager.findOne(Chamber, {
+        where: {
+          id: dto.chamberId,
+          doctorId: website.doctorId,
+          isActive: true,
+        },
+      });
+      if (!chamber) throw new BadRequestException('Invalid chamber');
+
+      const endTime = this.addMinutes(
+        startTime,
+        chamber.appointmentDurationMinutes || 30,
+      );
+
+      const clash = await manager
+        .createQueryBuilder(Appointment, 'a')
+        .where('a.chamber_id = :chamberId', { chamberId: dto.chamberId })
+        .andWhere('a.scheduled_date = :date', { date: dto.scheduledDate })
+        .andWhere('a.start_time = :startTime', { startTime })
+        .andWhere('a.status NOT IN (:...excluded)', {
+          excluded: [
+            AppointmentStatus.CANCELLED,
+            AppointmentStatus.REJECTED,
+          ],
+        })
+        .getOne();
+
+      if (clash) {
+        throw new ConflictException('Slot already booked');
+      }
+
+      let appointment: Appointment;
+      try {
+        appointment = await manager.save(
+          manager.create(Appointment, {
+            tenantId: website.tenantId,
+            websiteId: website.id,
+            doctorId: website.doctorId,
+            chamberId: dto.chamberId,
+            patientName: dto.patientName,
+            patientPhone: dto.patientPhone,
+            patientEmail: dto.patientEmail ?? null,
+            scheduledDate: dto.scheduledDate,
+            startTime,
+            endTime,
+            status: AppointmentStatus.REQUESTED,
+            notes: dto.notes ?? null,
+          }),
+        );
+      } catch {
+        throw new ConflictException('Slot already booked');
+      }
+
+      await manager.save(
+        manager.create(AppointmentStatusHistory, {
+          appointmentId: appointment.id,
+          fromStatus: null,
+          toStatus: AppointmentStatus.REQUESTED,
+          changedByUserId: null,
+          note: 'Public booking',
+        }),
+      );
+
+      if (dto.patientEmail) {
+        await this.emailQueue.add('appointment-created', {
+          to: dto.patientEmail,
+          subject: 'Appointment request received',
+          body: `Your appointment request for ${dto.scheduledDate} at ${startTime} has been received.`,
+          meta: { appointmentId: appointment.id },
+        });
+      }
+
+      return appointment;
+    });
+  }
+
+  private async transition(
+    user: AuthUser,
+    id: string,
+    toStatus: AppointmentStatus,
+    note?: string,
+    patch?: Partial<Appointment>,
+  ) {
+    const ctx = await this.tenantContext.requireDoctorTenant(user);
+    return this.dataSource.transaction(async (manager) => {
+      const appointment = await manager.findOne(Appointment, {
+        where: { id, tenantId: ctx.tenantId },
+      });
+      if (!appointment) throw new NotFoundException('Appointment not found');
+
+      const fromStatus = appointment.status;
+      Object.assign(appointment, patch ?? {});
+      appointment.status = toStatus;
+      await manager.save(appointment);
+
+      await manager.save(
+        manager.create(AppointmentStatusHistory, {
+          appointmentId: appointment.id,
+          fromStatus,
+          toStatus,
+          changedByUserId: user.id,
+          note: note ?? null,
+        }),
+      );
+
+      return appointment;
+    });
+  }
+
+  accept(user: AuthUser, id: string, note?: string) {
+    return this.transition(user, id, AppointmentStatus.ACCEPTED, note);
+  }
+
+  reject(user: AuthUser, id: string, note?: string) {
+    return this.transition(user, id, AppointmentStatus.REJECTED, note);
+  }
+
+  cancel(user: AuthUser, id: string, note?: string) {
+    return this.transition(user, id, AppointmentStatus.CANCELLED, note);
+  }
+
+  async reschedule(
+    user: AuthUser,
+    id: string,
+    dto: RescheduleAppointmentDto,
+  ) {
+    const startTime = this.normalizeTime(dto.startTime);
+    const ctx = await this.tenantContext.requireDoctorTenant(user);
+    const existing = await this.appointmentsRepo.findOne({
+      where: { id, tenantId: ctx.tenantId },
+      relations: { chamber: true },
+    });
+    if (!existing) throw new NotFoundException('Appointment not found');
+
+    const endTime = this.addMinutes(
+      startTime,
+      existing.chamber?.appointmentDurationMinutes || 30,
+    );
+
+    return this.transition(
+      user,
+      id,
+      AppointmentStatus.RESCHEDULED,
+      dto.note,
+      {
+        scheduledDate: dto.scheduledDate,
+        startTime,
+        endTime,
+      },
+    );
+  }
+}
