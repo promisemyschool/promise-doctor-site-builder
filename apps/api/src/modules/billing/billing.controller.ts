@@ -7,14 +7,20 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { BillingService } from './billing.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import { CreatePlanDto, UpdatePlanDto } from './dto/plan.dto';
+import { CheckoutDto } from './dto/checkout.dto';
 
 @ApiTags('billing')
 @Controller()
@@ -25,6 +31,38 @@ export class BillingController {
   @ApiOperation({ summary: 'List active subscription plans' })
   listPlans() {
     return this.billingService.listPlans();
+  }
+
+  @Get('billing/subscription')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('DOCTOR_OWNER', 'DOCTOR_STAFF')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Current tenant subscription and publish eligibility' })
+  current(@CurrentUser() user: AuthUser) {
+    return this.billingService.getCurrentSubscription(user);
+  }
+
+  @Post('billing/checkout')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('DOCTOR_OWNER')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Start a bKash checkout for a paid plan' })
+  checkout(@CurrentUser() user: AuthUser, @Body() dto: CheckoutDto) {
+    return this.billingService.checkout(user, dto);
+  }
+
+  @Get('billing/bkash/callback')
+  @ApiOperation({ summary: 'bKash callback: execute payment and activate plan' })
+  async bkashCallback(
+    @Query('paymentID') paymentID: string,
+    @Query('status') status: string,
+    @Res() res: Response,
+  ) {
+    const redirectTo = await this.billingService.executeBkashCallback(
+      paymentID,
+      status,
+    );
+    return res.redirect(redirectTo);
   }
 
   @Get('admin/subscription-plans')

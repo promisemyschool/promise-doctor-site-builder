@@ -24,6 +24,7 @@ import {
   SetPrimaryDomainDto,
   UpdatePageDto,
   UpdateSectionsDto,
+  UpdateSettingsDto,
   UpdateThemeDto,
   UpdateWebsiteDto,
   VerifyDomainDto,
@@ -101,6 +102,27 @@ export class WebsitesController {
     @Body() dto: UpdateThemeDto,
   ) {
     return this.websitesService.updateTheme(user, id, dto);
+  }
+
+  @Get('websites/:id/settings')
+  @Roles('DOCTOR_OWNER', 'DOCTOR_STAFF')
+  @ApiOperation({ summary: 'Get website settings' })
+  getSettings(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.websitesService.getSettings(user, id);
+  }
+
+  @Patch('websites/:id/settings')
+  @Roles('DOCTOR_OWNER')
+  @ApiOperation({ summary: 'Update website settings' })
+  updateSettings(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateSettingsDto,
+  ) {
+    return this.websitesService.updateSettings(user, id, dto);
   }
 
   @Get('websites/:id/pages')

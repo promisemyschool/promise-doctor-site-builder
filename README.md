@@ -12,13 +12,29 @@ Multi-tenant SaaS platform for doctors to create, customize, publish, and manage
 | Environment | Status | Location |
 |---|---|---|
 | Local development | Running | `/Volumes/Projects/RND/doctor-website-platform` on this machine |
-| Contabo production | Not deployed yet | Target path: `/var/www/doctor-website-platform` |
+| Contabo production | Running | `/var/www/doctor-website-platform` on `193.187.129.235` |
 
-Until the Contabo deploy is complete, use the local URLs below.
+`doctorsite.app` DNS is not pointed at this server yet, so production currently uses the Contabo IP and ports below.
 
 ## Portals and credentials
 
 Sign in at `/login`. New doctors can create an account at `/register`.
+
+### Contabo production URLs
+
+| Portal | URL | Account |
+|---|---|---|
+| Marketing site | http://193.187.129.235:3000 | Public |
+| Sign in | http://193.187.129.235:3000/login | See accounts below |
+| Doctor registration | http://193.187.129.235:3000/register | Create your own doctor account |
+| Doctor portal | http://193.187.129.235:3000/dashboard | Demo doctor |
+| Admin portal | http://193.187.129.235:3000/admin | Super admin |
+| Template demos | http://193.187.129.235:3000/site-demo/cardiology-01 | Public, no login |
+| Draft preview | http://193.187.129.235:3000/preview/{websiteId} | Logged-in site owner |
+| API | http://193.187.129.235:4000/v1 | Bearer token after login |
+| Health | http://193.187.129.235:4000/v1/health | Public |
+
+Production uses PostgreSQL and Redis on the Contabo host (`127.0.0.1`). PM2 processes: `doctorsite-api`, `doctorsite-web`.
 
 ### Local URLs
 
@@ -58,6 +74,7 @@ Override the seeded values with `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED
 - `/dashboard/services` — services
 - `/dashboard/appointments` — appointments
 - `/dashboard/blog` — blog
+- `/dashboard/billing` — plans and bKash checkout
 - `/dashboard/settings` — settings
 
 ### Admin portal pages
@@ -74,7 +91,7 @@ Override the seeded values with `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED
 - Demo doctor: `http://ayesha-cardiology.doctorsite.localhost:3000`
 - Template demos: `/site-demo/{specialty}-0{1-6}` such as `/site-demo/cardiology-01`
 
-There are 36 templates: 6 specialties × 6 layouts.
+There are 78 templates: 13 specialties × 6 layouts.
 
 ## Stack
 
@@ -115,10 +132,10 @@ pnpm dev
 
 The production target is Contabo, installed under `/var/www/doctor-website-platform`, using **nvm only**. Do not paste server passwords, SSH private keys, or database secrets into chat, issues, or this README.
 
-Share deploy access securely with one of these methods:
+Share deploy access securely with one of these methods. Do not paste the root password into chat.
 
-1. **Preferred:** add this machine's deploy public key to the Contabo user's `authorized_keys`, then put only host, user, port, and key path in the gitignored file `.deploy/contabo.env`.
-2. Write SSH and database secrets into `.deploy/contabo.env` on this machine. That file is gitignored.
+1. **Preferred:** SSH into Contabo yourself and add this machine's deploy public key to `authorized_keys`.
+2. Write the root password only into the gitignored file `.deploy/contabo.env` as `CONTABO_SSH_PASSWORD`, then run `bash scripts/install-contabo-ssh-key.sh`. After the key works, clear the password from that file.
 
 Copy the template first:
 
@@ -136,7 +153,7 @@ CONTABO_SSH_KEY=$HOME/.ssh/doctorsite-contabo
 DEPLOY_PATH=/var/www/doctor-website-platform
 ```
 
-After the server is reachable, deploy with nvm on the Contabo host. The live URL and updated portal addresses will be recorded in this README after deploy.
+The live Contabo deployment uses nvm Node 24.12.0, pnpm, and PM2 under `/var/www/doctor-website-platform`. Production `DATABASE_HOST` and `REDIS_HOST` are `127.0.0.1` on that server. Live portal URLs are listed above.
 
 ## Workspace layout
 

@@ -10,7 +10,11 @@ import { User } from '../../modules/users/entities/user.entity';
 import { UserRole } from '../../modules/roles/entities/user-role.entity';
 import { Specialty } from '../../modules/specialties/entities/specialty.entity';
 import { SubscriptionPlan } from '../../modules/billing/entities/subscription-plan.entity';
-import { PlanCode } from '../../modules/billing/entities/billing.enums';
+import { Subscription } from '../../modules/billing/entities/subscription.entity';
+import {
+  PlanCode,
+  SubscriptionStatus,
+} from '../../modules/billing/entities/billing.enums';
 import { Template } from '../../modules/templates/entities/template.entity';
 import {
   TemplateFamily,
@@ -92,6 +96,7 @@ const SPECIALTIES = [
   'Oncologist',
   'Ophthalmologist',
   'ENT Specialist',
+  'General Surgeon',
 ];
 
 function slugify(name: string): string {
@@ -101,61 +106,61 @@ function slugify(name: string): string {
     .replace(/(^-|-$)/g, '');
 }
 
+const ALL_PLAN_FEATURES = [
+  'All templates',
+  'Custom domain',
+  'Unlimited blog',
+  'Unlimited chambers',
+  'WhatsApp CTA',
+  'Analytics',
+  'Bilingual content',
+  'Advanced SEO',
+  'Staff seats',
+  'Priority support',
+];
+
+const ALL_PLAN_LIMITS = {
+  websites: -1,
+  customDomains: -1,
+  blogPosts: -1,
+  chambers: -1,
+  removeBranding: true,
+  staffSeats: -1,
+};
+
 const PLANS = [
   {
     code: PlanCode.FREE,
     name: 'Free',
     priceMonthly: '0',
     priceYearly: '0',
-    features: ['1 website', 'Subdomain only', 'Basic template', 'Appointments'],
+    features: ['Draft website'],
     limits: {
       websites: 1,
       customDomains: 0,
-      blogPosts: 5,
+      blogPosts: 0,
       chambers: 1,
       removeBranding: false,
     },
+    isActive: false,
   },
   {
     code: PlanCode.PROFESSIONAL,
-    name: 'Professional',
+    name: 'DoctorSite',
     priceMonthly: '1499',
     priceYearly: '14990',
-    features: [
-      'Custom domain',
-      'All templates',
-      'Unlimited blog',
-      'WhatsApp CTA',
-      'Analytics',
-    ],
-    limits: {
-      websites: 1,
-      customDomains: 1,
-      blogPosts: -1,
-      chambers: 5,
-      removeBranding: true,
-    },
+    features: ALL_PLAN_FEATURES,
+    limits: ALL_PLAN_LIMITS,
+    isActive: true,
   },
   {
     code: PlanCode.PREMIUM,
     name: 'Premium',
     priceMonthly: '2999',
     priceYearly: '29990',
-    features: [
-      'Multiple chambers',
-      'Priority support',
-      'Advanced SEO',
-      'Bilingual',
-      'Staff seats',
-    ],
-    limits: {
-      websites: 3,
-      customDomains: 3,
-      blogPosts: -1,
-      chambers: -1,
-      removeBranding: true,
-      staffSeats: 5,
-    },
+    features: ALL_PLAN_FEATURES,
+    limits: ALL_PLAN_LIMITS,
+    isActive: false,
   },
 ];
 
@@ -165,7 +170,14 @@ const FAMILY_SPECIALTY: Record<TemplateFamily, string[]> = {
   [TemplateFamily.PEDIATRICS]: ['pediatrician'],
   [TemplateFamily.GYNECOLOGY]: ['gynecologist'],
   [TemplateFamily.ORTHOPEDIC]: ['orthopedic-surgeon'],
-  [TemplateFamily.MEDICINE]: ['medicine-specialist', 'general-physician'],
+  [TemplateFamily.MEDICINE]: ['medicine-specialist'],
+  [TemplateFamily.GENERAL]: ['general-physician'],
+  [TemplateFamily.DENTAL]: ['dentist'],
+  [TemplateFamily.SURGERY]: ['general-surgeon'],
+  [TemplateFamily.OPHTHALMOLOGY]: ['ophthalmologist'],
+  [TemplateFamily.PSYCHIATRY]: ['psychiatrist'],
+  [TemplateFamily.ENT]: ['ent-specialist'],
+  [TemplateFamily.NEUROLOGY]: ['neurologist'],
 };
 
 type SpecialtyTemplateSeed = {
@@ -311,21 +323,34 @@ async function run() {
       if (!existing) {
         existing = await planRepo.save(planRepo.create(plan));
         console.log(`Created plan ${plan.code}`);
+      } else if (plan.code === PlanCode.PROFESSIONAL) {
+        existing.isActive = true;
+        existing.currency = 'BDT';
+        existing.limits = ALL_PLAN_LIMITS;
+        if (!existing.features?.length) existing.features = plan.features;
+        await planRepo.save(existing);
       } else {
-        Object.assign(existing, {
-          name: plan.name,
-          priceMonthly: plan.priceMonthly,
-          priceYearly: plan.priceYearly,
-          features: plan.features,
-          limits: plan.limits,
-          isActive: true,
-          currency: 'BDT',
-        });
+        existing.isActive = false;
         await planRepo.save(existing);
       }
     }
 
-    // 36 templates: 6 families × 6 layouts
+    const paidPlan = await planRepo.findOne({
+      where: { code: PlanCode.PROFESSIONAL },
+    });
+    const premiumPlan = await planRepo.findOne({
+      where: { code: PlanCode.PREMIUM },
+    });
+    if (paidPlan && premiumPlan) {
+      await queryRunner.manager
+        .createQueryBuilder()
+        .update(Subscription)
+        .set({ planId: paidPlan.id })
+        .where('plan_id = :premiumId', { premiumId: premiumPlan.id })
+        .execute();
+    }
+
+    // 78 templates: 13 families × 6 layouts
     const templateRepo = queryRunner.manager.getRepository(Template);
     const allSpecialties = await specialtyRepo.find();
     const specialtyBySlug = new Map(allSpecialties.map((s) => [s.slug, s]));
@@ -554,6 +579,7 @@ async function seedDemoDoctor(
     {
       name: 'Dhanmondi chamber',
       address: 'Road 8, Dhanmondi, Dhaka · Floor 2, Room 205',
+      mapsUrl: 'Road 8, Dhanmondi, Dhaka',
       phone: '+8801700000001',
       days: [6, 1, 3],
       openTime: '17:00:00',
@@ -562,6 +588,7 @@ async function seedDemoDoctor(
     {
       name: 'Uttara chamber',
       address: 'Road 7, Sector 4, Uttara, Dhaka · Floor 3, Room 302',
+      mapsUrl: 'Road 7, Sector 4, Uttara, Dhaka',
       phone: '+8801700000002',
       days: [0, 2, 4],
       openTime: '16:00:00',
@@ -581,7 +608,7 @@ async function seedDemoDoctor(
           hospitalName: 'Ayesha Cardiology',
           address: seed.address,
           city: 'Dhaka',
-          mapsUrl: null,
+          mapsUrl: seed.mapsUrl,
           phone: seed.phone,
           consultationFee: '1500.00',
           appointmentDurationMinutes: 30,
@@ -599,8 +626,9 @@ async function seedDemoDoctor(
           }),
         );
       }
-    } else if (chamber.address !== seed.address) {
+    } else if (chamber.address !== seed.address || !chamber.mapsUrl) {
       chamber.address = seed.address;
+      chamber.mapsUrl = seed.mapsUrl;
       await manager.save(chamber);
     }
   }
@@ -784,6 +812,37 @@ async function seedDemoDoctor(
     }),
   );
   console.log('Demo doctor website published at ayesha-cardiology.doctorsite.localhost');
+
+  const professional = await manager.findOne(SubscriptionPlan, {
+    where: { code: PlanCode.PROFESSIONAL },
+  });
+  if (professional) {
+    const now = new Date();
+    const periodEnd = new Date(now);
+    periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+    let subscription = await manager.findOne(Subscription, {
+      where: { tenantId: tenant.id },
+      order: { currentPeriodEnd: 'DESC' },
+    });
+    if (!subscription) {
+      subscription = manager.create(Subscription, {
+        tenantId: tenant.id,
+        planId: professional.id,
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodStart: now,
+        currentPeriodEnd: periodEnd,
+        cancelAt: null,
+      });
+    } else {
+      subscription.planId = professional.id;
+      subscription.status = SubscriptionStatus.ACTIVE;
+      subscription.currentPeriodStart = now;
+      subscription.currentPeriodEnd = periodEnd;
+      subscription.cancelAt = null;
+    }
+    await manager.save(subscription);
+    console.log('Demo doctor professional subscription is active');
+  }
 }
 
 void run();

@@ -123,5 +123,10 @@ export function normalizeApiPage(raw: Record<string, unknown>): PageConfig {
     isHome: Boolean(raw.isHome) || slug === 'home' || path === '/',
     seoTitle: (raw.seoTitle as string) || undefined,
     seoDescription: (raw.seoDescription as string) || undefined,
+    featuredImageUrl: (raw.featuredImageUrl as string) || undefined,
+    ogImage: (raw.ogImage as string) || undefined,
+    heading: (raw.heading as string) || undefined,
+    content: (raw.content as string) || undefined,
+    showInNav: raw.showInNav !== false,
   };
 }

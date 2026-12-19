@@ -12,6 +12,7 @@ import { WebsitesService } from './websites.service';
 import { WebsitesController } from './websites.controller';
 import { QueuesModule } from '../queues/queues.module';
 import { RedisModule } from '../../redis/redis.module';
+import { BillingModule } from '../billing/billing.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { RedisModule } from '../../redis/redis.module';
     ]),
     QueuesModule,
     RedisModule,
+    BillingModule,
   ],
   controllers: [WebsitesController],
   providers: [WebsitesService],

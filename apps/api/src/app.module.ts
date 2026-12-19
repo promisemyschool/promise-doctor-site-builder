@@ -25,6 +25,8 @@ import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { BlogModule } from './modules/blog/blog.module';
 import { BillingModule } from './modules/billing/billing.module';
 import { PublicModule } from './modules/public/public.module';
+import { MediaModule } from './modules/media/media.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
 
 @Module({
   imports: [
@@ -65,6 +67,8 @@ import { PublicModule } from './modules/public/public.module';
     BlogModule,
     BillingModule,
     PublicModule,
+    MediaModule,
+    AnalyticsModule,
   ],
 })
 export class AppModule {}

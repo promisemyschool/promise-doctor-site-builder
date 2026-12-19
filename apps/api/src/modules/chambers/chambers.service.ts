@@ -3,6 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Chamber } from './entities/chamber.entity';
 import { ChamberSchedule } from './entities/chamber-schedule.entity';
+import { Website } from '../websites/entities/website.entity';
+import { WebsiteDomain } from '../websites/entities/website-domain.entity';
+import { RedisService } from '../../redis/redis.service';
 import { TenantContextService } from '../../common/services/tenant-context.service';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import {
@@ -20,7 +23,30 @@ export class ChambersService {
     private readonly chambersRepo: Repository<Chamber>,
     @InjectRepository(ChamberSchedule)
     private readonly schedulesRepo: Repository<ChamberSchedule>,
+    @InjectRepository(Website)
+    private readonly websitesRepo: Repository<Website>,
+    @InjectRepository(WebsiteDomain)
+    private readonly domainsRepo: Repository<WebsiteDomain>,
+    private readonly redis: RedisService,
   ) {}
+
+  private async invalidateDoctorSites(doctorId: string) {
+    const websites = await this.websitesRepo.find({ where: { doctorId } });
+    for (const website of websites) {
+      const domains = await this.domainsRepo.find({
+        where: { websiteId: website.id },
+      });
+      try {
+        await this.redis.del(`site:payload:${website.id}`);
+        await this.redis.deleteByPrefix(`site:page:${website.id}:`);
+        for (const domain of domains) {
+          await this.redis.del(`site:host:${domain.hostname}`);
+        }
+      } catch {
+        // ignore cache errors
+      }
+    }
+  }
 
   async list(user: AuthUser) {
     const ctx = await this.tenantContext.requireDoctorTenant(user);
@@ -64,10 +90,12 @@ export class ChambersService {
         }
       }
 
-      return manager.findOneOrFail(Chamber, {
+      const saved = await manager.findOneOrFail(Chamber, {
         where: { id: chamber.id },
         relations: { schedules: true },
       });
+      await this.invalidateDoctorSites(ctx.doctorId);
+      return saved;
     });
   }
 
@@ -95,7 +123,9 @@ export class ChambersService {
         : {}),
       ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
     });
-    return this.chambersRepo.save(chamber);
+    const saved = await this.chambersRepo.save(chamber);
+    await this.invalidateDoctorSites(ctx.doctorId);
+    return saved;
   }
 
   async remove(user: AuthUser, id: string) {
@@ -105,6 +135,7 @@ export class ChambersService {
     });
     if (!chamber) throw new NotFoundException('Chamber not found');
     await this.chambersRepo.remove(chamber);
+    await this.invalidateDoctorSites(ctx.doctorId);
     return { deleted: true };
   }
 
@@ -132,10 +163,12 @@ export class ChambersService {
           }),
         );
       }
-      return manager.findOneOrFail(Chamber, {
+      const saved = await manager.findOneOrFail(Chamber, {
         where: { id },
         relations: { schedules: true },
       });
+      await this.invalidateDoctorSites(ctx.doctorId);
+      return saved;
     });
   }
 }

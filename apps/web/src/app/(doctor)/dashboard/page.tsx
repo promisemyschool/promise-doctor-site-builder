@@ -127,6 +127,10 @@ export default function DoctorDashboardPage() {
               done={!!website?.templateId}
               label="Choose a website template"
             />
+            <ChecklistItem
+              done={published}
+              label="Purchase a plan with bKash to publish"
+            />
             <ChecklistItem done={!!published} label="Publish on subdomain" />
           </CardContent>
         </Card>

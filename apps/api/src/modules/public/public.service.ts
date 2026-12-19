@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
 import { Website } from '../websites/entities/website.entity';
@@ -20,12 +21,16 @@ import {
 } from '../websites/entities/website-status.enum';
 import { BlogPostStatus } from '../blog/entities/blog-status.enum';
 import { RedisService } from '../../redis/redis.service';
+import { AnalyticsService } from '../analytics/analytics.service';
 import { ContactDto } from './dto/public.dto';
+import { decryptSecret } from '../../common/crypto/secret-box';
 
 @Injectable()
 export class PublicService {
   constructor(
     private readonly redis: RedisService,
+    private readonly analytics: AnalyticsService,
+    private readonly config: ConfigService,
     @InjectRepository(Website)
     private readonly websitesRepo: Repository<Website>,
     @InjectRepository(WebsiteDomain)
@@ -53,6 +58,20 @@ export class PublicService {
     @InjectRepository(AuditLog)
     private readonly auditRepo: Repository<AuditLog>,
   ) {}
+
+  private resolveMapsApiKey(encrypted: string | null | undefined) {
+    const fallback = this.config.get<string>('maps.apiKey') || null;
+    if (!encrypted) return fallback;
+    const secret =
+      this.config.get<string>('security.dataEncryptionKey') ||
+      this.config.get<string>('jwt.accessSecret') ||
+      '';
+    try {
+      return decryptSecret(encrypted, secret) || fallback;
+    } catch {
+      return fallback;
+    }
+  }
 
   private normalizeHost(host: string): string {
     return host
@@ -90,9 +109,27 @@ export class PublicService {
     });
     if (!website) throw new NotFoundException('Website not published');
 
-    const payload = await this.buildPublishedPayload(website.id);
+    const payload = await this.loadPublishedPayload(website.id);
     try {
-      await this.redis.set(cacheKey, JSON.stringify(payload), 60);
+      await this.redis.set(cacheKey, JSON.stringify(payload), 300);
+    } catch {
+      // ignore
+    }
+    return payload;
+  }
+
+  private async loadPublishedPayload(websiteId: string) {
+    const payloadKey = `site:payload:${websiteId}`;
+    try {
+      const cached = await this.redis.get(payloadKey);
+      if (cached) return JSON.parse(cached);
+    } catch {
+      // cache miss / redis down
+    }
+
+    const payload = await this.buildPublishedPayload(websiteId);
+    try {
+      await this.redis.set(payloadKey, JSON.stringify(payload), 300);
     } catch {
       // ignore
     }
@@ -157,6 +194,10 @@ export class PublicService {
       }),
     ]);
 
+    const measurementId = await this.analytics.measurementIdForWebsite(
+      website.id,
+    );
+
     return {
       website: {
         id: website.id,
@@ -169,6 +210,9 @@ export class PublicService {
         theme: website.theme,
         publishedConfig: website.publishedConfig,
         publishedAt: website.publishedAt,
+      },
+      analytics: {
+        measurementId,
       },
       doctor: doctor
         ? {
@@ -196,7 +240,23 @@ export class PublicService {
       pages,
       sections,
       navigation,
-      settings,
+      settings: settings
+        ? {
+            whatsappNumber: settings.whatsappNumber,
+            whatsappEnabled: settings.whatsappEnabled,
+            mapsEnabled: settings.mapsEnabled !== false,
+            mapsApiKey: this.resolveMapsApiKey(settings.mapsApiKeyEnc),
+            phone: settings.phone,
+            email: settings.email,
+            showBranding: settings.showBranding,
+            locale: settings.locale,
+            bilingualEnabled: settings.bilingualEnabled,
+            customCss: settings.customCss,
+          }
+        : {
+            mapsEnabled: true,
+            mapsApiKey: this.resolveMapsApiKey(null),
+          },
       services,
       chambers,
       testimonials,
@@ -205,6 +265,14 @@ export class PublicService {
   }
 
   async getPage(websiteId: string, slug?: string) {
+    const cacheKey = `site:page:${websiteId}:${slug || '_home'}`;
+    try {
+      const cached = await this.redis.get(cacheKey);
+      if (cached) return JSON.parse(cached);
+    } catch {
+      // cache miss / redis down
+    }
+
     const website = await this.websitesRepo.findOne({
       where: { id: websiteId, status: WebsiteStatus.PUBLISHED },
     });
@@ -228,7 +296,13 @@ export class PublicService {
       order: { sortOrder: 'ASC' },
     });
 
-    return { page, sections, theme: website.theme };
+    const payload = { page, sections, theme: website.theme };
+    try {
+      await this.redis.set(cacheKey, JSON.stringify(payload), 300);
+    } catch {
+      // ignore
+    }
+    return payload;
   }
 
   async contact(websiteId: string, dto: ContactDto) {

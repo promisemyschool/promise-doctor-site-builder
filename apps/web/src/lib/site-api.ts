@@ -18,8 +18,7 @@ import {
   templatePreviewImage,
 } from '@doctorsite/template-engine';
 import { apiFetch } from './api';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/v1';
+import { getApiBaseUrl } from './api-base';
 
 export type WebsiteSummary = {
   id: string;
@@ -54,6 +53,17 @@ export type WebsiteDetail = WebsiteSummary & {
     specialtyName?: string | null;
     photoUrl?: string | null;
   } | null;
+  settings?: {
+    whatsappNumber?: string | null;
+    whatsappEnabled?: boolean;
+    phone?: string | null;
+    email?: string | null;
+    mapsEnabled?: boolean;
+    mapsApiKey?: string | null;
+    hasMapsApiKey?: boolean;
+    defaultMapsKeyConfigured?: boolean;
+  } | null;
+  navigation?: Array<{ label: string; href: string; isVisible?: boolean }>;
 };
 
 export type PublicSiteResolve = {
@@ -81,6 +91,7 @@ export type PublicSiteResolve = {
     phone?: string;
     hospitalName?: string;
     city?: string;
+    mapsUrl?: string | null;
     schedules?: Array<{
       dayOfWeek: number;
       openTime: string;
@@ -103,6 +114,15 @@ export type PublicSiteResolve = {
   }>;
   layoutStyle?: LayoutStyle;
   published?: boolean;
+  analytics?: { measurementId?: string | null };
+  settings?: {
+    whatsappNumber?: string | null;
+    whatsappEnabled?: boolean;
+    phone?: string | null;
+    email?: string | null;
+    mapsEnabled?: boolean;
+    mapsApiKey?: string | null;
+  } | null;
 };
 
 export async function serverApiFetch<T>(
@@ -117,7 +137,7 @@ export async function serverApiFetch<T>(
     headers.set('Authorization', `Bearer ${init.accessToken}`);
   }
 
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
     ...init,
     headers,
     next: { revalidate: 0 },
@@ -219,6 +239,7 @@ function hydrateSections(
         address: formatChamberAddress(c.address, c.city),
         phone: formatPhone(c.phone),
         schedule: formatSchedules(c.schedules),
+        mapsUrl: c.mapsUrl || formatChamberAddress(c.address, c.city),
       }));
     }
     if (
@@ -361,12 +382,22 @@ export function toSiteRenderModel(
 
   sections = hydrateSections(sections, resolved);
 
-  const nav = resolved.navigation?.length
-    ? resolved.navigation.map((n) => ({ label: n.label, href: n.href }))
+  const navSource = resolved.navigation?.length
+    ? resolved.navigation
+    : resolved.website.navigation;
+  const nav = navSource?.length
+    ? navSource.map((n) => ({ label: n.label, href: n.href }))
     : pages.map((p) => ({
         label: p.title,
         href: p.slug === '/' ? '/' : p.slug,
       }));
+  for (const page of pages) {
+    if (page.showInNav === false) continue;
+    const href = page.slug === '/' || page.isHome ? '/' : page.slug;
+    if (!nav.some((item) => item.href === href || item.href === page.slug)) {
+      nav.push({ label: page.title, href });
+    }
+  }
 
   return {
     websiteId: website.id,
@@ -393,12 +424,38 @@ export function toSiteRenderModel(
     pages,
     nav,
     currentPath,
-    seo: {
-      title: website.seoTitle || pages[0]?.seoTitle || website.name,
-      description: website.seoDescription || pages[0]?.seoDescription,
-    },
+    seo: (() => {
+      const current =
+        pages.find((page) =>
+          page.isHome || page.slug === '/'
+            ? currentPath === '/' || currentPath === ''
+            : currentPath === page.slug || currentPath.startsWith(`${page.slug}/`),
+        ) || pages[0];
+      return {
+        title:
+          current?.seoTitle ||
+          website.seoTitle ||
+          current?.title ||
+          website.name,
+        description:
+          current?.seoDescription ||
+          website.seoDescription ||
+          undefined,
+        ogImage: current?.ogImage || current?.featuredImageUrl,
+      };
+    })(),
     isPreview: opts?.isPreview,
-    apiUrl: API_URL,
+    apiUrl: getApiBaseUrl(),
+    whatsappEnabled: Boolean(
+      resolved.settings?.whatsappEnabled ?? website.settings?.whatsappEnabled,
+    ),
+    whatsappNumber:
+      resolved.settings?.whatsappNumber || website.settings?.whatsappNumber || null,
+    mapsEnabled:
+      (resolved.settings?.mapsEnabled ?? website.settings?.mapsEnabled) !== false,
+    mapsApiKey:
+      resolved.settings?.mapsApiKey || website.settings?.mapsApiKey || null,
+    contactPhone: resolved.settings?.phone || website.settings?.phone || null,
     chambers: (resolved.chambers || []).map((c) => ({
       id: c.id,
       name: c.name,

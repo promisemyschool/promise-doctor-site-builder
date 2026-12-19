@@ -88,6 +88,41 @@ export function specialtyDefaults(specialty: string, doctorName: string) {
       'Preventive check-ups',
       'Diagnostic evaluation',
     ],
+    general: [
+      'Family consultations',
+      'Preventive check-ups',
+      'Chronic disease follow-up',
+    ],
+    dental: [
+      'Family dentistry',
+      'Cosmetic dentistry',
+      'Implant consultations',
+    ],
+    surgery: [
+      'General surgery consults',
+      'Laparoscopic procedures',
+      'Post-operative follow-up',
+    ],
+    ophthalmology: [
+      'Comprehensive eye exams',
+      'Cataract evaluation',
+      'Paediatric eye care',
+    ],
+    psychiatry: [
+      'Psychiatric assessment',
+      'Therapy planning',
+      'Medication follow-up',
+    ],
+    ent: [
+      'Sinus and allergy care',
+      'Hearing evaluation',
+      'Sleep-related ENT visits',
+    ],
+    neurology: [
+      'Headache clinics',
+      'Nerve and movement care',
+      'Neurology follow-up',
+    ],
   };
 
   const items = (focus[specialty] || focus.medicine).map((name) => ({

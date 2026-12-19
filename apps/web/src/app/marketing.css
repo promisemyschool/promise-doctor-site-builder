@@ -1,0 +1,157 @@
+.ds-marketing {
+  --color-background: #ffffff;
+  --color-surface: #fafbff;
+  --color-foreground: #0f172a;
+  --color-ink-soft: #334155;
+  --color-muted: #64748b;
+  --color-rule: #e2e8f0;
+  --color-primary: #4f46e5;
+  --color-primary-soft: #eef2ff;
+  --color-primary-ink: #4338ca;
+  --color-secondary: #f97316;
+  --color-secondary-soft: #ffedd5;
+  --color-secondary-ink: #c2410c;
+  --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(79, 70, 229, 0.12);
+  --shadow-lift: 0 4px 12px rgba(15, 23, 42, 0.06), 0 20px 40px -16px rgba(79, 70, 229, 0.25);
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 600px at 12% -10%, rgba(79, 70, 229, 0.06), transparent 60%),
+    radial-gradient(800px 600px at 105% 0%, rgba(249, 115, 22, 0.05), transparent 60%),
+    #ffffff;
+  color: var(--color-foreground);
+  font-family: var(--font-inter), var(--font-dm-sans), system-ui, sans-serif;
+}
+
+.ds-marketing a { color: inherit; text-decoration: none; }
+
+.ds-marketing .display {
+  font-family: var(--font-inter), var(--font-dm-sans), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  color: var(--color-foreground);
+}
+
+.ds-marketing .eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary-ink);
+}
+
+.ds-marketing .typed-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.ds-marketing .gradient-text {
+  background: linear-gradient(120deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ds-marketing .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-ink);
+}
+
+.ds-marketing .chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.ds-marketing .card-clean {
+  background: #ffffff;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+}
+
+.ds-marketing .lift-card {
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 320ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 220ms ease;
+}
+
+.ds-marketing .lift-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+  border-color: rgba(79, 70, 229, 0.32);
+}
+
+.ds-marketing .band-soft {
+  background:
+    radial-gradient(800px 200px at 0% 0%, rgba(79, 70, 229, 0.06), transparent 70%),
+    radial-gradient(800px 200px at 100% 100%, rgba(249, 115, 22, 0.05), transparent 70%),
+    var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+}
+
+.ds-marketing .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.4rem;
+  border-radius: 999px;
+  background: linear-gradient(120deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.55), 0 4px 12px -4px rgba(249, 115, 22, 0.35);
+}
+
+.ds-marketing .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.35rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-primary);
+  color: var(--color-primary-ink);
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.ds-marketing .glass-nav {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.ds-marketing .anim-marquee {
+  animation: ds-marquee 48s linear infinite;
+}
+
+.ds-marketing .anim-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes ds-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-marketing .anim-marquee { animation: none; }
+}

@@ -11,7 +11,6 @@ import {
   layoutStyleFromTheme,
   mergeTheme,
   normalizeTheme,
-  parseSectionData,
   type SectionConfig,
   type SiteRenderModel,
   type ThemeConfig,
@@ -20,7 +19,6 @@ import { apiFetch } from '@/lib/api';
 import {
   listTemplatesClient,
   listWebsitesClient,
-  mapWebsitePages,
   mapWebsiteSections,
   type WebsiteDetail,
 } from '@/lib/site-api';
@@ -29,8 +27,103 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/empty-state';
+import { SectionEditor } from '@/components/builder/section-editor';
+import { MapsSettingsFields } from '@/components/maps-settings';
 
 type Viewport = 'desktop' | 'tablet' | 'mobile';
+
+type BuilderPage = {
+  id: string;
+  title: string;
+  slug: string;
+  path: string;
+  isHome: boolean;
+  isPublished: boolean;
+  showInNav: boolean;
+  navOrder: number;
+  seoTitle: string;
+  seoDescription: string;
+  ogImage: string;
+  featuredImageUrl: string;
+  heading: string;
+  content: string;
+};
+
+type SiteSettings = {
+  phone: string;
+  email: string;
+  whatsappNumber: string;
+  whatsappEnabled: boolean;
+  mapsEnabled: boolean;
+  mapsApiKey: string;
+  hasMapsApiKey: boolean;
+  defaultMapsKeyConfigured: boolean;
+};
+
+type BuilderChamber = {
+  id: string;
+  name: string;
+  address?: string;
+  city?: string;
+  mapsUrl?: string | null;
+  phone?: string;
+};
+
+const RESERVED_SLUGS = new Set([
+  'home',
+  'about',
+  'services',
+  'contact',
+  'blog',
+  'preview',
+  'dashboard',
+]);
+
+function ToggleSwitch({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onChange}
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition ${
+        checked ? 'bg-teal-700' : 'bg-slate-300'
+      }`}
+    >
+      <span
+        className={`inline-block h-4 w-4 rounded-full bg-white shadow transition ${
+          checked ? 'translate-x-4' : 'translate-x-0.5'
+        }`}
+      />
+    </button>
+  );
+}
+
+function sanitizeSlug(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/^\//, '')
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+function isCustomPage(page: BuilderPage | null) {
+  if (!page || page.isHome || page.path === '/') return false;
+  const slug = page.path.replace(/^\//, '');
+  return !['about', 'services', 'contact', 'blog'].includes(slug) && !slug.startsWith('blog/');
+}
+
+type MediaItem = { id: string; url: string; alt?: string | null };
 
 const widths: Record<Viewport, string> = {
   desktop: '100%',
@@ -38,13 +131,85 @@ const widths: Record<Viewport, string> = {
   mobile: '390px',
 };
 
+function asPage(raw: Record<string, unknown>, index: number): BuilderPage {
+  const slug = String(raw.slug || '/');
+  const path = String(
+    raw.path || (slug === 'home' || slug === '/' ? '/' : `/${slug.replace(/^\//, '')}`),
+  );
+  return {
+    id: String(raw.id || `page-${index}`),
+    title: String(raw.title || 'Page'),
+    slug,
+    path,
+    isHome: Boolean(raw.isHome) || path === '/',
+    isPublished: raw.isPublished !== false,
+    showInNav: raw.showInNav !== false,
+    navOrder: Number(raw.navOrder ?? index),
+    seoTitle: String(raw.seoTitle || ''),
+    seoDescription: String(raw.seoDescription || ''),
+    ogImage: String(raw.ogImage || ''),
+    featuredImageUrl: String(raw.featuredImageUrl || ''),
+    heading: String(raw.heading || ''),
+    content: String(raw.content || ''),
+  };
+}
+
+function sectionsForPage(sections: SectionConfig[], page: BuilderPage | null) {
+  const enabled = [...sections].sort((a, b) => a.order - b.order);
+  if (!page || page.isHome || page.path === '/') return enabled;
+  const slug = page.path.replace(/^\//, '');
+  if (slug === 'services') {
+    return enabled.filter((s) =>
+      ['services', 'gallery', 'appointment-booking', 'cta'].includes(s.type),
+    );
+  }
+  if (slug === 'about') {
+    return enabled.filter((s) =>
+      [
+        'doctor-profile',
+        'qualifications',
+        'experience',
+        'specialties',
+        'hospital-affiliations',
+      ].includes(s.type),
+    );
+  }
+  if (slug === 'contact') {
+    return enabled.filter((s) =>
+      ['contact', 'chambers', 'appointment-booking', 'cta'].includes(s.type),
+    );
+  }
+  if (slug === 'blog' || slug.startsWith('blog/')) {
+    return enabled.filter((s) => s.type === 'blog-posts');
+  }
+  return enabled;
+}
+
 export default function WebsiteBuilderPage() {
   const qc = useQueryClient();
   const [sections, setSections] = useState<SectionConfig[]>([]);
+  const [pages, setPages] = useState<BuilderPage[]>([]);
   const [theme, setTheme] = useState<Partial<ThemeConfig>>({});
+  const [settings, setSettings] = useState<SiteSettings>({
+    phone: '',
+    email: '',
+    whatsappNumber: '',
+    whatsappEnabled: false,
+    mapsEnabled: true,
+    mapsApiKey: '',
+    hasMapsApiKey: false,
+    defaultMapsKeyConfigured: false,
+  });
+  const [chambers, setChambers] = useState<BuilderChamber[]>([]);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [pageError, setPageError] = useState('');
+  const [siteName, setSiteName] = useState('');
+  const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [viewport, setViewport] = useState<Viewport>('desktop');
   const [dirty, setDirty] = useState(false);
+  const [newPageTitle, setNewPageTitle] = useState('');
+  const [newPageSlug, setNewPageSlug] = useState('');
 
   const websitesQuery = useQuery({
     queryKey: ['websites'],
@@ -61,7 +226,21 @@ export default function WebsiteBuilderPage() {
     queryKey: ['website', websiteId],
     enabled: !!websiteId,
     queryFn: async () => {
-      const website = await apiFetch<WebsiteDetail>(`/websites/${websiteId}`);
+      const website = await apiFetch<
+        WebsiteDetail & {
+          settings?: {
+            phone?: string | null;
+            email?: string | null;
+            whatsappNumber?: string | null;
+            whatsappEnabled?: boolean;
+            mapsEnabled?: boolean;
+            mapsApiKey?: string;
+            hasMapsApiKey?: boolean;
+            defaultMapsKeyConfigured?: boolean;
+          } | null;
+          pages?: Record<string, unknown>[];
+        }
+      >(`/websites/${websiteId}`);
       let sectionList = mapWebsiteSections(website.sections);
       try {
         const sec = await apiFetch<unknown[]>(`/websites/${websiteId}/sections`);
@@ -72,28 +251,79 @@ export default function WebsiteBuilderPage() {
       if (!sectionList.length && website.templateId) {
         sectionList = getTemplate(website.templateId)?.defaultSections || [];
       }
-      let pages = mapWebsitePages(website.pages);
+      let pageList = Array.isArray(website.pages)
+        ? website.pages.map((page, index) =>
+            asPage(page as Record<string, unknown>, index),
+          )
+        : [];
       try {
-        const pg = await apiFetch<unknown[]>(`/websites/${websiteId}/pages`);
-        pages = mapWebsitePages(pg);
+        const pg = await apiFetch<Record<string, unknown>[]>(
+          `/websites/${websiteId}/pages`,
+        );
+        pageList = pg.map((page, index) =>
+          asPage(page as Record<string, unknown>, index),
+        );
       } catch {
         /* keep website.pages */
       }
-      return { website: { ...website, pages }, sections: sectionList };
+      let media: MediaItem[] = [];
+      try {
+        media = await apiFetch<MediaItem[]>(`/websites/${websiteId}/media`);
+      } catch {
+        media = [];
+      }
+      let chamberList: BuilderChamber[] = [];
+      try {
+        chamberList = await apiFetch<BuilderChamber[]>('/chambers');
+      } catch {
+        chamberList = [];
+      }
+      return {
+        website,
+        sections: sectionList,
+        pages: pageList,
+        media,
+        chambers: chamberList,
+      };
     },
   });
 
   useEffect(() => {
     if (!detailQuery.data) return;
-    setSections(
-      [...detailQuery.data.sections].sort((a, b) => a.order - b.order),
+    const nextSections = [...detailQuery.data.sections].sort(
+      (a, b) => a.order - b.order,
     );
+    const nextPages = [...detailQuery.data.pages].sort(
+      (a, b) => a.navOrder - b.navOrder,
+    );
+    setSections(nextSections);
+    setPages(nextPages);
     setTheme(normalizeTheme(detailQuery.data.website.theme));
-    setSelectedId(detailQuery.data.sections[0]?.id || null);
+    setSiteName(detailQuery.data.website.name || '');
+    setSettings({
+      phone: detailQuery.data.website.settings?.phone || '',
+      email: detailQuery.data.website.settings?.email || '',
+      whatsappNumber: detailQuery.data.website.settings?.whatsappNumber || '',
+      whatsappEnabled: Boolean(detailQuery.data.website.settings?.whatsappEnabled),
+      mapsEnabled: detailQuery.data.website.settings?.mapsEnabled !== false,
+      mapsApiKey: '',
+      hasMapsApiKey: Boolean(detailQuery.data.website.settings?.hasMapsApiKey),
+      defaultMapsKeyConfigured: Boolean(
+        detailQuery.data.website.settings?.defaultMapsKeyConfigured,
+      ),
+    });
+    setChambers(detailQuery.data.chambers || []);
+    setSelectedPageId(nextPages[0]?.id || null);
+    setSelectedId(nextSections[0]?.id || null);
     setDirty(false);
   }, [detailQuery.data]);
 
-  const selected = sections.find((s) => s.id === selectedId) || null;
+  const selectedPage = pages.find((page) => page.id === selectedPageId) || pages[0] || null;
+  const customPage = isCustomPage(selectedPage);
+  const visibleSections = customPage ? [] : sectionsForPage(sections, selectedPage);
+  const selected = customPage
+    ? null
+    : sections.find((s) => s.id === selectedId) || null;
 
   const previewModel: SiteRenderModel | null = useMemo(() => {
     if (!detailQuery.data) return null;
@@ -101,14 +331,24 @@ export default function WebsiteBuilderPage() {
     const template =
       getTemplate(website.template?.slug || '') ||
       (website.templateId ? getTemplate(website.templateId) : undefined);
-    const pages = Array.isArray(website.pages) && website.pages.length
-      ? (website.pages as ReturnType<typeof mapWebsitePages>)
+    const renderPages = pages.length
+      ? pages.map((page) => ({
+          id: page.id,
+          slug: page.path,
+          title: page.title,
+          isHome: page.isHome,
+          seoTitle: page.seoTitle,
+          seoDescription: page.seoDescription,
+          featuredImageUrl: page.featuredImageUrl,
+          heading: page.heading,
+          content: page.content,
+        }))
       : template?.defaultPages || [
           { id: 'home', slug: '/', title: 'Home', isHome: true },
         ];
     return {
       websiteId: website.id,
-      name: website.name,
+      name: siteName || website.name,
       subdomain: website.subdomain,
       doctorName: website.doctor?.fullName || website.name,
       professionalTitle: website.doctor?.professionalTitle,
@@ -121,20 +361,83 @@ export default function WebsiteBuilderPage() {
         theme,
         website.layoutStyle || template?.layoutStyle,
       ),
-      sections,
-      pages,
-      nav: pages.map((p) => ({
-        label: p.title,
-        href: p.slug === '/' ? '/' : p.slug,
+      sections: sections.map((section) => {
+        if (section.type !== 'chambers' || !chambers.length) return section;
+        return {
+          ...section,
+          data: {
+            ...section.data,
+            items: chambers.map((chamber) => ({
+              name: chamber.name,
+              address: [chamber.address, chamber.city].filter(Boolean).join(', '),
+              phone: chamber.phone || '',
+              schedule: '',
+              mapsUrl:
+                chamber.mapsUrl ||
+                [chamber.address, chamber.city].filter(Boolean).join(', '),
+            })),
+          },
+        };
+      }),
+      pages: renderPages,
+      nav: pages
+        .filter((page) => page.showInNav)
+        .map((p) => ({
+          label: p.title,
+          href: p.path === '/' ? '/' : p.path,
+        })),
+      currentPath: selectedPage?.path || '/',
+      contactPhone: settings.phone || null,
+      whatsappEnabled: settings.whatsappEnabled,
+      whatsappNumber: settings.whatsappNumber || null,
+      mapsEnabled: settings.mapsEnabled,
+      mapsApiKey:
+        settings.mapsApiKey ||
+        detailQuery.data.website.settings?.mapsApiKey ||
+        null,
+      chambers: chambers.map((chamber) => ({
+        id: chamber.id,
+        name: chamber.name,
       })),
-      currentPath: '/',
       isPreview: true,
     };
-  }, [detailQuery.data, sections, theme]);
+  }, [
+    detailQuery.data,
+    sections,
+    theme,
+    pages,
+    selectedPage,
+    siteName,
+    settings.phone,
+    settings.whatsappEnabled,
+    settings.whatsappNumber,
+    settings.mapsEnabled,
+    settings.mapsApiKey,
+    chambers,
+  ]);
+
+  const uploadMutation = useMutation({
+    mutationFn: async (file: File) => {
+      if (!websiteId) throw new Error('No website');
+      const body = new FormData();
+      body.append('file', file);
+      return apiFetch<{ url: string }>(`/websites/${websiteId}/media`, {
+        method: 'POST',
+        body,
+      });
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['website', websiteId] });
+    },
+  });
 
   const saveMutation = useMutation({
     mutationFn: async () => {
       if (!websiteId) throw new Error('No website');
+      await apiFetch(`/websites/${websiteId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ name: siteName }),
+      });
       await apiFetch(`/websites/${websiteId}/sections`, {
         method: 'PATCH',
         body: JSON.stringify({
@@ -155,6 +458,43 @@ export default function WebsiteBuilderPage() {
           },
         }),
       });
+      await apiFetch(`/websites/${websiteId}/settings`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          phone: settings.phone,
+          email: settings.email,
+          whatsappNumber: settings.whatsappNumber,
+          whatsappEnabled: settings.whatsappEnabled,
+          mapsEnabled: settings.mapsEnabled,
+          ...(settings.mapsApiKey.trim()
+            ? { mapsApiKey: settings.mapsApiKey.trim() }
+            : {}),
+        }),
+      });
+      for (const chamber of chambers) {
+        await apiFetch(`/chambers/${chamber.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ mapsUrl: chamber.mapsUrl || '' }),
+        });
+      }
+      for (const page of pages) {
+        if (!/^[0-9a-f-]{36}$/i.test(page.id)) continue;
+        await apiFetch(`/websites/${websiteId}/pages/${page.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            title: page.title,
+            seoTitle: page.seoTitle,
+            seoDescription: page.seoDescription,
+            ogImage: page.ogImage,
+            featuredImageUrl: page.featuredImageUrl,
+            heading: page.heading,
+            content: page.content,
+            showInNav: page.showInNav,
+            isPublished: page.isPublished,
+            navOrder: page.navOrder,
+          }),
+        });
+      }
     },
     onSuccess: () => {
       setDirty(false);
@@ -162,12 +502,51 @@ export default function WebsiteBuilderPage() {
     },
   });
 
+  const createPageMutation = useMutation({
+    mutationFn: async () => {
+      if (!websiteId) throw new Error('No website');
+      const slug = sanitizeSlug(newPageSlug || newPageTitle);
+      if (!slug) throw new Error('Enter a page title or slug');
+      if (RESERVED_SLUGS.has(slug)) {
+        throw new Error('That page slug is reserved');
+      }
+      return apiFetch<Record<string, unknown>>(`/websites/${websiteId}/pages`, {
+        method: 'POST',
+        body: JSON.stringify({
+          title: newPageTitle.trim(),
+          slug,
+          path: `/${slug}`,
+          heading: newPageTitle.trim(),
+          content: '',
+          navOrder: pages.length,
+          showInNav: true,
+          isPublished: true,
+        }),
+      });
+    },
+    onSuccess: (created) => {
+      const page = asPage(created, pages.length);
+      setPages((prev) => [...prev, page].sort((a, b) => a.navOrder - b.navOrder));
+      setSelectedPageId(page.id);
+      setSelectedId(null);
+      setNewPageTitle('');
+      setNewPageSlug('');
+      setPageError('');
+    },
+    onError: (error) => {
+      setPageError(error instanceof Error ? error.message : 'Could not create page');
+    },
+  });
+
+  const billingQuery = useQuery({
+    queryKey: ['billing-subscription'],
+    queryFn: () => apiFetch<{ canPublish: boolean }>('/billing/subscription'),
+  });
+
   const publishMutation = useMutation({
     mutationFn: async () => {
       if (!websiteId) throw new Error('No website');
-      if (dirty) {
-        await saveMutation.mutateAsync();
-      }
+      if (dirty) await saveMutation.mutateAsync();
       return apiFetch(`/websites/${websiteId}/publish`, { method: 'POST' });
     },
     onSuccess: () => {
@@ -176,32 +555,10 @@ export default function WebsiteBuilderPage() {
     },
   });
 
-  function moveSection(id: string, dir: -1 | 1) {
-    setSections((prev) => {
-      const sorted = [...prev].sort((a, b) => a.order - b.order);
-      const idx = sorted.findIndex((s) => s.id === id);
-      const next = idx + dir;
-      if (idx < 0 || next < 0 || next >= sorted.length) return prev;
-      const copy = [...sorted];
-      [copy[idx], copy[next]] = [copy[next], copy[idx]];
-      return copy.map((s, i) => ({ ...s, order: i }));
-    });
-    setDirty(true);
-  }
-
-  function toggleSection(id: string) {
-    setSections((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, enabled: !s.enabled } : s)),
-    );
-    setDirty(true);
-  }
-
   const applyTemplateMutation = useMutation({
     mutationFn: async (templateId: string) => {
       if (!websiteId) throw new Error('No website');
-      if (dirty) {
-        await saveMutation.mutateAsync();
-      }
+      if (dirty) await saveMutation.mutateAsync();
       return apiFetch(`/websites/${websiteId}/template`, {
         method: 'POST',
         body: JSON.stringify({ templateId }),
@@ -214,16 +571,48 @@ export default function WebsiteBuilderPage() {
     },
   });
 
-  function updateSelectedData(key: string, value: string) {
-    if (!selected) return;
+  function reorderVisibleSections(fromId: string, toId: string) {
+    if (fromId === toId) return;
+    setSections((prev) => {
+      const sorted = [...prev].sort((a, b) => a.order - b.order);
+      const visibleIds = new Set(visibleSections.map((section) => section.id));
+      const visible = sorted.filter((section) => visibleIds.has(section.id));
+      const from = visible.findIndex((section) => section.id === fromId);
+      const to = visible.findIndex((section) => section.id === toId);
+      if (from < 0 || to < 0) return prev;
+      const nextVisible = [...visible];
+      const [moved] = nextVisible.splice(from, 1);
+      nextVisible.splice(to, 0, moved);
+      let index = 0;
+      return sorted
+        .map((section) =>
+          visibleIds.has(section.id) ? nextVisible[index++] : section,
+        )
+        .map((section, order) => ({ ...section, order }));
+    });
+    setDirty(true);
+  }
+
+  function toggleSection(id: string) {
     setSections((prev) =>
-      prev.map((s) =>
-        s.id === selected.id
-          ? { ...s, data: { ...s.data, [key]: value } }
-          : s,
+      prev.map((s) => (s.id === id ? { ...s, enabled: !s.enabled } : s)),
+    );
+    setDirty(true);
+  }
+
+  function updatePage(patch: Partial<BuilderPage>) {
+    if (!selectedPage) return;
+    setPages((prev) =>
+      prev.map((page) =>
+        page.id === selectedPage.id ? { ...page, ...patch } : page,
       ),
     );
     setDirty(true);
+  }
+
+  async function uploadImage(file: File) {
+    const result = await uploadMutation.mutateAsync(file);
+    return result.url;
   }
 
   if (websitesQuery.isLoading || detailQuery.isLoading) {
@@ -250,12 +639,6 @@ export default function WebsiteBuilderPage() {
     );
   }
 
-  const editableKeys = selected
-    ? Object.entries(parseSectionData(selected.type, selected.data)).filter(
-        ([, v]) => typeof v === 'string' || typeof v === 'number',
-      )
-    : [];
-
   return (
     <div className="-m-6 flex h-[calc(100vh-57px)] flex-col">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
@@ -264,7 +647,7 @@ export default function WebsiteBuilderPage() {
             Website builder
           </h2>
           <p className="text-xs text-slate-500">
-            {dirty ? 'Unsaved changes' : 'All changes saved locally'}
+            {dirty ? 'Unsaved changes' : 'Pages, sections, images, and theme are editable here'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -295,80 +678,118 @@ export default function WebsiteBuilderPage() {
           >
             {saveMutation.isPending ? 'Saving…' : 'Save draft'}
           </Button>
-          <Button
-            size="sm"
-            disabled={publishMutation.isPending}
-            onClick={() => publishMutation.mutate()}
-          >
-            {publishMutation.isPending ? 'Publishing…' : 'Publish'}
-          </Button>
+          {billingQuery.data?.canPublish ? (
+            <Button
+              size="sm"
+              disabled={publishMutation.isPending}
+              onClick={() => publishMutation.mutate()}
+            >
+              {publishMutation.isPending ? 'Publishing…' : 'Publish'}
+            </Button>
+          ) : (
+            <Link href="/dashboard/billing">
+              <Button size="sm">Purchase a plan to publish</Button>
+            </Link>
+          )}
         </div>
       </div>
 
       {(saveMutation.isError ||
         publishMutation.isError ||
-        applyTemplateMutation.isError) && (
+        applyTemplateMutation.isError ||
+        uploadMutation.isError ||
+        createPageMutation.isError) && (
         <div className="border-b border-red-100 bg-red-50 px-4 py-2 text-sm text-red-700">
           {(
             saveMutation.error ||
             publishMutation.error ||
-            applyTemplateMutation.error
+            applyTemplateMutation.error ||
+            uploadMutation.error ||
+            createPageMutation.error
           )?.message || 'Request failed — API may be offline.'}
         </div>
       )}
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[240px_1fr_300px]">
+      <div className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2">
+        {pages.map((page) => (
+          <button
+            key={page.id}
+            type="button"
+            onClick={() => {
+              setSelectedPageId(page.id);
+              const first = sectionsForPage(sections, page)[0];
+              if (first) setSelectedId(first.id);
+            }}
+            className={`rounded-full px-3 py-1 text-sm ${
+              selectedPage?.id === page.id
+                ? 'bg-teal-700 text-white'
+                : 'bg-slate-100 text-slate-700'
+            }`}
+          >
+            {page.title}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[240px_1fr_340px]">
         <aside className="overflow-y-auto border-r border-slate-200 bg-white p-3">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Sections
+            {selectedPage ? `${selectedPage.title} sections` : 'Sections'}
           </p>
-          <ul className="space-y-1">
-            {sections
-              .slice()
-              .sort((a, b) => a.order - b.order)
-              .map((s) => (
+          {customPage ? (
+            <p className="text-sm text-slate-500">
+              Custom pages use the heading and content on the right.
+            </p>
+          ) : (
+            <ul className="space-y-1">
+              {visibleSections.map((s) => (
                 <li
                   key={s.id}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    const fromId = dragId || event.dataTransfer.getData('text/plain');
+                    if (fromId) reorderVisibleSections(fromId, s.id);
+                    setDragId(null);
+                  }}
                   className={`rounded-lg border px-2 py-2 ${
                     selectedId === s.id
                       ? 'border-teal-300 bg-teal-50'
                       : 'border-slate-100'
-                  }`}
+                  } ${dragId === s.id ? 'opacity-60' : ''}`}
                 >
-                  <button
-                    type="button"
-                    className="w-full text-left text-sm font-medium capitalize text-slate-800"
-                    onClick={() => setSelectedId(s.id)}
-                  >
-                    {s.type.replace(/-/g, ' ')}
-                  </button>
-                  <div className="mt-1 flex items-center gap-1">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      className="rounded px-1.5 text-xs text-slate-500 hover:bg-slate-100"
-                      onClick={() => moveSection(s.id, -1)}
+                      draggable
+                      aria-label={`Reorder ${s.type.replace(/-/g, ' ')}`}
+                      className="cursor-grab text-slate-400 active:cursor-grabbing"
+                      onDragStart={(event) => {
+                        event.dataTransfer.setData('text/plain', s.id);
+                        event.dataTransfer.effectAllowed = 'move';
+                        setDragId(s.id);
+                      }}
+                      onDragEnd={() => setDragId(null)}
                     >
-                      ↑
+                      ⋮⋮
                     </button>
                     <button
                       type="button"
-                      className="rounded px-1.5 text-xs text-slate-500 hover:bg-slate-100"
-                      onClick={() => moveSection(s.id, 1)}
+                      className="min-w-0 flex-1 text-left text-sm font-medium capitalize text-slate-800"
+                      onClick={() => setSelectedId(s.id)}
                     >
-                      ↓
+                      {s.type.replace(/-/g, ' ')}
                     </button>
-                    <label className="ml-auto flex items-center gap-1 text-xs text-slate-600">
-                      <input
-                        type="checkbox"
-                        checked={s.enabled}
-                        onChange={() => toggleSection(s.id)}
-                      />
-                      On
-                    </label>
+                    <ToggleSwitch
+                      checked={s.enabled}
+                      label={`${s.type} ${s.enabled ? 'on' : 'off'}`}
+                      onChange={() => toggleSection(s.id)}
+                    />
                   </div>
                 </li>
               ))}
-          </ul>
+            </ul>
+          )}
         </aside>
 
         <div className="overflow-auto bg-slate-100 p-4">
@@ -382,11 +803,232 @@ export default function WebsiteBuilderPage() {
 
         <aside className="overflow-y-auto border-l border-slate-200 bg-white p-3">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            {selected ? selected.type.replace(/-/g, ' ') : 'Theme'}
+            {selected ? selected.type.replace(/-/g, ' ') : 'Page'}
           </p>
 
           <div className="mb-5 space-y-3 border-b border-slate-100 pb-4">
-            <p className="text-sm font-medium text-slate-800">Template</p>
+            <p className="text-sm font-medium text-slate-800">Site</p>
+            <div>
+              <Label className="mb-1 block text-xs">Website name</Label>
+              <Input
+                value={siteName}
+                onChange={(e) => {
+                  setSiteName(e.target.value);
+                  setDirty(true);
+                }}
+              />
+            </div>
+            <div>
+              <Label className="mb-1 block text-xs">Phone</Label>
+              <Input
+                value={settings.phone}
+                onChange={(e) => {
+                  setSettings((current) => ({ ...current, phone: e.target.value }));
+                  setDirty(true);
+                }}
+              />
+            </div>
+            <div>
+              <Label className="mb-1 block text-xs">Email</Label>
+              <Input
+                value={settings.email}
+                onChange={(e) => {
+                  setSettings((current) => ({ ...current, email: e.target.value }));
+                  setDirty(true);
+                }}
+              />
+            </div>
+            <div>
+              <Label className="mb-1 block text-xs">WhatsApp number</Label>
+              <Input
+                value={settings.whatsappNumber}
+                onChange={(e) => {
+                  setSettings((current) => ({
+                    ...current,
+                    whatsappNumber: e.target.value,
+                  }));
+                  setDirty(true);
+                }}
+              />
+            </div>
+            <MapsSettingsFields
+              mapsEnabled={settings.mapsEnabled}
+              mapsApiKey={settings.mapsApiKey}
+              hasMapsApiKey={settings.hasMapsApiKey}
+              defaultMapsKeyConfigured={settings.defaultMapsKeyConfigured}
+              onEnabledChange={(mapsEnabled) => {
+                setSettings((current) => ({ ...current, mapsEnabled }));
+                setDirty(true);
+              }}
+              onKeyChange={(mapsApiKey) => {
+                setSettings((current) => ({ ...current, mapsApiKey }));
+                setDirty(true);
+              }}
+            />
+            {chambers.length ? (
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-slate-800">
+                  Chamber locations
+                </p>
+                {chambers.map((chamber) => (
+                  <div key={chamber.id}>
+                    <Label className="mb-1 block text-xs">{chamber.name}</Label>
+                    <Input
+                      value={chamber.mapsUrl || ''}
+                      placeholder="Google Maps link or place"
+                      onChange={(e) => {
+                        const mapsUrl = e.target.value;
+                        setChambers((current) =>
+                          current.map((item) =>
+                            item.id === chamber.id ? { ...item, mapsUrl } : item,
+                          ),
+                        );
+                        setDirty(true);
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            <div className="flex items-center justify-between gap-2">
+              <Label className="text-xs">WhatsApp button</Label>
+              <ToggleSwitch
+                checked={settings.whatsappEnabled}
+                label="WhatsApp button"
+                onChange={() => {
+                  setSettings((current) => ({
+                    ...current,
+                    whatsappEnabled: !current.whatsappEnabled,
+                  }));
+                  setDirty(true);
+                }}
+              />
+            </div>
+
+            {selectedPage ? (
+              <>
+                <p className="pt-2 text-sm font-medium text-slate-800">
+                  {selectedPage.title} page
+                </p>
+                <div>
+                  <Label className="mb-1 block text-xs">Page title</Label>
+                  <Input
+                    value={selectedPage.title}
+                    onChange={(e) => updatePage({ title: e.target.value })}
+                  />
+                </div>
+                {customPage ? (
+                  <>
+                    <div>
+                      <Label className="mb-1 block text-xs">Heading</Label>
+                      <Input
+                        value={selectedPage.heading}
+                        onChange={(e) => updatePage({ heading: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label className="mb-1 block text-xs">Content</Label>
+                      <Textarea
+                        rows={6}
+                        value={selectedPage.content}
+                        onChange={(e) => updatePage({ content: e.target.value })}
+                      />
+                    </div>
+                  </>
+                ) : null}
+                <div>
+                  <Label className="mb-1 block text-xs">SEO title</Label>
+                  <Input
+                    value={selectedPage.seoTitle}
+                    onChange={(e) => updatePage({ seoTitle: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label className="mb-1 block text-xs">SEO description</Label>
+                  <Textarea
+                    rows={3}
+                    value={selectedPage.seoDescription}
+                    onChange={(e) =>
+                      updatePage({ seoDescription: e.target.value })
+                    }
+                  />
+                </div>
+                <div>
+                  <Label className="mb-1 block text-xs">Featured image</Label>
+                  {selectedPage.featuredImageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={selectedPage.featuredImageUrl}
+                      alt=""
+                      className="mb-2 h-20 w-full rounded-lg object-cover"
+                    />
+                  ) : (
+                    <p className="mb-2 text-xs text-slate-500">
+                      Uses the selected template image until you upload one.
+                    </p>
+                  )}
+                  <Input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    disabled={uploadMutation.isPending}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      void uploadImage(file).then((url) =>
+                        updatePage({ featuredImageUrl: url, ogImage: url }),
+                      );
+                      e.currentTarget.value = '';
+                    }}
+                  />
+                </div>
+                <label className="flex items-center gap-2 text-xs text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={selectedPage.showInNav}
+                    onChange={(e) => updatePage({ showInNav: e.target.checked })}
+                  />
+                  Show in navigation
+                </label>
+                <label className="flex items-center gap-2 text-xs text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={selectedPage.isPublished}
+                    onChange={(e) =>
+                      updatePage({ isPublished: e.target.checked })
+                    }
+                  />
+                  Page published
+                </label>
+              </>
+            ) : null}
+
+            <div className="space-y-2 rounded-lg bg-slate-50 p-2">
+              <p className="text-xs font-medium text-slate-700">Add page</p>
+              <Input
+                placeholder="Page title"
+                value={newPageTitle}
+                onChange={(e) => setNewPageTitle(e.target.value)}
+              />
+              <Input
+                placeholder="slug"
+                value={newPageSlug}
+                onChange={(e) => setNewPageSlug(e.target.value)}
+              />
+              {pageError ? (
+                <p className="text-xs text-red-600">{pageError}</p>
+              ) : null}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={createPageMutation.isPending || !newPageTitle.trim()}
+                onClick={() => createPageMutation.mutate()}
+              >
+                Create page
+              </Button>
+            </div>
+
+            <p className="pt-2 text-sm font-medium text-slate-800">Template</p>
             <select
               className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
               value={
@@ -411,9 +1053,28 @@ export default function WebsiteBuilderPage() {
               ))}
             </select>
             <p className="text-xs text-slate-500">
-              Switching a template updates layout, colors, and fonts. Your
-              chambers, services, and published content stay in place.
+              Template images stay in place until you upload replacements for
+              this site.
             </p>
+            <div>
+              <Label className="mb-1 block text-xs">First load animation</Label>
+              <select
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                value={theme.loadAnimation || previewModel.theme.loadAnimation || 'none'}
+                onChange={(e) => {
+                  setTheme((current) => ({
+                    ...current,
+                    loadAnimation: e.target.value as ThemeConfig['loadAnimation'],
+                  }));
+                  setDirty(true);
+                }}
+              >
+                <option value="none">None</option>
+                <option value="fade">Fade in</option>
+                <option value="rise">Rise up</option>
+                <option value="scale">Scale in</option>
+              </select>
+            </div>
             <p className="pt-2 text-sm font-medium text-slate-800">Fonts</p>
             <div>
               <Label className="mb-1 block text-xs">Heading</Label>
@@ -485,37 +1146,46 @@ export default function WebsiteBuilderPage() {
                 />
               </div>
             ))}
+            {(detailQuery.data?.media.length || 0) > 0 ? (
+              <div>
+                <p className="mb-2 text-sm font-medium text-slate-800">
+                  Uploaded images
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {(detailQuery.data?.media || []).slice(0, 9).map((item) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={item.id}
+                      src={item.url}
+                      alt={item.alt || ''}
+                      className="h-16 w-full rounded-md object-cover"
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
 
-          {!selected ? (
-            <p className="text-sm text-slate-500">Select a section to edit.</p>
-          ) : editableKeys.length === 0 ? (
+          {customPage ? (
             <p className="text-sm text-slate-500">
-              This section uses structured lists. Update services, chambers, and
-              blog posts from their dedicated dashboard pages.
+              Edit the custom page heading, content, and image above.
             </p>
+          ) : !selected ? (
+            <p className="text-sm text-slate-500">Select a section to edit.</p>
           ) : (
-            <div className="space-y-3">
-              {editableKeys.map(([key, value]) => (
-                <div key={key}>
-                  <Label className="mb-1 block text-xs capitalize">
-                    {key.replace(/([A-Z])/g, ' $1')}
-                  </Label>
-                  {String(value).length > 80 ? (
-                    <Textarea
-                      rows={4}
-                      value={String(selected.data[key] ?? value ?? '')}
-                      onChange={(e) => updateSelectedData(key, e.target.value)}
-                    />
-                  ) : (
-                    <Input
-                      value={String(selected.data[key] ?? value ?? '')}
-                      onChange={(e) => updateSelectedData(key, e.target.value)}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
+            <SectionEditor
+              section={selected}
+              uploading={uploadMutation.isPending}
+              onUpload={uploadImage}
+              onChange={(data) => {
+                setSections((prev) =>
+                  prev.map((section) =>
+                    section.id === selected.id ? { ...section, data } : section,
+                  ),
+                );
+                setDirty(true);
+              }}
+            />
           )}
         </aside>
       </div>

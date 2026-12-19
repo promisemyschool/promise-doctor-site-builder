@@ -7,6 +7,7 @@ import { Invoice } from './entities/invoice.entity';
 import { Coupon } from './entities/coupon.entity';
 import { BillingService } from './billing.service';
 import { BillingController } from './billing.controller';
+import { BkashGateway } from './bkash.gateway';
 
 @Module({
   imports: [
@@ -19,7 +20,7 @@ import { BillingController } from './billing.controller';
     ]),
   ],
   controllers: [BillingController],
-  providers: [BillingService],
+  providers: [BillingService, BkashGateway],
   exports: [BillingService, TypeOrmModule],
 })
 export class BillingModule {}

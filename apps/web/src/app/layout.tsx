@@ -4,6 +4,7 @@ import {
   Fraunces,
   Hind_Siliguri,
   IBM_Plex_Sans,
+  Inter,
   Libre_Baskerville,
   Nunito_Sans,
   Outfit,
@@ -69,6 +70,13 @@ const fraunces = Fraunces({
   preload: false,
 });
 
+const inter = Inter({
+  variable: '--font-inter',
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+});
+
 const libreBaskerville = Libre_Baskerville({
   variable: '--font-libre-baskerville',
   subsets: ['latin'],
@@ -95,7 +103,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${dmSans.variable} ${hindSiliguri.variable} ${outfit.variable} ${ibmPlex.variable} ${nunitoSans.variable} ${sourceSans.variable} ${sourceSerif.variable} ${fraunces.variable} ${libreBaskerville.variable} antialiased`}
+        className={`${dmSans.variable} ${hindSiliguri.variable} ${outfit.variable} ${ibmPlex.variable} ${nunitoSans.variable} ${sourceSans.variable} ${sourceSerif.variable} ${fraunces.variable} ${libreBaskerville.variable} ${inter.variable} antialiased`}
       >
         <Providers>{children}</Providers>
       </body>

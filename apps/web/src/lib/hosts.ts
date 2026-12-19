@@ -8,6 +8,8 @@ const PLATFORM_HOSTS = new Set([
   'doctorsite.app',
   'www.doctorsite.app',
   'app.doctorsite.app',
+  'doctorsite.promiseschool.app',
+  'www.doctorsite.promiseschool.app',
 ]);
 
 export function normalizeHost(hostHeader: string | null): string {
@@ -15,8 +17,13 @@ export function normalizeHost(hostHeader: string | null): string {
   return hostHeader.split(':')[0].toLowerCase();
 }
 
+export function isIpv4Host(host: string): boolean {
+  return /^(?:\d{1,3}\.){3}\d{1,3}$/.test(normalizeHost(host));
+}
+
 export function isPlatformAppHost(host: string): boolean {
-  return PLATFORM_HOSTS.has(normalizeHost(host));
+  const h = normalizeHost(host);
+  return PLATFORM_HOSTS.has(h) || isIpv4Host(h);
 }
 
 /** Returns tenant subdomain if host is a doctor site subdomain. */

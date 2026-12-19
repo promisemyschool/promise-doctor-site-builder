@@ -10,3 +10,5 @@ export * from './href';
 export * from './localize';
 export * from './sections';
 export { SiteRenderer } from './SiteRenderer';
+export { SiteEffects, WhatsAppWidget } from './SiteEffects';
+export * from './maps';

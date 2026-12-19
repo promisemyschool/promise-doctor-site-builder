@@ -4,7 +4,14 @@ export type SpecialtyMediaKey =
   | 'pediatrics'
   | 'gynecology'
   | 'orthopedic'
-  | 'medicine';
+  | 'medicine'
+  | 'general'
+  | 'dental'
+  | 'surgery'
+  | 'ophthalmology'
+  | 'psychiatry'
+  | 'ent'
+  | 'neurology';
 
 export interface SpecialtyMedia {
   portrait: string;
@@ -26,55 +33,87 @@ export function templatePreviewImage(slug: string): string {
   return `/templates/previews/${slug}.webp?v=${PREVIEW_VERSION}`;
 }
 
+function mediaFor(
+  key: SpecialtyMediaKey,
+  portraitAlt: string,
+  heroAlt: string,
+): SpecialtyMedia {
+  return {
+    portrait: asset(`/templates/${key}/portrait.webp`),
+    hero: asset(`/templates/${key}/hero.webp`),
+    clinic: asset(`/templates/${key}/clinic.webp`),
+    consult: asset(`/templates/${key}/consult.webp`),
+    portraitAlt,
+    heroAlt,
+  };
+}
+
 const MEDIA: Record<SpecialtyMediaKey, SpecialtyMedia> = {
-  cardiology: {
-    portrait: asset('/templates/cardiology/portrait.webp'),
-    hero: asset('/templates/cardiology/hero.webp'),
-    clinic: asset('/templates/cardiology/clinic.webp'),
-    consult: asset('/templates/cardiology/consult.webp'),
-    portraitAlt: 'Cardiologist in a clinical portrait',
-    heroAlt: 'Blood pressure and heart health check',
-  },
-  dermatology: {
-    portrait: asset('/templates/dermatology/portrait.webp'),
-    hero: asset('/templates/dermatology/hero.webp'),
-    clinic: asset('/templates/dermatology/clinic.webp'),
-    consult: asset('/templates/dermatology/consult.webp'),
-    portraitAlt: 'Dermatologist in a clinical portrait',
-    heroAlt: 'Skin treatment in a dermatology clinic',
-  },
-  pediatrics: {
-    portrait: asset('/templates/pediatrics/portrait.webp'),
-    hero: asset('/templates/pediatrics/hero.webp'),
-    clinic: asset('/templates/pediatrics/clinic.webp'),
-    consult: asset('/templates/pediatrics/consult.webp'),
-    portraitAlt: 'Pediatrician in a clinical portrait',
-    heroAlt: 'Pediatrician examining a child in clinic',
-  },
-  gynecology: {
-    portrait: asset('/templates/gynecology/portrait.webp'),
-    hero: asset('/templates/gynecology/hero.webp'),
-    clinic: asset('/templates/gynecology/clinic.webp'),
-    consult: asset('/templates/gynecology/consult.webp'),
-    portraitAlt: 'Gynecologist in a clinical portrait',
-    heroAlt: 'Obstetric ultrasound scans in a women’s health clinic',
-  },
-  orthopedic: {
-    portrait: asset('/templates/orthopedic/portrait.webp'),
-    hero: asset('/templates/orthopedic/hero.webp'),
-    clinic: asset('/templates/orthopedic/clinic.webp'),
-    consult: asset('/templates/orthopedic/consult.webp'),
-    portraitAlt: 'Orthopedic clinician in a clinical portrait',
-    heroAlt: 'Orthopedic review of a knee X-ray',
-  },
-  medicine: {
-    portrait: asset('/templates/medicine/portrait.webp'),
-    hero: asset('/templates/medicine/hero.webp'),
-    clinic: asset('/templates/medicine/clinic.webp'),
-    consult: asset('/templates/medicine/consult.webp'),
-    portraitAlt: 'Internal medicine physician in a clinical portrait',
-    heroAlt: 'Internal medicine consultation',
-  },
+  cardiology: mediaFor(
+    'cardiology',
+    'Cardiologist in a clinical portrait',
+    'Blood pressure and heart health check',
+  ),
+  dermatology: mediaFor(
+    'dermatology',
+    'Dermatologist in a clinical portrait',
+    'Skin treatment in a dermatology clinic',
+  ),
+  pediatrics: mediaFor(
+    'pediatrics',
+    'Pediatrician in a clinical portrait',
+    'Pediatrician examining a child in clinic',
+  ),
+  gynecology: mediaFor(
+    'gynecology',
+    'Gynecologist in a clinical portrait',
+    'Obstetric ultrasound scans in a women’s health clinic',
+  ),
+  orthopedic: mediaFor(
+    'orthopedic',
+    'Orthopedic clinician in a clinical portrait',
+    'Orthopedic review of a knee X-ray',
+  ),
+  medicine: mediaFor(
+    'medicine',
+    'Internal medicine physician in a clinical portrait',
+    'Internal medicine consultation',
+  ),
+  general: mediaFor(
+    'general',
+    'Family physician in a clinical portrait',
+    'General practice consultation',
+  ),
+  dental: mediaFor(
+    'dental',
+    'Dentist in a clinical portrait',
+    'Dental clinic consultation',
+  ),
+  surgery: mediaFor(
+    'surgery',
+    'Surgeon in a clinical portrait',
+    'Surgical consultation',
+  ),
+  ophthalmology: mediaFor(
+    'ophthalmology',
+    'Ophthalmologist in a clinical portrait',
+    'Eye clinic consultation',
+  ),
+  psychiatry: mediaFor(
+    'psychiatry',
+    'Psychiatrist in a clinical portrait',
+    'Calm psychiatric consultation room',
+  ),
+  ent: mediaFor(
+    'ent',
+    'ENT specialist in a clinical portrait',
+    'ENT clinic consultation',
+  ),
+  neurology: mediaFor(
+    'neurology',
+    'Neurologist in a clinical portrait',
+    'Neurology consultation',
+  ),
 };
 
 export function specialtyMediaKey(value?: string | null): SpecialtyMediaKey {
@@ -84,6 +123,13 @@ export function specialtyMediaKey(value?: string | null): SpecialtyMediaKey {
   if (key.includes('pedia')) return 'pediatrics';
   if (key.includes('gyne') || key.includes('obs')) return 'gynecology';
   if (key.includes('ortho')) return 'orthopedic';
+  if (key.includes('dent')) return 'dental';
+  if (key.includes('surg')) return 'surgery';
+  if (key.includes('ophthal') || key.includes('eye')) return 'ophthalmology';
+  if (key.includes('psych')) return 'psychiatry';
+  if (key.includes('ent') || key.includes('otolar')) return 'ent';
+  if (key.includes('neuro')) return 'neurology';
+  if (key.includes('general') || key.includes('family')) return 'general';
   return 'medicine';
 }
 
@@ -93,10 +139,22 @@ export function getSpecialtyMedia(value?: string | null): SpecialtyMedia {
 
 export function isSafeMediaUrl(url: string): boolean {
   if (!url) return false;
-  if (url.startsWith('/templates/') || url.startsWith('/uploads/')) return true;
+  if (
+    url.startsWith('/templates/') ||
+    url.startsWith('/uploads/') ||
+    url.startsWith('/v1/media/')
+  ) {
+    return true;
+  }
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'https:';
+    if (parsed.protocol === 'https:') return true;
+    if (parsed.protocol !== 'http:') return false;
+    return (
+      parsed.hostname === 'localhost' ||
+      parsed.hostname === '127.0.0.1' ||
+      parsed.pathname.startsWith('/v1/media/')
+    );
   } catch {
     return false;
   }

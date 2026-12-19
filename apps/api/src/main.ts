@@ -23,8 +23,28 @@ async function bootstrap() {
     res.setHeader('X-DNS-Prefetch-Control', 'off');
     next();
   });
+  const corsOrigins = new Set(config.get<string[]>('api.corsOrigins') || []);
   app.enableCors({
-    origin: config.get<string[]>('api.corsOrigins'),
+    origin: (
+      origin: string | undefined,
+      callback: (err: Error | null, allow?: boolean) => void,
+    ) => {
+      if (!origin || corsOrigins.has(origin)) {
+        callback(null, true);
+        return;
+      }
+      try {
+        const host = new URL(origin).hostname;
+        const allowedHost =
+          host === 'doctorsite.promiseschool.app' ||
+          host === 'www.doctorsite.promiseschool.app' ||
+          host.endsWith('.doctorsite.localhost') ||
+          host.endsWith('.doctorsite.app');
+        callback(null, allowedHost);
+      } catch {
+        callback(null, false);
+      }
+    },
     credentials: true,
   });
 

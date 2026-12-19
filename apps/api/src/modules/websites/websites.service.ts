@@ -19,6 +19,10 @@ import { WebsiteRevision } from './entities/website-revision.entity';
 import { WebsiteSettings } from './entities/website-settings.entity';
 import { Template } from '../templates/entities/template.entity';
 import {
+  decryptSecret,
+  encryptSecret,
+} from '../../common/crypto/secret-box';
+import {
   DomainStatus,
   DomainType,
   SslStatus,
@@ -35,11 +39,13 @@ import {
   CreateWebsiteDto,
   UpdatePageDto,
   UpdateSectionsDto,
+  UpdateSettingsDto,
   UpdateThemeDto,
   UpdateWebsiteDto,
   VerifyDomainDto,
 } from './dto/website.dto';
 import { RedisService } from '../../redis/redis.service';
+import { BillingService } from '../billing/billing.service';
 
 @Injectable()
 export class WebsitesService {
@@ -48,6 +54,7 @@ export class WebsitesService {
     private readonly tenantContext: TenantContextService,
     private readonly config: ConfigService,
     private readonly redis: RedisService,
+    private readonly billingService: BillingService,
     @InjectQueue(QUEUE_DOMAIN_VERIFY)
     private readonly domainVerifyQueue: Queue<DomainVerifyJobPayload>,
     @InjectRepository(Website)
@@ -76,6 +83,10 @@ export class WebsitesService {
     });
     if (!website) throw new NotFoundException('Website not found');
     return { website, ctx };
+  }
+
+  async requireOwnedWebsite(id: string, user: AuthUser) {
+    return this.getOwnedWebsite(id, user);
   }
 
   async list(user: AuthUser) {
@@ -274,6 +285,34 @@ export class WebsitesService {
     }
   }
 
+  private encryptionSecret() {
+    return (
+      this.config.get<string>('security.dataEncryptionKey') ||
+      this.config.get<string>('jwt.accessSecret') ||
+      ''
+    );
+  }
+
+  presentSettings(settings: WebsiteSettings | null | undefined) {
+    if (!settings) return null;
+    let mapsApiKey = '';
+    if (settings.mapsApiKeyEnc) {
+      try {
+        mapsApiKey = decryptSecret(settings.mapsApiKeyEnc, this.encryptionSecret());
+      } catch {
+        mapsApiKey = '';
+      }
+    }
+    const { mapsApiKeyEnc: _mapsApiKeyEnc, ...rest } = settings;
+    return {
+      ...rest,
+      mapsEnabled: settings.mapsEnabled !== false,
+      hasMapsApiKey: Boolean(mapsApiKey),
+      mapsApiKey,
+      defaultMapsKeyConfigured: Boolean(this.config.get<string>('maps.apiKey')),
+    };
+  }
+
   async getOne(user: AuthUser, id: string) {
     const { website } = await this.getOwnedWebsite(id, user);
     const [pages, sections, domains, navigation] = await Promise.all([
@@ -291,7 +330,14 @@ export class WebsitesService {
         order: { sortOrder: 'ASC' },
       }),
     ]);
-    return { ...website, pages, sections, domains, navigation };
+    return {
+      ...website,
+      settings: this.presentSettings(website.settings),
+      pages,
+      sections,
+      domains,
+      navigation,
+    };
   }
 
   async update(user: AuthUser, id: string, dto: UpdateWebsiteDto) {
@@ -305,7 +351,9 @@ export class WebsitesService {
       }
       website.subdomain = subdomain;
     }
-    return this.websitesRepo.save(website);
+    const saved = await this.websitesRepo.save(website);
+    await this.invalidateSiteCache(id);
+    return saved;
   }
 
   async applyTemplate(user: AuthUser, id: string, dto: ApplyTemplateDto) {
@@ -346,7 +394,9 @@ export class WebsitesService {
       });
     }
 
-    return this.websitesRepo.save(website);
+    const saved = await this.websitesRepo.save(website);
+    await this.invalidateSiteCache(id);
+    return saved;
   }
 
   async getTheme(user: AuthUser, id: string) {
@@ -358,7 +408,50 @@ export class WebsitesService {
     const { website } = await this.getOwnedWebsite(id, user);
     website.theme = dto.theme;
     website.draftConfig = { ...(website.draftConfig ?? {}), theme: dto.theme };
-    return this.websitesRepo.save(website);
+    const saved = await this.websitesRepo.save(website);
+    await this.invalidateSiteCache(id);
+    return saved;
+  }
+
+  private async loadSettingsEntity(user: AuthUser, id: string) {
+    const { website } = await this.getOwnedWebsite(id, user);
+    if (website.settings) return website.settings;
+    return this.settingsRepo.save(
+      this.settingsRepo.create({ websiteId: id, analytics: null }),
+    );
+  }
+
+  async getSettings(user: AuthUser, id: string) {
+    return this.presentSettings(await this.loadSettingsEntity(user, id));
+  }
+
+  async updateSettings(user: AuthUser, id: string, dto: UpdateSettingsDto) {
+    const settings = await this.loadSettingsEntity(user, id);
+    if (dto.whatsappNumber !== undefined) {
+      settings.whatsappNumber = dto.whatsappNumber || null;
+    }
+    if (dto.whatsappEnabled !== undefined) {
+      settings.whatsappEnabled = dto.whatsappEnabled;
+    }
+    if (dto.phone !== undefined) settings.phone = dto.phone || null;
+    if (dto.email !== undefined) settings.email = dto.email || null;
+    if (dto.showBranding !== undefined) settings.showBranding = dto.showBranding;
+    if (dto.locale !== undefined) settings.locale = dto.locale;
+    if (dto.bilingualEnabled !== undefined) {
+      settings.bilingualEnabled = dto.bilingualEnabled;
+    }
+    if (dto.mapsEnabled !== undefined) {
+      settings.mapsEnabled = dto.mapsEnabled;
+    }
+    if (dto.mapsApiKey !== undefined) {
+      const trimmed = dto.mapsApiKey.trim();
+      settings.mapsApiKeyEnc = trimmed
+        ? encryptSecret(trimmed, this.encryptionSecret())
+        : null;
+    }
+    const saved = await this.settingsRepo.save(settings);
+    await this.invalidateSiteCache(id);
+    return this.presentSettings(saved);
   }
 
   async listPages(user: AuthUser, id: string) {
@@ -369,27 +462,71 @@ export class WebsitesService {
     });
   }
 
+  private normalizePageSlug(raw: string) {
+    return raw
+      .toLowerCase()
+      .trim()
+      .replace(/^\//, '')
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+  }
+
+  private assertCustomPageSlug(slug: string) {
+    const reserved = new Set([
+      'home',
+      'about',
+      'services',
+      'contact',
+      'blog',
+      'preview',
+      'dashboard',
+    ]);
+    if (!slug) throw new BadRequestException('Page slug is required');
+    if (reserved.has(slug)) {
+      throw new BadRequestException('That page slug is reserved');
+    }
+  }
+
   async createPage(user: AuthUser, id: string, dto: CreatePageDto) {
     await this.getOwnedWebsite(id, user);
+    const slug = this.normalizePageSlug(dto.slug);
+    this.assertCustomPageSlug(slug);
     const existing = await this.pagesRepo.findOne({
-      where: { websiteId: id, slug: dto.slug },
+      where: { websiteId: id, slug },
     });
     if (existing) throw new ConflictException('Page slug already exists');
 
-    return this.pagesRepo.save(
+    const pageCount = await this.pagesRepo.count({ where: { websiteId: id } });
+    const path = dto.path?.trim() || `/${slug}`;
+    const saved = await this.pagesRepo.save(
       this.pagesRepo.create({
         websiteId: id,
         title: dto.title,
-        slug: dto.slug,
-        path: dto.path ?? `/${dto.slug === 'home' ? '' : dto.slug}`,
-        isHome: dto.isHome ?? false,
+        slug,
+        path: path.startsWith('/') ? path : `/${path}`,
+        isHome: false,
         isPublished: dto.isPublished ?? true,
         showInNav: dto.showInNav ?? true,
-        navOrder: dto.navOrder ?? 0,
+        navOrder: dto.navOrder ?? pageCount,
         seoTitle: dto.seoTitle ?? null,
         seoDescription: dto.seoDescription ?? null,
+        heading: dto.heading ?? dto.title,
+        content: dto.content ?? null,
       }),
     );
+    await this.navRepo.save(
+      this.navRepo.create({
+        websiteId: id,
+        label: saved.title,
+        href: saved.path,
+        pageId: saved.id,
+        sortOrder: saved.navOrder,
+        isExternal: false,
+        isVisible: saved.showInNav && saved.isPublished,
+      }),
+    );
+    await this.invalidateSiteCache(id);
+    return saved;
   }
 
   async updatePage(
@@ -421,8 +558,34 @@ export class WebsitesService {
       ...(dto.featuredImageUrl !== undefined
         ? { featuredImageUrl: dto.featuredImageUrl }
         : {}),
+      ...(dto.heading !== undefined ? { heading: dto.heading } : {}),
+      ...(dto.content !== undefined ? { content: dto.content } : {}),
     });
-    return this.pagesRepo.save(page);
+    const saved = await this.pagesRepo.save(page);
+    const nav = await this.navRepo.findOne({
+      where: { websiteId: id, pageId },
+    });
+    if (nav) {
+      nav.label = saved.title;
+      nav.href = saved.path;
+      nav.sortOrder = saved.navOrder;
+      nav.isVisible = saved.showInNav && saved.isPublished;
+      await this.navRepo.save(nav);
+    } else if (saved.showInNav) {
+      await this.navRepo.save(
+        this.navRepo.create({
+          websiteId: id,
+          label: saved.title,
+          href: saved.path,
+          pageId: saved.id,
+          sortOrder: saved.navOrder,
+          isExternal: false,
+          isVisible: saved.isPublished,
+        }),
+      );
+    }
+    await this.invalidateSiteCache(id);
+    return saved;
   }
 
   async deletePage(user: AuthUser, id: string, pageId: string) {
@@ -431,7 +594,10 @@ export class WebsitesService {
       where: { id: pageId, websiteId: id },
     });
     if (!page) throw new NotFoundException('Page not found');
+    if (page.isHome) throw new BadRequestException('The home page cannot be deleted');
+    await this.navRepo.delete({ websiteId: id, pageId });
     await this.pagesRepo.softRemove(page);
+    await this.invalidateSiteCache(id);
     return { deleted: true };
   }
 
@@ -456,10 +622,12 @@ export class WebsitesService {
       if (item.data !== undefined) section.data = item.data;
       updated.push(await this.sectionsRepo.save(section));
     }
+    await this.invalidateSiteCache(id);
     return updated;
   }
 
   async publish(user: AuthUser, id: string) {
+    await this.billingService.assertCanPublish(user);
     const { website, ctx } = await this.getOwnedWebsite(id, user);
 
     return this.dataSource.transaction(async (manager) => {
@@ -484,7 +652,7 @@ export class WebsitesService {
         pages,
         sections,
         navigation,
-        settings,
+        settings: this.presentSettings(settings),
         publishedAt: new Date().toISOString(),
       };
 
@@ -567,7 +735,9 @@ export class WebsitesService {
     if (config.theme && typeof config.theme === 'object') {
       website.theme = config.theme as Record<string, unknown>;
     }
-    return this.websitesRepo.save(website);
+    const saved = await this.websitesRepo.save(website);
+    await this.invalidateSiteCache(id);
+    return saved;
   }
 
   async listDomains(user: AuthUser, id: string) {
@@ -666,14 +836,20 @@ export class WebsitesService {
     });
   }
 
+  async invalidatePublicCache(websiteId: string) {
+    await this.invalidateSiteCache(websiteId);
+  }
+
   private async invalidateSiteCache(websiteId: string) {
     const domains = await this.domainsRepo.find({ where: { websiteId } });
-    for (const d of domains) {
-      try {
+    try {
+      await this.redis.del(`site:payload:${websiteId}`);
+      await this.redis.deleteByPrefix(`site:page:${websiteId}:`);
+      for (const d of domains) {
         await this.redis.del(`site:host:${d.hostname}`);
-      } catch {
-        // ignore cache errors
       }
+    } catch {
+      // ignore cache errors
     }
   }
 }

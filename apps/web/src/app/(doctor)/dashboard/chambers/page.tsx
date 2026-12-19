@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/empty-state';
+import { MapsSettingsFields } from '@/components/maps-settings';
+import { listWebsitesClient } from '@/lib/site-api';
+import {
+  chamberMapEmbedSrc,
+  chamberMapQuery,
+} from '@doctorsite/template-engine';
 
 type ChamberSchedule = {
   dayOfWeek: number;
@@ -23,8 +29,16 @@ type Chamber = {
   hospitalName?: string;
   address?: string;
   city?: string;
+  mapsUrl?: string | null;
   phone?: string;
   schedules?: ChamberSchedule[];
+};
+
+type WebsiteSettings = {
+  mapsEnabled?: boolean;
+  mapsApiKey?: string;
+  hasMapsApiKey?: boolean;
+  defaultMapsKeyConfigured?: boolean;
 };
 
 const DAYS = [
@@ -52,14 +66,34 @@ export default function ChambersPage() {
     hospitalName: '',
     address: '',
     city: 'Dhaka',
+    mapsUrl: '',
     phone: '',
   });
   const [weekly, setWeekly] = useState<ChamberSchedule[]>(emptyWeekly());
+  const [mapsEnabled, setMapsEnabled] = useState(true);
+  const [mapsApiKey, setMapsApiKey] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editMapsUrl, setEditMapsUrl] = useState('');
 
   const listQuery = useQuery({
     queryKey: ['chambers'],
     queryFn: () => apiFetch<Chamber[]>('/chambers'),
   });
+  const websitesQuery = useQuery({
+    queryKey: ['websites'],
+    queryFn: listWebsitesClient,
+  });
+  const websiteId = websitesQuery.data?.[0]?.id;
+  const settingsQuery = useQuery({
+    queryKey: ['website-settings', websiteId],
+    enabled: !!websiteId,
+    queryFn: () => apiFetch<WebsiteSettings>(`/websites/${websiteId}/settings`),
+  });
+
+  useEffect(() => {
+    if (!settingsQuery.data) return;
+    setMapsEnabled(settingsQuery.data.mapsEnabled !== false);
+  }, [settingsQuery.data]);
 
   const createMutation = useMutation({
     mutationFn: () =>
@@ -81,6 +115,7 @@ export default function ChambersPage() {
         hospitalName: '',
         address: '',
         city: 'Dhaka',
+        mapsUrl: '',
         phone: '',
       });
       setWeekly(emptyWeekly());
@@ -94,6 +129,33 @@ export default function ChambersPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['chambers'] }),
   });
 
+  const saveLocationMutation = useMutation({
+    mutationFn: ({ id, mapsUrl }: { id: string; mapsUrl: string }) =>
+      apiFetch(`/chambers/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ mapsUrl }),
+      }),
+    onSuccess: () => {
+      setEditingId(null);
+      qc.invalidateQueries({ queryKey: ['chambers'] });
+    },
+  });
+
+  const saveMapsMutation = useMutation({
+    mutationFn: () =>
+      apiFetch(`/websites/${websiteId}/settings`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          mapsEnabled,
+          ...(mapsApiKey.trim() ? { mapsApiKey: mapsApiKey.trim() } : {}),
+        }),
+      }),
+    onSuccess: () => {
+      setMapsApiKey('');
+      qc.invalidateQueries({ queryKey: ['website-settings', websiteId] });
+    },
+  });
+
   return (
     <div className="space-y-6">
       <div>
@@ -104,6 +166,29 @@ export default function ChambersPage() {
           Manage clinic locations and weekly visiting hours.
         </p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Google Maps</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <MapsSettingsFields
+            mapsEnabled={settingsQuery.data ? mapsEnabled : true}
+            mapsApiKey={mapsApiKey}
+            hasMapsApiKey={settingsQuery.data?.hasMapsApiKey}
+            defaultMapsKeyConfigured={settingsQuery.data?.defaultMapsKeyConfigured}
+            onEnabledChange={setMapsEnabled}
+            onKeyChange={setMapsApiKey}
+          />
+          <Button
+            variant="outline"
+            disabled={!websiteId || saveMapsMutation.isPending}
+            onClick={() => saveMapsMutation.mutate()}
+          >
+            {saveMapsMutation.isPending ? 'Saving…' : 'Save map settings'}
+          </Button>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -146,6 +231,14 @@ export default function ChambersPage() {
               rows={2}
               value={form.address}
               onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
+            />
+          </div>
+          <div className="md:col-span-2">
+            <Label className="mb-1 block">Map location</Label>
+            <Input
+              placeholder="Google Maps link or searchable place"
+              value={form.mapsUrl}
+              onChange={(e) => setForm((f) => ({ ...f, mapsUrl: e.target.value }))}
             />
           </div>
           <div className="md:col-span-2 space-y-2">
@@ -249,6 +342,65 @@ export default function ChambersPage() {
                   </p>
                   <p className="mt-1 text-sm text-slate-600">{c.address}</p>
                   <p className="mt-1 text-sm text-slate-600">{c.phone}</p>
+                  {editingId === c.id ? (
+                    <div className="mt-3 space-y-2">
+                      <Label className="block text-xs">Map location</Label>
+                      <Input
+                        value={editMapsUrl}
+                        onChange={(e) => setEditMapsUrl(e.target.value)}
+                      />
+                      <Button
+                        size="sm"
+                        disabled={saveLocationMutation.isPending}
+                        onClick={() =>
+                          saveLocationMutation.mutate({
+                            id: c.id,
+                            mapsUrl: editMapsUrl,
+                          })
+                        }
+                      >
+                        Save location
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="mt-3 space-y-2">
+                      <p className="text-sm text-slate-600">
+                        Map: {c.mapsUrl || c.address || 'Using the chamber address'}
+                      </p>
+                      {chamberMapEmbedSrc(
+                        chamberMapQuery({
+                          mapsUrl: c.mapsUrl,
+                          address: c.address,
+                          name: c.name,
+                        }),
+                        settingsQuery.data?.mapsApiKey || null,
+                      ) ? (
+                        <iframe
+                          title={`${c.name} map`}
+                          className="h-40 w-full rounded-lg border-0"
+                          src={chamberMapEmbedSrc(
+                            chamberMapQuery({
+                              mapsUrl: c.mapsUrl,
+                              address: c.address,
+                              name: c.name,
+                            }),
+                            settingsQuery.data?.mapsApiKey || null,
+                          )}
+                          loading="lazy"
+                        />
+                      ) : null}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setEditingId(c.id);
+                          setEditMapsUrl(c.mapsUrl || '');
+                        }}
+                      >
+                        Edit location
+                      </Button>
+                    </div>
+                  )}
                   <p className="mt-2 text-sm font-medium text-teal-800">
                     {(c.schedules || [])
                       .filter((s) => !s.isClosed)

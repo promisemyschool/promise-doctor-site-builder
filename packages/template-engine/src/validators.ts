@@ -109,6 +109,7 @@ export const chambersSchema = z
         address: str(''),
         phone: str(''),
         schedule: str(''),
+        mapsUrl: str(''),
       }),
     ),
   })
@@ -166,6 +167,10 @@ export const faqSchema = z
 export const gallerySchema = z
   .object({
     title: str('Gallery'),
+    animation: z
+      .enum(['none', 'fade', 'zoom', 'slide', 'kenburns'])
+      .catch('fade')
+      .default('fade'),
     items: objArr(
       z.object({
         url: str(''),

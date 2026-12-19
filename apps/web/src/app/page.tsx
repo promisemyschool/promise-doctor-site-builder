@@ -1,107 +1,276 @@
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { templates } from '@doctorsite/template-engine';
+import { MarketingHeader } from '@/components/marketing/site-header';
+import { MarketingFooter } from '@/components/marketing/site-footer';
+import { TemplateCatalogue } from '@/components/marketing/catalogue';
+import { MarketingPlans } from '@/components/marketing/plans';
+import './marketing.css';
 
-const SPECIALTIES = [
-  { slug: 'cardiology-01', name: 'Cardiology', image: '/templates/cardiology/portrait.webp?v=20261219' },
-  { slug: 'dermatology-02', name: 'Dermatology editorial', image: '/templates/dermatology/portrait.webp?v=20261219' },
-  { slug: 'pediatrics-03', name: 'Pediatrics centered', image: '/templates/pediatrics/portrait.webp?v=20261219' },
-  { slug: 'gynecology-04', name: 'Gynecology atelier', image: '/templates/gynecology/portrait.webp?v=20261219' },
-  { slug: 'orthopedic-05', name: 'Orthopedics ledger', image: '/templates/orthopedic/portrait.webp?v=20261219' },
-  { slug: 'medicine-06', name: 'Medicine clinic', image: '/templates/medicine/portrait.webp?v=20261219' },
+const WEDGE = [
+  {
+    num: '01',
+    label: 'Bengali + English',
+    title: 'Written for patients, not machine-translated',
+    body: 'Chamber details, hours, and appointment copy stay readable in both languages.',
+  },
+  {
+    num: '02',
+    label: 'Multi-chamber',
+    title: 'One presence per practice location',
+    body: 'Most specialists work across more than one chamber. Hours and addresses stay first-class.',
+  },
+  {
+    num: '03',
+    label: 'Publish after a plan',
+    title: 'Build first, go live when you subscribe',
+    body: 'Sign in, create the website, choose a template, then purchase a plan with bKash to publish.',
+  },
+  {
+    num: '04',
+    label: 'Specialty templates',
+    title: 'Layouts matched to the practice',
+    body: 'Cardiology, dental, surgery, ENT, neurology and more, each with six professional layouts.',
+  },
+  {
+    num: '05',
+    label: 'Promise Lab care',
+    title: 'Website plus the rest of your presence',
+    body: 'Social profiles, Google Business Profile, SEO, and monthly maintenance from the same studio.',
+  },
 ] as const;
 
-export default function HomePage() {
-  return (
-    <div className="min-h-screen bg-[#fffefa] text-[#112f42]">
-      <header className="mx-auto flex min-h-[88px] w-[min(1160px,90%)] items-center justify-between">
-        <div className="flex items-center gap-3 text-xl font-bold">
-          <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#00766b] text-white">
-            ♥
-          </span>
-          DoctorSite
-        </div>
-        <div className="flex items-center gap-3">
-          <Link href="/login" className="text-sm font-medium hover:text-[#00766b]">
-            Sign in
-          </Link>
-          <Link href="/register">
-            <Button className="rounded-xl bg-[#00766b] hover:bg-[#00665c]">
-              Start free
-            </Button>
-          </Link>
-        </div>
-      </header>
+const SERVICES = [
+  {
+    group: 'Setup',
+    billing: 'One-time',
+    title: 'Social media account setup',
+    body: 'Facebook, Instagram and YouTube profiles with branded visuals, bios and contact links.',
+  },
+  {
+    group: 'Setup',
+    billing: 'One-time',
+    title: 'Google Business Profile',
+    body: 'An eligible listing with your map location, chamber hours and appointment link.',
+  },
+  {
+    group: 'Setup',
+    billing: 'One-time',
+    title: 'Practice website and initial SEO',
+    body: 'A mobile-friendly site with your specialty and booking details, plus search optimization for priority pages.',
+  },
+  {
+    group: 'Monthly',
+    billing: 'By selected service',
+    title: 'Social media management',
+    body: 'A content calendar, static post designs and publishing of approved posts and ready-to-post videos.',
+  },
+  {
+    group: 'Monthly',
+    billing: 'By selected service',
+    title: 'Ongoing SEO and site care',
+    body: 'Search performance tracking, site updates, backups and agreed content changes.',
+  },
+  {
+    group: 'Optional package',
+    billing: 'Per shoot, batch or month',
+    title: 'Video production and editing',
+    body: 'A planned shoot, edited footage with subtitles and exports for Reels, Shorts and YouTube.',
+  },
+] as const;
 
+const STEPS = [
+  { d: 'Day 01', t: 'Sign in', n: 'Create your doctor account and start a website draft.', days: 'Same day' },
+  { d: 'Day 02', t: 'Choose', n: 'Pick a specialty template and tailor chambers, services, and copy.', days: '1 day' },
+  { d: 'Day 03', t: 'Subscribe', n: 'Purchase a plan with bKash. Publishing stays locked until payment succeeds.', days: 'Same day' },
+  { d: 'Day 04', t: 'Publish', n: 'Go live on your DoctorSite subdomain, then add a custom domain if needed.', days: 'Same day' },
+];
+
+export default function HomePage() {
+  const featured = templates.filter((template) => template.slug.endsWith('-01'));
+
+  return (
+    <div className="ds-marketing">
+      <MarketingHeader />
       <main>
-        <section className="bg-[radial-gradient(ellipse_at_84%_80%,#c0eee4,transparent_49%),linear-gradient(110deg,#f3faf9,#e0f6f2)]">
-          <div className="mx-auto grid w-[min(1160px,90%)] items-center gap-10 py-16 md:grid-cols-[53%_47%]">
-            <div>
-              <p className="inline-flex rounded-full bg-[#d6f2ea] px-4 py-1 text-sm font-semibold text-[#00766b]">
-                Bilingual doctor websites
-              </p>
-              <h1 className="mt-4 text-4xl font-bold leading-tight md:text-6xl">
-                A clinic website patients can actually use.
-              </h1>
-              <p className="mt-4 max-w-xl text-lg leading-8 text-[#49616e]">
-                Publish a specialist site with chambers, visiting hours, Bangla and
-                English, and appointment requests — without hiring an agency.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link href="/register">
-                  <Button size="lg" className="rounded-xl bg-[#00766b] hover:bg-[#00665c]">
-                    Create your website
-                  </Button>
-                </Link>
-                <Link href="/site-demo/cardiology-01">
-                  <Button size="lg" variant="outline" className="rounded-xl">
-                    View cardiology demo
-                  </Button>
-                </Link>
+        <section className="relative isolate overflow-hidden">
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10"
+            style={{
+              background:
+                'radial-gradient(900px 500px at 20% 0%, rgba(79, 70, 229, 0.12), transparent 60%),' +
+                'radial-gradient(900px 500px at 90% 10%, rgba(249, 115, 22, 0.10), transparent 60%)',
+            }}
+          />
+          <div className="mx-auto w-full max-w-6xl px-6 pt-20 pb-16 md:pt-28 md:pb-24">
+            <div className="grid items-start gap-12 md:grid-cols-[1.1fr_0.9fr]">
+              <div>
+                <span className="chip">Promise Lab · doctor websites</span>
+                <h1 className="display mt-6 text-[clamp(2.6rem,5.5vw,4.4rem)]">
+                  Doctor websites,
+                  <br />
+                  <span className="gradient-text">built around your chambers.</span>
+                </h1>
+                <p className="mt-6 max-w-xl text-[17px] leading-relaxed" style={{ color: 'var(--color-ink-soft)' }}>
+                  Sign in, create your website, and publish after you purchase a plan with bKash. Bengali + English, chamber hours, and specialty templates included.
+                </p>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Link href="/register" className="btn-primary">
+                    Create your website →
+                  </Link>
+                  <Link href="/#plans" className="btn-ghost">
+                    See plans
+                  </Link>
+                  <Link href="/login" className="btn-ghost">
+                    Sign in
+                  </Link>
+                </div>
               </div>
-            </div>
-            <div className="relative mx-auto w-[86%] max-w-md">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/templates/cardiology/portrait.webp?v=20261219"
-                alt="Example cardiologist portrait"
-                width={720}
-                height={686}
-                className="aspect-[1.05] w-full rounded-[50%_50%_24px_24px] object-cover object-top shadow-[0_20px_50px_#155d5814]"
-              />
+              <aside className="card-clean overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/templates/previews/cardiology-01.webp?v=20261219p"
+                  alt="Cardiology website preview"
+                  className="aspect-[16/10] w-full object-cover object-top"
+                />
+                <div className="p-5">
+                  <div className="typed-label">Reference build · live demo</div>
+                  <p className="mt-2 text-sm" style={{ color: 'var(--color-ink-soft)' }}>
+                    Open any catalogue card to preview the full specialty site before you create your own.
+                  </p>
+                </div>
+              </aside>
             </div>
           </div>
         </section>
 
-        <section className="mx-auto w-[min(1160px,90%)] py-16">
-          <h2 className="text-3xl font-bold">Specialty templates</h2>
-          <p className="mt-2 max-w-2xl text-[#49616e]">
-            Each specialty has six professional layouts, from portrait-led clinic pages to editorial, minimal, and full-bleed designs.
-          </p>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {SPECIALTIES.map((item) => (
-              <Link
-                key={item.slug}
-                href={`/site-demo/${item.slug}`}
-                className="overflow-hidden rounded-[22px] border border-[#d7e6e4] bg-white shadow-[0_5px_24px_#12374206]"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.image}
-                  alt={`${item.name} template portrait`}
-                  width={480}
-                  height={320}
-                  className="aspect-[4/3] w-full object-cover object-top"
-                  loading="lazy"
-                />
-                <div className="p-4">
-                  <h3 className="text-lg font-semibold">{item.name}</h3>
-                  <p className="mt-1 text-sm text-[#00766b]">Open demo</p>
+        <section className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <div className="eyebrow">Why doctors switch — five defaults</div>
+              <h2 className="display mt-4 text-[clamp(2rem,4vw,3rem)]">
+                Built for South Asian practice.
+                <br />
+                <span className="gradient-text">Not retrofitted from a generic builder.</span>
+              </h2>
+            </div>
+          </div>
+          <div className="mt-10 grid gap-4 md:grid-cols-3 lg:grid-cols-5">
+            {WEDGE.map((item) => (
+              <article key={item.num} className="card-clean lift-card p-5">
+                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--color-primary-ink)' }}>
+                  {item.num} · {item.label}
                 </div>
+                <h3 className="display mt-3 text-[1.15rem]">{item.title}</h3>
+                <p className="mt-2 text-[13px]" style={{ color: 'var(--color-ink-soft)' }}>
+                  {item.body}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="mx-auto w-full max-w-6xl px-6 py-12 md:py-16">
+          <div className="band-soft p-6 md:p-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <div className="eyebrow">{templates.length} templates on file</div>
+                <h2 className="display mt-3 text-[clamp(1.6rem,3vw,2.4rem)]">Pick one. Tailor it. Launch.</h2>
+              </div>
+              <Link href="#catalogue" className="btn-ghost">
+                Open the catalogue →
               </Link>
+            </div>
+            <div className="mt-6 overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-rule)] bg-white">
+              <div className="anim-marquee flex w-max gap-3 px-4 py-4">
+                {[...featured, ...featured].map((template, index) => (
+                  <Link
+                    key={`${template.slug}-${index}`}
+                    href={`/site-demo/${template.slug}`}
+                    className="w-56 shrink-0 overflow-hidden rounded-lg border border-[var(--color-rule)]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={template.previewImage}
+                      alt=""
+                      className="aspect-[16/10] w-full object-cover object-top"
+                    />
+                    <div className="px-3 py-2 text-sm font-medium">{template.name}</div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="services" className="mx-auto w-full max-w-6xl px-6 py-20 md:py-24">
+          <div className="border-t border-[var(--color-rule)] pt-10">
+            <div className="eyebrow">Services at a glance</div>
+            <h2 className="display mt-4 text-[clamp(2rem,4vw,3rem)]">Digital presence for doctors.</h2>
+            <p className="mt-4 max-w-2xl text-[15px]" style={{ color: 'var(--color-ink-soft)' }}>
+              Help patients find your chamber, check consultation hours, and know how to book an appointment. Fees are quoted for the agreed scope.
+            </p>
+          </div>
+          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {SERVICES.map((service) => (
+              <article key={service.title} className="card-clean p-5">
+                <div className="typed-label">
+                  {service.group} · {service.billing}
+                </div>
+                <h3 className="display mt-3 text-xl">{service.title}</h3>
+                <p className="mt-2 text-sm" style={{ color: 'var(--color-ink-soft)' }}>
+                  {service.body}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="catalogue" className="mx-auto w-full max-w-6xl px-6 py-20 md:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-6 border-t border-[var(--color-rule)] pt-10">
+            <div>
+              <div className="eyebrow">Index — {templates.length} records</div>
+              <h2 className="display mt-4 text-[clamp(2rem,4vw,3rem)]">The catalogue.</h2>
+            </div>
+            <p className="max-w-sm text-[14px]" style={{ color: 'var(--color-muted)' }}>
+              Each card opens the live specialty demo. After sign-in you can apply the same template to your draft site.
+            </p>
+          </div>
+          <div className="mt-12">
+            <TemplateCatalogue />
+          </div>
+        </section>
+
+        <MarketingPlans />
+
+        <section id="process" className="mx-auto w-full max-w-6xl px-6 py-20 md:py-24">
+          <div className="border-t border-[var(--color-rule)] pt-10">
+            <div className="eyebrow">From draft to published site</div>
+            <h2 className="display mt-4 text-[clamp(2rem,4vw,3rem)]">Sign in. Build. Pay. Publish.</h2>
+          </div>
+          <div className="mt-12 overflow-hidden rounded-[var(--radius-lg)] card-clean">
+            {STEPS.map((step, index) => (
+              <div
+                key={step.t}
+                className="grid grid-cols-[110px_1fr_auto] items-baseline gap-6 px-6 py-5 md:px-8"
+                style={{ borderTop: index === 0 ? 'none' : '1px solid var(--color-rule)' }}
+              >
+                <div className="typed-label">{step.d}</div>
+                <div>
+                  <div className="display text-[1.4rem]" style={{ color: 'var(--color-primary-ink)' }}>
+                    {step.t}
+                  </div>
+                  <div className="mt-1 text-sm" style={{ color: 'var(--color-ink-soft)' }}>
+                    {step.n}
+                  </div>
+                </div>
+                <div className="typed-label">{step.days}</div>
+              </div>
             ))}
           </div>
         </section>
       </main>
+      <MarketingFooter />
     </div>
   );
 }

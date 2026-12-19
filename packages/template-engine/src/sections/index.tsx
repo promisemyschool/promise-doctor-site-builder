@@ -34,6 +34,8 @@ export function SectionRenderer({
   specialty,
   locale,
   demoSlug,
+  mapsEnabled,
+  mapsApiKey,
 }: {
   type: SectionType | string;
   data: unknown;
@@ -45,6 +47,8 @@ export function SectionRenderer({
   specialty?: string | null;
   locale?: SiteLocale | string | null;
   demoSlug?: string | null;
+  mapsEnabled?: boolean;
+  mapsApiKey?: string | null;
 }) {
   const mapped = normalizeSectionType(String(type));
   if (!mapped) return null;
@@ -74,7 +78,14 @@ export function SectionRenderer({
     case 'hospital-affiliations':
       return <HospitalAffiliationsSection data={safe} />;
     case 'chambers':
-      return <ChambersSection data={safe} locale={locale} />;
+      return (
+        <ChambersSection
+          data={safe}
+          locale={locale}
+          mapsEnabled={mapsEnabled}
+          mapsApiKey={mapsApiKey}
+        />
+      );
     case 'appointment-booking':
       return (
         <AppointmentBookingSection

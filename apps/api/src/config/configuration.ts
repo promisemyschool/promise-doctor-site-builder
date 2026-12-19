@@ -34,9 +34,31 @@ export default () => ({
     accessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },
+  security: {
+    dataEncryptionKey: process.env.DATA_ENCRYPTION_KEY,
+  },
+  uploads: {
+    root: process.env.UPLOAD_ROOT || 'uploads',
+  },
+  maps: {
+    apiKey: process.env.GOOGLE_MAPS_API_KEY || '',
+  },
   seed: {
     adminEmail: process.env.SEED_ADMIN_EMAIL,
     adminPassword: process.env.SEED_ADMIN_PASSWORD,
     adminName: process.env.SEED_ADMIN_NAME,
+  },
+  bkash: {
+    baseUrl:
+      process.env.BKASH_BASE_URL ||
+      'https://tokenized.sandbox.bka.sh/v1.2.0-beta/tokenized/checkout',
+    username: process.env.BKASH_USER_NAME,
+    password: process.env.BKASH_PASSWORD,
+    appKey: process.env.BKASH_APP_KEY,
+    appSecret: process.env.BKASH_APP_SECRET,
+    tokenCacheKey: process.env.BKASH_TOKEN_CACHE_KEY || 'BKASH_ACCESS_TOKEN',
+    mock: process.env.BKASH_MOCK === 'true',
+    callbackBaseUrl: process.env.BKASH_CALLBACK_BASE_URL,
+    callbackUrl: process.env.BKASH_CALLBACK_URL,
   },
 });

@@ -77,7 +77,14 @@ export default function WebsitePage() {
       pediatrics: ['pediatrics', 'pediatrician'],
       gynecology: ['gynecology', 'gynecologist'],
       orthopedic: ['orthopedic', 'orthopedic-surgeon'],
-      medicine: ['medicine', 'medicine-specialist', 'general-physician'],
+      medicine: ['medicine', 'medicine-specialist'],
+      general: ['general', 'general-physician'],
+      dental: ['dental', 'dentist'],
+      surgery: ['surgery', 'general-surgeon'],
+      ophthalmology: ['ophthalmology', 'ophthalmologist'],
+      psychiatry: ['psychiatry', 'psychiatrist'],
+      ent: ['ent', 'ent-specialist'],
+      neurology: ['neurology', 'neurologist'],
     };
     if (filter === 'specialty' && specialtyKey) {
       return allTemplates.filter((t) => {
@@ -149,6 +156,7 @@ export default function WebsitePage() {
           <p className="mt-1 text-sm text-slate-600">
             {website.name} · status{' '}
             <span className="capitalize">{website.status || 'draft'}</span>
+            . Create and edit now; publish after purchasing a plan.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -182,6 +190,13 @@ export default function WebsitePage() {
               'gynecology',
               'orthopedic',
               'medicine',
+              'general',
+              'dental',
+              'surgery',
+              'ophthalmology',
+              'psychiatry',
+              'ent',
+              'neurology',
             ].map((key) => (
               <button
                 key={key}

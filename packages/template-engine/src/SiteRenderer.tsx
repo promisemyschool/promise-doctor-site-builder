@@ -8,6 +8,7 @@ import type {
 import { themeToCssVars } from './theme';
 import { SectionRenderer } from './sections';
 import { MobileBar, SiteFooter, SiteHeader } from './SiteChrome';
+import { SiteEffects, WhatsAppWidget } from './SiteEffects';
 import { getSpecialtyMedia, specialtyMediaKey } from './media';
 import { normalizeLocale } from './i18n';
 import { localizeSiteModel } from './localize';
@@ -117,7 +118,14 @@ export function SiteRenderer({
     localized.pages.find((p) => p.isHome) ||
     localized.pages[0];
 
-  const sections = isBlogPost ? [] : sectionsForPage(localized.sections, page);
+  const slug = (page?.slug || '/').replace(/^\//, '');
+  const isCustomPage =
+    !!page &&
+    !page.isHome &&
+    page.slug !== '/' &&
+    !['about', 'services', 'contact', 'blog'].includes(slug) &&
+    !slug.startsWith('blog/');
+  const sections = isBlogPost || isCustomPage ? [] : sectionsForPage(localized.sections, page);
   const cssVars = themeToCssVars(localized.theme);
   const phone = contactPhone(localized);
   const framed: SiteRenderModel = {
@@ -133,7 +141,13 @@ export function SiteRenderer({
       lang={locale}
       data-specialty={specialtyMediaKey(localized.specialtyName)}
       data-layout={localized.layoutStyle || 'split-hero'}
+      data-load-animation={localized.theme.loadAnimation || 'none'}
     >
+      <SiteEffects
+        websiteId={localized.websiteId}
+        loadAnimation={localized.theme.loadAnimation}
+        replay={Boolean(localized.isPreview)}
+      />
       <SiteHeader model={framed} />
       <main>
         {localized.blogPost ? (
@@ -153,6 +167,15 @@ export function SiteRenderer({
               {localized.blogPost.content}
             </div>
           </article>
+        ) : isCustomPage ? (
+          <article className="ds-wrap ds-main ds-custom-page">
+            {page?.featuredImageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={page.featuredImageUrl} alt="" />
+            ) : null}
+            <h1>{page?.heading || page?.title}</h1>
+            {page?.content ? <div className="ds-custom-copy">{page.content}</div> : null}
+          </article>
         ) : (
           sections.map((section) => (
             <SectionRenderer
@@ -167,12 +190,20 @@ export function SiteRenderer({
               specialty={localized.specialtyName}
               locale={locale}
               demoSlug={localized.demoSlug}
+              mapsEnabled={localized.mapsEnabled !== false}
+              mapsApiKey={localized.mapsApiKey}
             />
           ))
         )}
       </main>
       <SiteFooter model={framed} phone={phone} />
       <MobileBar phone={phone} locale={locale} />
+      <WhatsAppWidget
+        enabled={localized.whatsappEnabled}
+        number={localized.whatsappNumber}
+        doctorName={localized.doctorName || localized.name}
+        locale={locale}
+      />
     </div>
   );
 }

@@ -23,6 +23,15 @@ export class WebsiteSettings {
   })
   whatsappNumber!: string | null;
 
+  @Column({ name: 'whatsapp_enabled', type: 'boolean', default: false })
+  whatsappEnabled!: boolean;
+
+  @Column({ name: 'maps_enabled', type: 'boolean', default: true })
+  mapsEnabled!: boolean;
+
+  @Column({ name: 'maps_api_key_enc', type: 'text', nullable: true })
+  mapsApiKeyEnc!: string | null;
+
   @Column({ type: 'varchar', length: 50, nullable: true })
   phone!: string | null;
 

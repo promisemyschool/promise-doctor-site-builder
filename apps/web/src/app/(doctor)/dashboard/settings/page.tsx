@@ -30,6 +30,17 @@ export default function SettingsPage() {
         </Card>
         <Card>
           <CardHeader>
+            <CardTitle>Analytics</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm text-slate-600">
+            <p>Configure Google Analytics and review site reports.</p>
+            <Link href="/dashboard/analytics">
+              <Button variant="outline">Open analytics</Button>
+            </Link>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
             <CardTitle>Profile</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-slate-600">

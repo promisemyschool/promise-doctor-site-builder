@@ -33,6 +33,7 @@ import { Payment } from '../modules/billing/entities/payment.entity';
 import { Invoice } from '../modules/billing/entities/invoice.entity';
 import { Coupon } from '../modules/billing/entities/coupon.entity';
 import { WebsiteAnalyticsDaily } from '../modules/analytics/entities/website-analytics-daily.entity';
+import { WebsiteAnalyticsCredential } from '../modules/analytics/entities/website-analytics-credential.entity';
 import { Inquiry } from '../modules/inquiries/entities/inquiry.entity';
 
 export const entities = [
@@ -71,6 +72,7 @@ export const entities = [
   Invoice,
   Coupon,
   WebsiteAnalyticsDaily,
+  WebsiteAnalyticsCredential,
   Inquiry,
 ];
 
@@ -110,5 +112,6 @@ export {
   Invoice,
   Coupon,
   WebsiteAnalyticsDaily,
+  WebsiteAnalyticsCredential,
   Inquiry,
 };

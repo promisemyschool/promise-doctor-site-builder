@@ -30,10 +30,23 @@ export const envSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32),
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
+  DATA_ENCRYPTION_KEY: z.string().min(32).optional(),
+  UPLOAD_ROOT: z.string().optional(),
 
   SEED_ADMIN_EMAIL: z.string().email().optional(),
   SEED_ADMIN_PASSWORD: z.string().optional(),
   SEED_ADMIN_NAME: z.string().optional(),
+
+  BKASH_BASE_URL: z.string().optional(),
+  BKASH_USER_NAME: z.string().optional(),
+  BKASH_PASSWORD: z.string().optional(),
+  BKASH_APP_KEY: z.string().optional(),
+  BKASH_APP_SECRET: z.string().optional(),
+  BKASH_TOKEN_CACHE_KEY: z.string().optional(),
+  BKASH_MOCK: z.string().optional(),
+  BKASH_CALLBACK_BASE_URL: z.string().optional(),
+  BKASH_CALLBACK_URL: z.string().optional(),
+  GOOGLE_MAPS_API_KEY: z.string().optional(),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

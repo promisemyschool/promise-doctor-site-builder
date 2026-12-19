@@ -54,7 +54,7 @@ export default function RegisterPage() {
         body: JSON.stringify(payload),
       });
       setTokens(data.accessToken, data.refreshToken);
-      router.push('/dashboard');
+      router.push('/dashboard/website');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Registration failed');
     }

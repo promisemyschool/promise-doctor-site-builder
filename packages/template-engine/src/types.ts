@@ -37,6 +37,7 @@ export interface ThemeConfig {
   fontBody?: string;
   borderRadius?: string;
   layoutStyle?: LayoutStyle;
+  loadAnimation?: 'none' | 'fade' | 'rise' | 'scale';
 }
 
 export interface SectionConfig {
@@ -54,6 +55,11 @@ export interface PageConfig {
   isHome?: boolean;
   seoTitle?: string;
   seoDescription?: string;
+  featuredImageUrl?: string;
+  ogImage?: string;
+  heading?: string;
+  content?: string;
+  showInNav?: boolean;
   sectionIds?: string[];
 }
 
@@ -91,6 +97,10 @@ export interface SiteRenderModel {
   currentPath: string;
   locale?: 'en' | 'bn';
   contactPhone?: string | null;
+  whatsappEnabled?: boolean;
+  whatsappNumber?: string | null;
+  mapsEnabled?: boolean;
+  mapsApiKey?: string | null;
   demoSlug?: string | null;
   seo?: {
     title?: string;

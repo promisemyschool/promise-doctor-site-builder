@@ -5,6 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Building2,
   CalendarDays,
+  BarChart3,
+  CreditCard,
   FileText,
   Globe2,
   LayoutDashboard,
@@ -28,6 +30,8 @@ const nav = [
   { href: '/dashboard/services', label: 'Services', icon: Stethoscope },
   { href: '/dashboard/appointments', label: 'Appointments', icon: CalendarDays },
   { href: '/dashboard/blog', label: 'Blog', icon: FileText },
+  { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
+  { href: '/dashboard/billing', label: 'Billing', icon: CreditCard },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings2 },
 ];
 

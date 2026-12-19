@@ -40,9 +40,16 @@ export default function PreviewPage({ params }: Props) {
         apiFetch<unknown[]>(`/websites/${websiteId}/pages`).catch(
           () => website.pages || [],
         ),
-        apiFetch<Array<{ id: string; name: string }>>('/chambers').catch(
-          () => [],
-        ),
+        apiFetch<
+          Array<{
+            id: string;
+            name: string;
+            address?: string;
+            city?: string;
+            mapsUrl?: string | null;
+            phone?: string;
+          }>
+        >('/chambers').catch(() => []),
       ]);
       return { website, sections, pages, chambers };
     },
@@ -60,6 +67,8 @@ export default function PreviewPage({ params }: Props) {
         chambers: Array.isArray(chambers) ? chambers : [],
         published: false,
         doctor: website.doctor,
+        settings: website.settings,
+        navigation: website.navigation,
       },
       path,
       { isPreview: true },

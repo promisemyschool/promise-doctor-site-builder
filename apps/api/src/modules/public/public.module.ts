@@ -18,6 +18,7 @@ import { PublicController } from './public.controller';
 import { AppointmentsModule } from '../appointments/appointments.module';
 import { BlogModule } from '../blog/blog.module';
 import { RedisModule } from '../../redis/redis.module';
+import { AnalyticsModule } from '../analytics/analytics.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { RedisModule } from '../../redis/redis.module';
     AppointmentsModule,
     BlogModule,
     RedisModule,
+    AnalyticsModule,
   ],
   controllers: [PublicController],
   providers: [PublicService],

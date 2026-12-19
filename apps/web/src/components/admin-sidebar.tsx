@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  CreditCard,
   Globe2,
   LayoutDashboard,
   LayoutTemplate,
@@ -22,6 +23,7 @@ const nav = [
   { href: '/admin/specialties', label: 'Specialties', icon: Stethoscope },
   { href: '/admin/templates', label: 'Templates', icon: LayoutTemplate },
   { href: '/admin/websites', label: 'Websites', icon: Globe2 },
+  { href: '/admin/plans', label: 'Plan', icon: CreditCard },
 ];
 
 export function AdminSidebar() {

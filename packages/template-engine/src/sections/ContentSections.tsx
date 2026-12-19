@@ -21,6 +21,7 @@ import {
 } from './shared';
 import { normalizeLocale, ui, type SiteLocale } from '../i18n';
 import { withLang } from '../href';
+import { chamberMapEmbedSrc, chamberMapLink, chamberMapQuery } from '../maps';
 
 export function DoctorProfileSection({
   data,
@@ -333,9 +334,13 @@ export function HospitalAffiliationsSection({ data }: { data: unknown }) {
 export function ChambersSection({
   data,
   locale,
+  mapsEnabled = true,
+  mapsApiKey,
 }: {
   data: unknown;
   locale?: SiteLocale | string | null;
+  mapsEnabled?: boolean;
+  mapsApiKey?: string | null;
 }) {
   const d = chambersSchema.parse(data ?? {});
   const copy = ui(normalizeLocale(locale));
@@ -343,26 +348,47 @@ export function ChambersSection({
     <SectionShell id="chambers" tone="muted">
       <SectionHeading title={d.title} />
       <div className="ds-grid two">
-        {d.items.map((item, i) => (
-          <article key={`${item.name}-${i}`} className="ds-card">
-            <h3>{item.name}</h3>
-            <p>{item.address}</p>
-            {item.schedule ? (
-              <div className="ds-hours">
-                <span aria-hidden>◷</span>
-                <div>
-                  {item.schedule}
-                  <small>{copy.bangladeshTime}</small>
+        {d.items.map((item, i) => {
+          const query = chamberMapQuery(item);
+          const embed = mapsEnabled ? chamberMapEmbedSrc(query, mapsApiKey) : '';
+          const link = chamberMapLink(query);
+          return (
+            <article key={`${item.name}-${i}`} className="ds-card">
+              <h3>{item.name}</h3>
+              <p>{item.address}</p>
+              {item.schedule ? (
+                <div className="ds-hours">
+                  <span aria-hidden>◷</span>
+                  <div>
+                    {item.schedule}
+                    <small>{copy.bangladeshTime}</small>
+                  </div>
                 </div>
-              </div>
-            ) : null}
-            {item.phone ? (
-              <a className="ds-soft" href={`tel:${item.phone.replace(/[^\d+]/g, '')}`}>
-                {copy.callForSerial}: {item.phone}
-              </a>
-            ) : null}
-          </article>
-        ))}
+              ) : null}
+              {item.phone ? (
+                <a className="ds-soft" href={`tel:${item.phone.replace(/[^\d+]/g, '')}`}>
+                  {copy.callForSerial}: {item.phone}
+                </a>
+              ) : null}
+              {embed ? (
+                <div className="ds-map">
+                  <iframe
+                    title={`${item.name} map`}
+                    src={embed}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                  />
+                  {link ? (
+                    <a href={link} target="_blank" rel="noreferrer">
+                      {copy.directions}
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
+            </article>
+          );
+        })}
       </div>
     </SectionShell>
   );
@@ -552,10 +578,13 @@ export function FaqSection({ data }: { data: unknown }) {
 
 export function GallerySection({ data }: { data: unknown }) {
   const d = gallerySchema.parse(data ?? {});
+  const animation = d.animation || 'fade';
   return (
     <SectionShell id="gallery" tone="surface">
       <SectionHeading title={d.title} />
       <div
+        className="ds-gallery"
+        data-animation={animation}
         style={{
           display: 'grid',
           gap: '0.75rem',
@@ -568,12 +597,14 @@ export function GallerySection({ data }: { data: unknown }) {
           d.items.map((item, i) => (
             <figure
               key={`${item.url}-${i}`}
+              className="ds-gallery-item"
               style={{
                 margin: 0,
                 borderRadius: 'var(--ds-radius)',
                 overflow: 'hidden',
                 aspectRatio: '4 / 3',
                 background: 'color-mix(in srgb, var(--ds-primary) 10%, #fff)',
+                animationDelay: `${Math.min(i, 8) * 90}ms`,
               }}
             >
               {item.url ? (

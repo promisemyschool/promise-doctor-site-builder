@@ -5,6 +5,13 @@ export enum TemplateFamily {
   GYNECOLOGY = 'gynecology',
   ORTHOPEDIC = 'orthopedic',
   MEDICINE = 'medicine',
+  GENERAL = 'general',
+  DENTAL = 'dental',
+  SURGERY = 'surgery',
+  OPHTHALMOLOGY = 'ophthalmology',
+  PSYCHIATRY = 'psychiatry',
+  ENT = 'ent',
+  NEUROLOGY = 'neurology',
 }
 
 export enum TemplateVariant {

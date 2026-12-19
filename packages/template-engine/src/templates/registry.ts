@@ -18,7 +18,14 @@ type SpecialtyKey =
   | 'pediatrics'
   | 'gynecology'
   | 'orthopedic'
-  | 'medicine';
+  | 'medicine'
+  | 'general'
+  | 'dental'
+  | 'surgery'
+  | 'ophthalmology'
+  | 'psychiatry'
+  | 'ent'
+  | 'neurology';
 
 const themes: Record<SpecialtyKey, ThemeConfig[]> = {
   cardiology: [
@@ -213,6 +220,230 @@ const themes: Record<SpecialtyKey, ThemeConfig[]> = {
       borderRadius: '14px',
     },
   ],
+  general: [
+    {
+      primaryColor: '#2f6b3a',
+      secondaryColor: '#1f4a28',
+      accentColor: '#84a98c',
+      backgroundColor: '#f6faf6',
+      surfaceColor: '#ffffff',
+      textColor: '#1b2e1f',
+      mutedTextColor: '#5c6b60',
+      borderRadius: '12px',
+    },
+    {
+      primaryColor: '#3f6212',
+      secondaryColor: '#365314',
+      accentColor: '#a3e635',
+      backgroundColor: '#f7fee7',
+      surfaceColor: '#ffffff',
+      textColor: '#1a2e05',
+      mutedTextColor: '#4d7c0f',
+      borderRadius: '10px',
+    },
+    {
+      primaryColor: '#0f766e',
+      secondaryColor: '#115e59',
+      accentColor: '#5eead4',
+      backgroundColor: '#f0fdfa',
+      surfaceColor: '#ffffff',
+      textColor: '#134e4a',
+      mutedTextColor: '#64748b',
+      borderRadius: '14px',
+    },
+  ],
+  dental: [
+    {
+      primaryColor: '#0f766e',
+      secondaryColor: '#134e4a',
+      accentColor: '#2dd4bf',
+      backgroundColor: '#f4fbfa',
+      surfaceColor: '#ffffff',
+      textColor: '#042f2e',
+      mutedTextColor: '#5b716e',
+      borderRadius: '16px',
+    },
+    {
+      primaryColor: '#0284c7',
+      secondaryColor: '#075985',
+      accentColor: '#38bdf8',
+      backgroundColor: '#f0f9ff',
+      surfaceColor: '#ffffff',
+      textColor: '#0c4a6e',
+      mutedTextColor: '#64748b',
+      borderRadius: '12px',
+    },
+    {
+      primaryColor: '#1a1a1a',
+      secondaryColor: '#111111',
+      accentColor: '#d6d3d1',
+      backgroundColor: '#fafaf9',
+      surfaceColor: '#ffffff',
+      textColor: '#1c1917',
+      mutedTextColor: '#78716c',
+      borderRadius: '8px',
+    },
+  ],
+  surgery: [
+    {
+      primaryColor: '#0a1733',
+      secondaryColor: '#111827',
+      accentColor: '#c9a227',
+      backgroundColor: '#f8fafc',
+      surfaceColor: '#ffffff',
+      textColor: '#0f172a',
+      mutedTextColor: '#64748b',
+      borderRadius: '8px',
+    },
+    {
+      primaryColor: '#0f766e',
+      secondaryColor: '#115e59',
+      accentColor: '#14b8a6',
+      backgroundColor: '#f8fafc',
+      surfaceColor: '#ffffff',
+      textColor: '#0f172a',
+      mutedTextColor: '#64748b',
+      borderRadius: '10px',
+    },
+    {
+      primaryColor: '#b91c1c',
+      secondaryColor: '#7f1d1d',
+      accentColor: '#f87171',
+      backgroundColor: '#fff5f5',
+      surfaceColor: '#ffffff',
+      textColor: '#450a0a',
+      mutedTextColor: '#7f1d1d',
+      borderRadius: '10px',
+    },
+  ],
+  ophthalmology: [
+    {
+      primaryColor: '#4338ca',
+      secondaryColor: '#312e81',
+      accentColor: '#818cf8',
+      backgroundColor: '#eef2ff',
+      surfaceColor: '#ffffff',
+      textColor: '#1e1b4b',
+      mutedTextColor: '#6366f1',
+      borderRadius: '14px',
+    },
+    {
+      primaryColor: '#1d4ed8',
+      secondaryColor: '#1e3a8a',
+      accentColor: '#60a5fa',
+      backgroundColor: '#f8fafc',
+      surfaceColor: '#ffffff',
+      textColor: '#0f172a',
+      mutedTextColor: '#64748b',
+      borderRadius: '12px',
+    },
+    {
+      primaryColor: '#0e7490',
+      secondaryColor: '#155e75',
+      accentColor: '#22d3ee',
+      backgroundColor: '#ecfeff',
+      surfaceColor: '#ffffff',
+      textColor: '#083344',
+      mutedTextColor: '#64748b',
+      borderRadius: '16px',
+    },
+  ],
+  psychiatry: [
+    {
+      primaryColor: '#0369a1',
+      secondaryColor: '#0c4a6e',
+      accentColor: '#7dd3fc',
+      backgroundColor: '#f0f9ff',
+      surfaceColor: '#ffffff',
+      textColor: '#0c4a6e',
+      mutedTextColor: '#64748b',
+      borderRadius: '20px',
+    },
+    {
+      primaryColor: '#0f766e',
+      secondaryColor: '#115e59',
+      accentColor: '#99f6e4',
+      backgroundColor: '#f4faf8',
+      surfaceColor: '#ffffff',
+      textColor: '#134e4a',
+      mutedTextColor: '#64748b',
+      borderRadius: '18px',
+    },
+    {
+      primaryColor: '#6d28d9',
+      secondaryColor: '#5b21b6',
+      accentColor: '#c4b5fd',
+      backgroundColor: '#f5f3ff',
+      surfaceColor: '#ffffff',
+      textColor: '#2e1065',
+      mutedTextColor: '#6b7280',
+      borderRadius: '16px',
+    },
+  ],
+  ent: [
+    {
+      primaryColor: '#0d9488',
+      secondaryColor: '#115e59',
+      accentColor: '#5eead4',
+      backgroundColor: '#f0fdfa',
+      surfaceColor: '#ffffff',
+      textColor: '#134e4a',
+      mutedTextColor: '#64748b',
+      borderRadius: '14px',
+    },
+    {
+      primaryColor: '#0369a1',
+      secondaryColor: '#0c4a6e',
+      accentColor: '#38bdf8',
+      backgroundColor: '#f0f9ff',
+      surfaceColor: '#ffffff',
+      textColor: '#0c4a6e',
+      mutedTextColor: '#64748b',
+      borderRadius: '12px',
+    },
+    {
+      primaryColor: '#334155',
+      secondaryColor: '#1e293b',
+      accentColor: '#94a3b8',
+      backgroundColor: '#f8fafc',
+      surfaceColor: '#ffffff',
+      textColor: '#0f172a',
+      mutedTextColor: '#64748b',
+      borderRadius: '10px',
+    },
+  ],
+  neurology: [
+    {
+      primaryColor: '#6d28d9',
+      secondaryColor: '#4c1d95',
+      accentColor: '#a78bfa',
+      backgroundColor: '#f5f3ff',
+      surfaceColor: '#ffffff',
+      textColor: '#2e1065',
+      mutedTextColor: '#6b7280',
+      borderRadius: '14px',
+    },
+    {
+      primaryColor: '#1e3a8a',
+      secondaryColor: '#1e40af',
+      accentColor: '#818cf8',
+      backgroundColor: '#eef2ff',
+      surfaceColor: '#ffffff',
+      textColor: '#1e1b4b',
+      mutedTextColor: '#64748b',
+      borderRadius: '12px',
+    },
+    {
+      primaryColor: '#0f172a',
+      secondaryColor: '#1e293b',
+      accentColor: '#38bdf8',
+      backgroundColor: '#f8fafc',
+      surfaceColor: '#ffffff',
+      textColor: '#0f172a',
+      mutedTextColor: '#64748b',
+      borderRadius: '10px',
+    },
+  ],
 };
 
 const layouts: LayoutStyle[] = [
@@ -293,6 +524,48 @@ const specialtyMeta: Record<
     doctor: 'Dr. Tanvir Ahmed',
     headline: 'Comprehensive internal medicine',
     sub: 'Chronic disease care, diagnostic clarity, and preventive check-ups.',
+  },
+  general: {
+    label: 'General Practice',
+    doctor: 'Dr. Hasan Mahmud',
+    headline: 'Everyday care for the whole family',
+    sub: 'Family practice visits, preventive check-ups, and calm long-term follow-up.',
+  },
+  dental: {
+    label: 'Dentistry',
+    doctor: 'Dr. Lamiya Sultana',
+    headline: 'Confident smiles, careful dentistry',
+    sub: 'Family, cosmetic, and implant dentistry with clear treatment plans.',
+  },
+  surgery: {
+    label: 'Surgery',
+    doctor: 'Dr. Mahmudul Islam',
+    headline: 'Surgical care with measured precision',
+    sub: 'General, laparoscopic, and referral surgical consultations.',
+  },
+  ophthalmology: {
+    label: 'Ophthalmology',
+    doctor: 'Dr. Raisa Ahmed',
+    headline: 'Clear vision, careful diagnosis',
+    sub: 'Comprehensive eye care, cataract, and paediatric ophthalmology.',
+  },
+  psychiatry: {
+    label: 'Psychiatry',
+    doctor: 'Dr. Nabila Haque',
+    headline: 'Calm, confidential mental health care',
+    sub: 'Psychiatry and therapy with a steady, respectful approach.',
+  },
+  ent: {
+    label: 'ENT',
+    doctor: 'Dr. Sabbir Khan',
+    headline: 'Ear, nose, and throat care',
+    sub: 'Sinus, hearing, and sleep-related ENT consultations.',
+  },
+  neurology: {
+    label: 'Neurology',
+    doctor: 'Dr. Faridul Alam',
+    headline: 'Neurology with clarity and follow-up',
+    sub: 'Headache, movement, and nerve-related care with practical plans.',
   },
 };
 
@@ -565,6 +838,13 @@ const specialties: SpecialtyKey[] = [
   'gynecology',
   'orthopedic',
   'medicine',
+  'general',
+  'dental',
+  'surgery',
+  'ophthalmology',
+  'psychiatry',
+  'ent',
+  'neurology',
 ];
 
 export const templates: TemplateDefinition[] = specialties.flatMap((s) =>
