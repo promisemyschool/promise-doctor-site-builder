@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ErrorState, LoadingBlock } from '@/components/empty-state';
+import { displayPlanName } from '@/lib/brand';
 
 type Plan = {
   id: string;
@@ -39,7 +40,7 @@ export default function AdminPlansPage() {
 
   useEffect(() => {
     if (!plan) return;
-    setName(plan.name);
+    setName(displayPlanName(plan.name));
     setPriceMonthly(String(Number(plan.priceMonthly)));
     setPriceYearly(String(Number(plan.priceYearly)));
     setFeatures((plan.features || []).join('\n'));
@@ -97,7 +98,7 @@ export default function AdminPlansPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{plan.name}</CardTitle>
+          <CardTitle>{displayPlanName(plan.name)}</CardTitle>
         </CardHeader>
         <CardContent>
           <form className="max-w-xl space-y-4" onSubmit={onSubmit}>

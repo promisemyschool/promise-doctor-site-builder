@@ -16,6 +16,11 @@ import {
   SpecialtiesSection,
   TestimonialsSection,
 } from './ContentSections';
+import {
+  PatientGuidesSection,
+  SocialPlatformsSection,
+  VideosSection,
+} from './ExtraSections';
 import { HeroSection } from './HeroSection';
 import {
   AppointmentBookingSection,
@@ -111,6 +116,19 @@ export function SectionRenderer({
       return <FaqSection data={safe} />;
     case 'gallery':
       return <GallerySection data={safe} />;
+    case 'videos':
+      return <VideosSection data={safe} locale={locale} />;
+    case 'patient-guides':
+      return (
+        <PatientGuidesSection
+          data={safe}
+          locale={locale}
+          demoSlug={demoSlug}
+          linkComponent={linkComponent}
+        />
+      );
+    case 'social-platforms':
+      return <SocialPlatformsSection data={safe} />;
     case 'contact':
       return (
         <ContactSection
@@ -131,3 +149,4 @@ export * from './ContentSections';
 export * from './HeroSection';
 export * from './shared';
 export * from './InteractiveSections';
+export * from './ExtraSections';

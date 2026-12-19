@@ -48,7 +48,7 @@ export function MapsSettingsFields({
             hasMapsApiKey
               ? 'Saved key is in use'
               : defaultMapsKeyConfigured
-                ? 'Leave blank to use the DoctorSite key'
+                ? 'Leave blank to use the Doctor Pages key'
                 : 'Paste a Google Maps API key'
           }
           value={mapsApiKey}
@@ -58,7 +58,7 @@ export function MapsSettingsFields({
           {hasMapsApiKey
             ? 'This site uses its own Google Maps key.'
             : defaultMapsKeyConfigured
-              ? 'No site key is saved, so maps use the DoctorSite default key.'
+              ? 'No site key is saved, so maps use the Doctor Pages default key.'
               : 'No site key is saved. Maps still open from the chamber location until a key is added.'}
         </p>
       </div>

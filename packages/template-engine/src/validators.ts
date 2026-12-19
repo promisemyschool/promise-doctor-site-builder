@@ -19,6 +19,13 @@ export const heroSchema = z
     secondaryCtaHref: str('#profile'),
     imageUrl: str(''),
     imageAlt: str('Doctor portrait'),
+    imageMode: z.enum(['single', 'carousel']).catch('single'),
+    images: objArr(
+      z.object({
+        url: str(''),
+        alt: str(''),
+      }),
+    ),
   })
   .passthrough();
 
@@ -36,7 +43,7 @@ export const doctorProfileSchema = z
 
 export const qualificationsSchema = z
   .object({
-    title: str('Qualifications'),
+    title: str('Educational Background & Achievements'),
     items: objArr(
       z.object({
         degree: str(''),
@@ -44,6 +51,7 @@ export const qualificationsSchema = z
         year: str(''),
       }),
     ),
+    achievements: strArr(),
   })
   .passthrough();
 
@@ -109,6 +117,7 @@ export const chambersSchema = z
         address: str(''),
         phone: str(''),
         schedule: str(''),
+        room: str(''),
         mapsUrl: str(''),
       }),
     ),
@@ -181,6 +190,58 @@ export const gallerySchema = z
   })
   .passthrough();
 
+export const videosSchema = z
+  .object({
+    title: str('Patient guidance'),
+    description: str(
+      'Short explainers in plain language, with links to the videos.',
+    ),
+    channelUrl: str(''),
+    items: objArr(
+      z.object({
+        title: str(''),
+        youtubeUrl: str(''),
+        category: str(''),
+        duration: str(''),
+      }),
+    ),
+  })
+  .passthrough();
+
+export const patientGuidesSchema = z
+  .object({
+    title: str('Patient guides'),
+    description: str(
+      'Plain-language guides patients can read before an appointment.',
+    ),
+    items: objArr(
+      z.object({
+        title: str(''),
+        category: str(''),
+        excerpt: str(''),
+        slug: str(''),
+        content: str(''),
+      }),
+    ),
+  })
+  .passthrough();
+
+export const socialPlatformsSchema = z
+  .object({
+    title: str('Social Platforms'),
+    description: str(
+      'Find updates, information, and direct access on these platforms.',
+    ),
+    items: objArr(
+      z.object({
+        platform: str(''),
+        url: str(''),
+        label: str(''),
+      }),
+    ),
+  })
+  .passthrough();
+
 export const contactSchema = z
   .object({
     title: str('Contact'),
@@ -218,6 +279,9 @@ export const sectionValidators: Record<
   'blog-posts': blogPostsSchema,
   faq: faqSchema,
   gallery: gallerySchema,
+  videos: videosSchema,
+  'patient-guides': patientGuidesSchema,
+  'social-platforms': socialPlatformsSchema,
   contact: contactSchema,
   cta: ctaSchema,
 };

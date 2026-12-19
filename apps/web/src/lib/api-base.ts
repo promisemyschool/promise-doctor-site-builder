@@ -8,7 +8,7 @@ function isIpv4(host: string): boolean {
   return /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host);
 }
 
-/** Browser and server API base. Same-origin `/v1` is used on the DoctorSite subdomain. */
+/** Browser and server API base. Same-origin `/v1` is used on the Doctor Pages subdomain. */
 export function getApiBaseUrl(): string {
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;

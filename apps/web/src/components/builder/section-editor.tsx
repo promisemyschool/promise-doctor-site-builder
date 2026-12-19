@@ -21,15 +21,20 @@ const LIST_FIELDS: Partial<Record<SectionType, string[]>> = {
   specialties: ['name', 'description'],
   services: ['name', 'description', 'duration', 'fee'],
   'hospital-affiliations': ['name', 'role', 'location'],
-  chambers: ['name', 'address', 'mapsUrl', 'phone', 'schedule'],
+  chambers: ['name', 'address', 'room', 'mapsUrl', 'phone', 'schedule'],
   testimonials: ['quote', 'author', 'role'],
   'blog-posts': ['title', 'excerpt', 'slug', 'publishedAt', 'coverUrl'],
   faq: ['question', 'answer'],
   gallery: ['url', 'alt', 'caption'],
+  videos: ['title', 'youtubeUrl', 'category', 'duration'],
+  'patient-guides': ['title', 'category', 'excerpt', 'slug', 'content'],
+  'social-platforms': ['platform', 'url', 'label'],
+  hero: ['url', 'alt'],
 };
 
 const STRING_LISTS: Partial<Record<SectionType, string[]>> = {
   'doctor-profile': ['languages', 'highlights'],
+  qualifications: ['achievements'],
 };
 
 const GALLERY_ANIMATIONS = [
@@ -103,8 +108,14 @@ export function SectionEditor({
     ...parseSectionData(section.type, section.data),
     ...section.data,
   };
-  const listFields = LIST_FIELDS[section.type];
+  const listFields =
+    section.type === 'hero' && data.imageMode === 'carousel'
+      ? LIST_FIELDS.hero
+      : section.type === 'hero'
+        ? undefined
+        : LIST_FIELDS[section.type];
   const stringLists = STRING_LISTS[section.type] || [];
+  const listKey = section.type === 'hero' ? 'images' : 'items';
 
   function setField(key: string, value: unknown) {
     onChange({ ...data, [key]: value });
@@ -117,13 +128,15 @@ export function SectionEditor({
       setField(key, url);
       return;
     }
-    const items = Array.isArray(data.items) ? [...(data.items as Record<string, unknown>[])] : [];
+    const items = Array.isArray(data[listKey])
+      ? [...(data[listKey] as Record<string, unknown>[])]
+      : [];
     items[index] = { ...(items[index] || {}), [key]: url };
-    setField('items', items);
+    setField(listKey, items);
   }
 
   const scalarEntries = Object.entries(data).filter(([key, value]) => {
-    if (key === 'items' || stringLists.includes(key)) return false;
+    if (key === 'items' || key === 'images' || stringLists.includes(key)) return false;
     return (
       typeof value === 'string' ||
       typeof value === 'number' ||
@@ -145,6 +158,15 @@ export function SectionEditor({
               }}
               onClear={() => setField(key, '')}
             />
+          ) : section.type === 'hero' && key === 'imageMode' ? (
+            <select
+              className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              value={String(value || 'single')}
+              onChange={(e) => setField(key, e.target.value)}
+            >
+              <option value="single">Single image</option>
+              <option value="carousel">Carousel</option>
+            </select>
           ) : section.type === 'gallery' && key === 'animation' ? (
             <select
               className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
@@ -158,7 +180,7 @@ export function SectionEditor({
               ))}
             </select>
           ) : String(value ?? '').length > 80 ||
-            ['bio', 'subheadline', 'description', 'hours', 'successMessage'].includes(
+            ['bio', 'subheadline', 'description', 'hours', 'successMessage', 'content'].includes(
               key,
             ) ? (
             <Textarea
@@ -226,8 +248,10 @@ export function SectionEditor({
 
       {listFields ? (
         <div className="space-y-3">
-          <Label className="block text-xs">Items</Label>
-          {(Array.isArray(data.items) ? (data.items as Record<string, unknown>[]) : []).map(
+          <Label className="block text-xs">
+            {section.type === 'hero' ? 'Carousel images' : 'Items'}
+          </Label>
+          {(Array.isArray(data[listKey]) ? (data[listKey] as Record<string, unknown>[]) : []).map(
             (item, index) => (
               <div
                 key={`${section.id}-item-${index}`}
@@ -245,10 +269,22 @@ export function SectionEditor({
                         }}
                         onClear={() => {
                           const items = [
-                            ...(data.items as Record<string, unknown>[]),
+                            ...((data[listKey] as Record<string, unknown>[]) || []),
                           ];
                           items[index] = { ...item, [field]: '' };
-                          setField('items', items);
+                          setField(listKey, items);
+                        }}
+                      />
+                    ) : field === 'content' || field === 'excerpt' ? (
+                      <Textarea
+                        rows={3}
+                        value={String(item[field] ?? '')}
+                        onChange={(e) => {
+                          const items = [
+                            ...((data[listKey] as Record<string, unknown>[]) || []),
+                          ];
+                          items[index] = { ...item, [field]: e.target.value };
+                          setField(listKey, items);
                         }}
                       />
                     ) : (
@@ -256,10 +292,10 @@ export function SectionEditor({
                         value={String(item[field] ?? '')}
                         onChange={(e) => {
                           const items = [
-                            ...(data.items as Record<string, unknown>[]),
+                            ...((data[listKey] as Record<string, unknown>[]) || []),
                           ];
                           items[index] = { ...item, [field]: e.target.value };
-                          setField('items', items);
+                          setField(listKey, items);
                         }}
                       />
                     )}
@@ -271,8 +307,8 @@ export function SectionEditor({
                   size="sm"
                   onClick={() =>
                     setField(
-                      'items',
-                      (data.items as Record<string, unknown>[]).filter(
+                      listKey,
+                      ((data[listKey] as Record<string, unknown>[]) || []).filter(
                         (_, i) => i !== index,
                       ),
                     )
@@ -288,8 +324,8 @@ export function SectionEditor({
             variant="outline"
             size="sm"
             onClick={() =>
-              setField('items', [
-                ...((data.items as Record<string, unknown>[]) || []),
+              setField(listKey, [
+                ...((data[listKey] as Record<string, unknown>[]) || []),
                 emptyItem(listFields),
               ])
             }

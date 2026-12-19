@@ -141,35 +141,60 @@ export function QualificationsSection({ data }: { data: unknown }) {
   return (
     <SectionShell id="qualifications">
       <SectionHeading title={d.title} />
-      {d.items.length === 0 ? (
-        <EmptyHint label="Qualifications will appear here." />
+      {d.items.length === 0 && d.achievements.length === 0 ? (
+        <EmptyHint label="Education and achievements will appear here." />
       ) : (
-        <div style={{ display: 'grid', gap: '0.85rem' }}>
-          {d.items.map((item, i) => (
-            <div
-              key={`${item.degree}-${i}`}
+        <div style={{ display: 'grid', gap: '1.25rem' }}>
+          {d.items.length ? (
+            <div style={{ display: 'grid', gap: '0.85rem' }}>
+              {d.items.map((item, i) => (
+                <div
+                  key={`${item.degree}-${i}`}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr auto',
+                    gap: '1rem',
+                    padding: '1rem 1.15rem',
+                    borderRadius: 'var(--ds-radius)',
+                    background: 'var(--ds-surface)',
+                    border:
+                      '1px solid color-mix(in srgb, var(--ds-primary) 10%, transparent)',
+                  }}
+                >
+                  <div>
+                    <strong>{item.degree}</strong>
+                    <p style={{ margin: '0.25rem 0 0', color: 'var(--ds-muted)' }}>
+                      {item.institution}
+                    </p>
+                  </div>
+                  <span style={{ color: 'var(--ds-muted)', fontSize: '0.9rem' }}>
+                    {item.year}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {d.achievements.length ? (
+            <ul
               style={{
+                margin: 0,
+                padding: 0,
+                listStyle: 'none',
                 display: 'grid',
-                gridTemplateColumns: '1fr auto',
-                gap: '1rem',
-                padding: '1rem 1.15rem',
-                borderRadius: 'var(--ds-radius)',
-                background: 'var(--ds-surface)',
-                border:
-                  '1px solid color-mix(in srgb, var(--ds-primary) 10%, transparent)',
+                gap: '0.55rem',
               }}
             >
-              <div>
-                <strong>{item.degree}</strong>
-                <p style={{ margin: '0.25rem 0 0', color: 'var(--ds-muted)' }}>
-                  {item.institution}
-                </p>
-              </div>
-              <span style={{ color: 'var(--ds-muted)', fontSize: '0.9rem' }}>
-                {item.year}
-              </span>
-            </div>
-          ))}
+              {d.achievements.map((item) => (
+                <li
+                  key={item}
+                  style={{ display: 'flex', gap: '0.55rem', alignItems: 'flex-start' }}
+                >
+                  <span style={{ color: 'var(--ds-primary)' }}>●</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       )}
     </SectionShell>
@@ -356,6 +381,7 @@ export function ChambersSection({
             <article key={`${item.name}-${i}`} className="ds-card">
               <h3>{item.name}</h3>
               <p>{item.address}</p>
+              {item.room ? <p>{item.room}</p> : null}
               {item.schedule ? (
                 <div className="ds-hours">
                   <span aria-hidden>◷</span>

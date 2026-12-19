@@ -4,7 +4,7 @@ export const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'production', 'test'])
     .default('development'),
-  PLATFORM_NAME: z.string().default('DoctorSite'),
+  PLATFORM_NAME: z.string().default('Doctor Pages'),
   PLATFORM_DOMAIN: z.string().default('doctorsite.app'),
   PLATFORM_LOCAL_DOMAIN: z.string().default('doctorsite.localhost'),
 

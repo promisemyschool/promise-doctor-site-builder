@@ -1,7 +1,7 @@
 export default () => ({
   nodeEnv: process.env.NODE_ENV || 'development',
   platform: {
-    name: process.env.PLATFORM_NAME || 'DoctorSite',
+    name: process.env.PLATFORM_NAME || 'Doctor Pages',
     domain: process.env.PLATFORM_DOMAIN || 'doctorsite.app',
     localDomain: process.env.PLATFORM_LOCAL_DOMAIN || 'doctorsite.localhost',
   },

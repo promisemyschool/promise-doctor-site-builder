@@ -183,9 +183,16 @@ export class UpdatePageDto {
 }
 
 export class SectionUpdateItemDto {
-  @ApiProperty()
-  @IsUUID()
-  id!: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  id?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  type?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -261,6 +268,18 @@ export class UpdateSettingsDto {
   @IsOptional()
   @IsBoolean()
   bilingualEnabled?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  logoUrl?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  faviconUrl?: string;
 }
 
 export class CreateDomainDto {

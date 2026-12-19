@@ -18,6 +18,8 @@ const ALLOWED: Record<string, string> = {
   'image/png': '.png',
   'image/webp': '.webp',
   'image/gif': '.gif',
+  'image/x-icon': '.ico',
+  'image/vnd.microsoft.icon': '.ico',
 };
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -82,9 +84,11 @@ export class MediaService {
     if (file.size > MAX_BYTES) {
       throw new BadRequestException('Images must be 5 MB or smaller');
     }
-    const ext = ALLOWED[file.mimetype];
+    const ext =
+      ALLOWED[file.mimetype] ||
+      (file.originalname.toLowerCase().endsWith('.ico') ? '.ico' : '');
     if (!ext) {
-      throw new BadRequestException('Use a JPG, PNG, WebP, or GIF image');
+      throw new BadRequestException('Use a JPG, PNG, WebP, GIF, or ICO image');
     }
 
     const { website, ctx } = await this.websitesService.requireOwnedWebsite(
@@ -136,7 +140,9 @@ export class MediaService {
             ? 'image/gif'
             : ext === '.jpg' || ext === '.jpeg'
               ? 'image/jpeg'
-              : null;
+              : ext === '.ico'
+                ? 'image/x-icon'
+                : null;
     if (!mime) throw new NotFoundException('Image not found');
 
     const filePath = resolve(this.siteDir(websiteId), filename);

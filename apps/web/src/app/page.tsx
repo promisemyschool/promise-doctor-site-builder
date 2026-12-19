@@ -82,7 +82,7 @@ const STEPS = [
   { d: 'Day 01', t: 'Sign in', n: 'Create your doctor account and start a website draft.', days: 'Same day' },
   { d: 'Day 02', t: 'Choose', n: 'Pick a specialty template and tailor chambers, services, and copy.', days: '1 day' },
   { d: 'Day 03', t: 'Subscribe', n: 'Purchase a plan with bKash. Publishing stays locked until payment succeeds.', days: 'Same day' },
-  { d: 'Day 04', t: 'Publish', n: 'Go live on your DoctorSite subdomain, then add a custom domain if needed.', days: 'Same day' },
+  { d: 'Day 04', t: 'Publish', n: 'Go live on your Doctor Pages subdomain, then add a custom domain if needed.', days: 'Same day' },
 ];
 
 export default function HomePage() {
@@ -102,7 +102,7 @@ export default function HomePage() {
                 'radial-gradient(900px 500px at 90% 10%, rgba(249, 115, 22, 0.10), transparent 60%)',
             }}
           />
-          <div className="mx-auto w-full max-w-6xl px-6 pt-20 pb-16 md:pt-28 md:pb-24">
+          <div className="mx-auto w-full max-w-6xl px-6 pt-10 pb-8 md:pt-12 md:pb-10">
             <div className="grid items-start gap-12 md:grid-cols-[1.1fr_0.9fr]">
               <div>
                 <span className="chip">Promise Lab · doctor websites</span>
@@ -129,22 +129,26 @@ export default function HomePage() {
               <aside className="card-clean overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/templates/previews/cardiology-01.webp?v=20261219p"
-                  alt="Cardiology website preview"
+                  src="/templates/previews/surgery-01.webp?v=20261219p"
+                  alt="Mazhar HPB reference website preview"
                   className="aspect-[16/10] w-full object-cover object-top"
                 />
                 <div className="p-5">
-                  <div className="typed-label">Reference build · live demo</div>
-                  <p className="mt-2 text-sm" style={{ color: 'var(--color-ink-soft)' }}>
-                    Open any catalogue card to preview the full specialty site before you create your own.
+                  <div className="typed-label">Reference build · live</div>
+                  <p className="mt-2 text-sm font-medium">Dr. Kazi Mazharul Islam</p>
+                  <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-soft)' }}>
+                    HPB surgeon · Dhaka · 3 chambers · Bengali + English. This is the Doctor Pages recreation of the doctorpages.site reference build.
                   </p>
+                  <Link href="/site-demo/mazhar-hpb" className="btn-ghost mt-4 inline-flex">
+                    Open the reference build →
+                  </Link>
                 </div>
               </aside>
             </div>
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
+        <section className="mx-auto w-full max-w-6xl px-6 py-8 md:py-10">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <div className="eyebrow">Why doctors switch — five defaults</div>
@@ -155,7 +159,7 @@ export default function HomePage() {
               </h2>
             </div>
           </div>
-          <div className="mt-10 grid gap-4 md:grid-cols-3 lg:grid-cols-5">
+          <div className="mt-6 grid gap-4 md:grid-cols-3 lg:grid-cols-5">
             {WEDGE.map((item) => (
               <article key={item.num} className="card-clean lift-card p-5">
                 <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--color-primary-ink)' }}>
@@ -170,7 +174,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-6 py-12 md:py-16">
+        <section className="mx-auto w-full max-w-6xl px-6 py-6 md:py-8">
           <div className="band-soft p-6 md:p-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -203,15 +207,15 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="services" className="mx-auto w-full max-w-6xl px-6 py-20 md:py-24">
-          <div className="border-t border-[var(--color-rule)] pt-10">
+        <section id="services" className="mx-auto w-full max-w-6xl px-6 py-10 md:py-12">
+          <div className="border-t border-[var(--color-rule)] pt-6">
             <div className="eyebrow">Services at a glance</div>
             <h2 className="display mt-4 text-[clamp(2rem,4vw,3rem)]">Digital presence for doctors.</h2>
             <p className="mt-4 max-w-2xl text-[15px]" style={{ color: 'var(--color-ink-soft)' }}>
               Help patients find your chamber, check consultation hours, and know how to book an appointment. Fees are quoted for the agreed scope.
             </p>
           </div>
-          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map((service) => (
               <article key={service.title} className="card-clean p-5">
                 <div className="typed-label">
@@ -226,8 +230,8 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="catalogue" className="mx-auto w-full max-w-6xl px-6 py-20 md:py-24">
-          <div className="flex flex-wrap items-end justify-between gap-6 border-t border-[var(--color-rule)] pt-10">
+        <section id="catalogue" className="mx-auto w-full max-w-6xl px-6 py-10 md:py-12">
+          <div className="flex flex-wrap items-end justify-between gap-6 border-t border-[var(--color-rule)] pt-6">
             <div>
               <div className="eyebrow">Index — {templates.length} records</div>
               <h2 className="display mt-4 text-[clamp(2rem,4vw,3rem)]">The catalogue.</h2>
@@ -236,19 +240,19 @@ export default function HomePage() {
               Each card opens the live specialty demo. After sign-in you can apply the same template to your draft site.
             </p>
           </div>
-          <div className="mt-12">
+          <div className="mt-6">
             <TemplateCatalogue />
           </div>
         </section>
 
         <MarketingPlans />
 
-        <section id="process" className="mx-auto w-full max-w-6xl px-6 py-20 md:py-24">
-          <div className="border-t border-[var(--color-rule)] pt-10">
+        <section id="process" className="mx-auto w-full max-w-6xl px-6 py-10 md:py-12">
+          <div className="border-t border-[var(--color-rule)] pt-6">
             <div className="eyebrow">From draft to published site</div>
             <h2 className="display mt-4 text-[clamp(2rem,4vw,3rem)]">Sign in. Build. Pay. Publish.</h2>
           </div>
-          <div className="mt-12 overflow-hidden rounded-[var(--radius-lg)] card-clean">
+          <div className="mt-6 overflow-hidden rounded-[var(--radius-lg)] card-clean">
             {STEPS.map((step, index) => (
               <div
                 key={step.t}

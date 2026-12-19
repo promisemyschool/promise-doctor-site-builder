@@ -146,7 +146,7 @@ const PLANS = [
   },
   {
     code: PlanCode.PROFESSIONAL,
-    name: 'DoctorSite',
+    name: 'Doctor Pages',
     priceMonthly: '1499',
     priceYearly: '14990',
     features: ALL_PLAN_FEATURES,
@@ -326,6 +326,7 @@ async function run() {
       } else if (plan.code === PlanCode.PROFESSIONAL) {
         existing.isActive = true;
         existing.currency = 'BDT';
+        existing.name = plan.name;
         existing.limits = ALL_PLAN_LIMITS;
         if (!existing.features?.length) existing.features = plan.features;
         await planRepo.save(existing);

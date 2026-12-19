@@ -2,7 +2,9 @@
   "name": "@doctorsite/config",
   "version": "0.0.1",
   "private": true,
-  "files": ["tsconfig.base.json"],
+  "files": [
+    "tsconfig.base.json"
+  ],
   "scripts": {
     "build": "echo \"config package\"",
     "typecheck": "echo \"config package\"",

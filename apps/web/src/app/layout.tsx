@@ -87,8 +87,8 @@ const libreBaskerville = Libre_Baskerville({
 
 export const metadata: Metadata = {
   title: {
-    default: 'DoctorSite',
-    template: '%s · DoctorSite',
+    default: 'Doctor Pages',
+    template: '%s · Doctor Pages',
   },
   description:
     'Create, customize, and publish professional medical websites for doctors.',

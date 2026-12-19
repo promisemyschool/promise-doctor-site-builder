@@ -22,6 +22,9 @@ export type SectionType =
   | 'blog-posts'
   | 'faq'
   | 'gallery'
+  | 'videos'
+  | 'patient-guides'
+  | 'social-platforms'
   | 'contact'
   | 'cta';
 
@@ -89,6 +92,7 @@ export interface SiteRenderModel {
   professionalTitle?: string | null;
   specialtyName?: string | null;
   logoUrl?: string | null;
+  faviconUrl?: string | null;
   theme: ThemeConfig;
   layoutStyle: LayoutStyle;
   sections: SectionConfig[];
@@ -102,6 +106,7 @@ export interface SiteRenderModel {
   mapsEnabled?: boolean;
   mapsApiKey?: string | null;
   demoSlug?: string | null;
+  basePath?: string | null;
   seo?: {
     title?: string;
     description?: string;
@@ -115,6 +120,12 @@ export interface SiteRenderModel {
     content: string;
     excerpt?: string;
     publishedAt?: string | null;
+  } | null;
+  guidePost?: {
+    title: string;
+    content: string;
+    excerpt?: string;
+    category?: string;
   } | null;
 }
 

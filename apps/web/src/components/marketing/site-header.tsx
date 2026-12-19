@@ -6,7 +6,7 @@ export function MarketingHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4">
         <Link href="/" className="flex items-baseline gap-3">
           <span className="display text-2xl leading-none">
-            doctor<span className="gradient-text">site</span>
+            doctor<span className="gradient-text">pages</span>
           </span>
           <span className="typed-label hidden sm:inline">Promise Lab</span>
         </Link>

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/empty-state';
+import { DoctorProfileLink } from '@/components/doctor-profile-link';
 
 type DoctorMe = {
   specialty?: { name: string; slug?: string } | null;
@@ -174,6 +175,8 @@ export default function WebsitePage() {
           </Link>
         </div>
       </div>
+
+      <DoctorProfileLink website={website} />
 
       <Card>
         <CardHeader>

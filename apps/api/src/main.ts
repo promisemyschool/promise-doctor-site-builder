@@ -36,6 +36,8 @@ async function bootstrap() {
       try {
         const host = new URL(origin).hostname;
         const allowedHost =
+          host === 'localhost' ||
+          host === '127.0.0.1' ||
           host === 'doctorsite.promiseschool.app' ||
           host === 'www.doctorsite.promiseschool.app' ||
           host.endsWith('.doctorsite.localhost') ||
@@ -64,8 +66,8 @@ async function bootstrap() {
 
   if (process.env.NODE_ENV !== 'production') {
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('DoctorSite API')
-      .setDescription('DoctorSite SaaS platform API')
+      .setTitle('Doctor Pages API')
+      .setDescription('Doctor Pages SaaS platform API')
       .setVersion('1.0')
       .addBearerAuth()
       .addServer('/v1')
@@ -76,7 +78,7 @@ async function bootstrap() {
 
   const port = config.get<number>('api.port') ?? 4000;
   await app.listen(port);
-  logger.log(`DoctorSite API listening on http://localhost:${port}`);
+  logger.log(`Doctor Pages API listening on http://localhost:${port}`);
   logger.log(`Swagger docs at http://localhost:${port}/api/docs`);
 }
 

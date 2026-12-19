@@ -9,6 +9,8 @@ import { themeToCssVars } from './theme';
 import { SectionRenderer } from './sections';
 import { MobileBar, SiteFooter, SiteHeader } from './SiteChrome';
 import { SiteEffects, WhatsAppWidget } from './SiteEffects';
+import { ScrollToSection } from './ScrollToSection';
+import { standardSectionId } from './href';
 import { getSpecialtyMedia, specialtyMediaKey } from './media';
 import { normalizeLocale } from './i18n';
 import { localizeSiteModel } from './localize';
@@ -60,6 +62,13 @@ function sectionsForPage(
           ].includes(s.type),
         );
       }
+      if (slug === 'education') {
+        return enabled.filter((s) =>
+          ['qualifications', 'experience', 'videos', 'patient-guides'].includes(
+            s.type,
+          ),
+        );
+      }
       if (slug === 'contact') {
         return enabled.filter((s) =>
           ['contact', 'chambers', 'appointment-booking', 'cta'].includes(s.type),
@@ -102,17 +111,20 @@ export function SiteRenderer({
   const Link = linkComponent || DefaultLink;
   const localized = localizeSiteModel(model);
   const currentPath = localized.currentPath || '/';
+  const sectionAnchor = standardSectionId(currentPath);
+  const pagePath = sectionAnchor ? '/' : currentPath;
   const isBlogPost = /^\/blog\/[^/]+/.test(currentPath);
+  const isGuidePost = /^\/guides\/[^/]+/.test(currentPath);
   const locale = normalizeLocale(localized.locale);
   const media = getSpecialtyMedia(localized.specialtyName);
 
   const page =
     localized.pages.find((p) => {
-      if (p.isHome || p.slug === '/') return currentPath === '/' || currentPath === '';
+      if (p.isHome || p.slug === '/') return pagePath === '/' || pagePath === '';
       return (
-        currentPath === p.slug ||
-        currentPath === `${p.slug}/` ||
-        currentPath.startsWith(`${p.slug}/`)
+        pagePath === p.slug ||
+        pagePath === `${p.slug}/` ||
+        pagePath.startsWith(`${p.slug}/`)
       );
     }) ||
     localized.pages.find((p) => p.isHome) ||
@@ -123,9 +135,13 @@ export function SiteRenderer({
     !!page &&
     !page.isHome &&
     page.slug !== '/' &&
-    !['about', 'services', 'contact', 'blog'].includes(slug) &&
-    !slug.startsWith('blog/');
-  const sections = isBlogPost || isCustomPage ? [] : sectionsForPage(localized.sections, page);
+    !['about', 'services', 'contact', 'blog', 'education'].includes(slug) &&
+    !slug.startsWith('blog/') &&
+    !slug.startsWith('guides/');
+  const sections =
+    isBlogPost || isGuidePost || isCustomPage
+      ? []
+      : sectionsForPage(localized.sections, page);
   const cssVars = themeToCssVars(localized.theme);
   const phone = contactPhone(localized);
   const framed: SiteRenderModel = {
@@ -149,8 +165,24 @@ export function SiteRenderer({
         replay={Boolean(localized.isPreview)}
       />
       <SiteHeader model={framed} />
+      <ScrollToSection id={standardSectionId(model.currentPath || '/')} />
       <main>
-        {localized.blogPost ? (
+        {localized.guidePost ? (
+          <article className="ds-wrap ds-main">
+            {localized.guidePost.category ? (
+              <p style={{ color: 'var(--ds-primary)', fontWeight: 700 }}>
+                {localized.guidePost.category}
+              </p>
+            ) : null}
+            <h1>{localized.guidePost.title}</h1>
+            {localized.guidePost.excerpt ? (
+              <p style={{ color: 'var(--ds-muted)' }}>{localized.guidePost.excerpt}</p>
+            ) : null}
+            <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.75 }}>
+              {localized.guidePost.content}
+            </div>
+          </article>
+        ) : localized.blogPost ? (
           <article className="ds-wrap ds-main">
             <p style={{ color: 'var(--ds-muted)', fontSize: '0.9rem' }}>
               {localized.blogPost.publishedAt

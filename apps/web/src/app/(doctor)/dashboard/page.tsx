@@ -14,6 +14,8 @@ import { listWebsitesClient, type WebsiteSummary } from '@/lib/site-api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErrorState, LoadingBlock } from '@/components/empty-state';
+import { DoctorProfileLink } from '@/components/doctor-profile-link';
+import { isWebsitePublished } from '@/lib/doctor-profile';
 
 type Me = {
   id: string;
@@ -62,11 +64,7 @@ export default function DoctorDashboardPage() {
   const doctor = doctorQuery.data;
   const tenant = me.tenants?.[0];
   const website = websitesQuery.data?.[0] as WebsiteSummary | undefined;
-  const published =
-    website?.status === 'published' || website?.status === 'PUBLISHED';
-  const subdomainUrl = website?.subdomain
-    ? `http://${website.subdomain}.doctorsite.localhost:3000`
-    : null;
+  const published = isWebsitePublished(website?.status);
 
   return (
     <div className="space-y-6">
@@ -114,7 +112,7 @@ export default function DoctorDashboardPage() {
             <CardTitle>Onboarding checklist</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <ChecklistItem done label="Create DoctorSite account" />
+            <ChecklistItem done label="Create Doctor Pages account" />
             <ChecklistItem
               done={!!doctor?.specialty}
               label="Select medical specialty"
@@ -183,26 +181,7 @@ export default function DoctorDashboardPage() {
         </Card>
       </div>
 
-      {website && subdomainUrl && published ? (
-        <Card>
-          <CardContent className="flex flex-wrap items-center justify-between gap-3 py-5">
-            <div>
-              <p className="text-sm text-slate-500">Your live site</p>
-              <a
-                href={subdomainUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-1 font-medium text-teal-700 hover:underline"
-              >
-                {website.subdomain}.doctorsite.localhost
-              </a>
-            </div>
-            <Link href="/dashboard/website/domains">
-              <Button variant="outline">Manage domains</Button>
-            </Link>
-          </CardContent>
-        </Card>
-      ) : null}
+      {website ? <DoctorProfileLink website={website} /> : null}
 
       <Card>
         <CardHeader>

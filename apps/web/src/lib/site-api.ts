@@ -11,6 +11,7 @@ import {
   getTemplate,
   isSafeMediaUrl,
   layoutStyleFromTheme,
+  ensureTemplateSections,
   mergeTheme,
   normalizeApiPage,
   normalizeApiSection,
@@ -62,6 +63,8 @@ export type WebsiteDetail = WebsiteSummary & {
     mapsApiKey?: string | null;
     hasMapsApiKey?: boolean;
     defaultMapsKeyConfigured?: boolean;
+    logoUrl?: string | null;
+    faviconUrl?: string | null;
   } | null;
   navigation?: Array<{ label: string; href: string; isVisible?: boolean }>;
 };
@@ -122,6 +125,8 @@ export type PublicSiteResolve = {
     email?: string | null;
     mapsEnabled?: boolean;
     mapsApiKey?: string | null;
+    logoUrl?: string | null;
+    faviconUrl?: string | null;
   } | null;
 };
 
@@ -379,6 +384,10 @@ export function toSiteRenderModel(
   let sections = mapSections(resolved.sections as unknown[]);
   if (!sections.length) sections = mapSections(website.sections);
   if (!sections.length) sections = template?.defaultSections || [];
+  sections = ensureTemplateSections(
+    sections,
+    website.template?.slug || website.templateId || template?.slug,
+  );
 
   sections = hydrateSections(sections, resolved);
 
@@ -414,7 +423,14 @@ export function toSiteRenderModel(
       resolved.doctor?.specialty?.name ||
       website.doctor?.specialtyName ||
       website.specialty,
-    logoUrl: resolved.doctor?.photoUrl || website.doctor?.photoUrl || undefined,
+    logoUrl:
+      resolved.settings?.logoUrl ||
+      website.settings?.logoUrl ||
+      resolved.doctor?.photoUrl ||
+      website.doctor?.photoUrl ||
+      undefined,
+    faviconUrl:
+      resolved.settings?.faviconUrl || website.settings?.faviconUrl || undefined,
     theme,
     layoutStyle: layoutStyleFromTheme(
       themeSource,

@@ -249,6 +249,8 @@ export class PublicService {
             phone: settings.phone,
             email: settings.email,
             showBranding: settings.showBranding,
+            logoUrl: settings.logoUrl,
+            faviconUrl: settings.faviconUrl,
             locale: settings.locale,
             bilingualEnabled: settings.bilingualEnabled,
             customCss: settings.customCss,

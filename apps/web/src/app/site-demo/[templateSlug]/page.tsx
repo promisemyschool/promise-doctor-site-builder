@@ -6,6 +6,7 @@ import {
   buildDemoSiteModel,
   getTemplate,
   normalizeLocale,
+  mazharReferenceTemplate,
   templates,
 } from '@doctorsite/template-engine';
 
@@ -15,7 +16,7 @@ type Props = {
 };
 
 export function generateStaticParams() {
-  return templates.map((t) => ({ templateSlug: t.slug }));
+  return [...templates, mazharReferenceTemplate].map((t) => ({ templateSlug: t.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -50,6 +51,20 @@ export default async function SiteDemoPage({ params, searchParams }: Props) {
     ? currentPath.replace(/^\/blog\//, '').replace(/\/$/, '')
     : '';
   const post = posts.find((item) => item.slug === requestedSlug);
+  const guides = demo.sections.find((section) => section.type === 'patient-guides');
+  const guideItems = Array.isArray(guides?.data.items)
+    ? (guides?.data.items as Array<{
+        title?: string;
+        excerpt?: string;
+        slug?: string;
+        category?: string;
+        content?: string;
+      }>)
+    : [];
+  const requestedGuide = currentPath.startsWith('/guides/')
+    ? currentPath.replace(/^\/guides\//, '').replace(/\/$/, '')
+    : '';
+  const guide = guideItems.find((item) => item.slug === requestedGuide);
   const model = {
     ...demo,
     currentPath,
@@ -62,6 +77,14 @@ export default async function SiteDemoPage({ params, searchParams }: Props) {
           content:
             'This note explains common warning signs, when to seek care, and what to bring to a consultation. It is educational and not a diagnosis.',
           publishedAt: post.publishedAt,
+        }
+      : undefined,
+    guidePost: guide
+      ? {
+          title: guide.title || 'Patient guide',
+          excerpt: guide.excerpt,
+          category: guide.category,
+          content: guide.content || guide.excerpt || '',
         }
       : undefined,
   };

@@ -8,6 +8,8 @@
   font-family: var(--ds-body-font), "Hind Siliguri", "DM Sans", sans-serif;
 }
 .ds-site-root * { box-sizing: border-box; }
+.ds-site-root { scroll-behavior: smooth; }
+.ds-site-root section[id] { scroll-margin-top: 6.5rem; }
 .ds-wrap { width: min(1160px, 90%); margin: 0 auto; }
 .ds-header {
   background: color-mix(in srgb, var(--ds-bg) 92%, #fff);
@@ -715,6 +717,78 @@
   from { opacity: 0; transform: scale(0.98); }
   to { opacity: 1; transform: scale(1); }
 }
+.ds-hero-carousel { position: relative; }
+.ds-hero-carousel img {
+  width: 100%;
+  aspect-ratio: 1.05;
+  object-fit: cover;
+  object-position: top;
+  border-radius: inherit;
+  display: block;
+}
+.ds-hero-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.7rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.ds-hero-dots button {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffffcc;
+  padding: 0;
+  cursor: pointer;
+}
+.ds-hero-dots button.is-active { width: 1.3rem; background: var(--ds-primary); }
+.ds-video-grid,
+.ds-guide-grid,
+.ds-social-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.ds-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--ds-radius) - 4px);
+  overflow: hidden;
+  background: #0f172a;
+}
+.ds-video-frame iframe { width: 100%; height: 100%; border: 0; }
+.ds-video-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  color: var(--ds-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ds-video-card h3,
+.ds-guide-grid h3 { margin: 0.35rem 0 0; font-size: 1.05rem; }
+.ds-guide-kicker {
+  margin: 0;
+  color: var(--ds-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ds-guide-link { display: inline-block; margin-top: 0.7rem; font-weight: 650; }
+.ds-social-card {
+  display: grid;
+  gap: 0.25rem;
+  text-decoration: none;
+  color: inherit;
+}
+.ds-social-card span { color: var(--ds-muted); font-size: 0.9rem; }
+
 @media (prefers-reduced-motion: reduce) {
   .ds-gallery-item,
   .ds-gallery-item img,

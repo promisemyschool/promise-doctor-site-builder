@@ -64,7 +64,7 @@ export default function RegisterPage() {
     <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,#d9f3ee,transparent_45%),#f7faf9] px-4 py-10">
       <Card className="w-full max-w-xl">
         <CardHeader>
-          <p className="mb-1 text-sm font-medium text-teal-700">DoctorSite</p>
+          <p className="mb-1 text-sm font-medium text-teal-700">Doctor Pages</p>
           <CardTitle className="text-xl">Register as a doctor</CardTitle>
         </CardHeader>
         <CardContent>

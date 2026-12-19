@@ -296,6 +296,10 @@ function translateValue(value: unknown, locale: SiteLocale): unknown {
         key === 'phone' ||
         key === 'email' ||
         key === 'mapEmbedUrl' ||
+        key === 'youtubeUrl' ||
+        key === 'channelUrl' ||
+        key === 'faviconUrl' ||
+        key === 'logoUrl' ||
         key === 'primaryCtaHref' ||
         key === 'secondaryCtaHref' ||
         key === 'buttonHref'

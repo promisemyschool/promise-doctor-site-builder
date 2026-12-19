@@ -7,6 +7,7 @@ import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErrorState, LoadingBlock } from '@/components/empty-state';
+import { displayPlanName } from '@/lib/brand';
 
 type Plan = {
   id: string;
@@ -99,7 +100,7 @@ function BillingPageContent() {
         <CardContent className="text-sm text-slate-600">
           {current?.canPublish ? (
             <p>
-              {current.subscription?.plan?.name || 'Paid plan'} is active until{' '}
+              {displayPlanName(current.subscription?.plan?.name) || 'Paid plan'} is active until{' '}
               {current.subscription?.currentPeriodEnd
                 ? new Date(current.subscription.currentPeriodEnd).toLocaleDateString()
                 : 'the current period ends'}
@@ -115,7 +116,7 @@ function BillingPageContent() {
         {paidPlans.map((plan) => (
           <Card key={plan.id}>
             <CardHeader>
-              <CardTitle>{plan.name}</CardTitle>
+              <CardTitle>{displayPlanName(plan.name)}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-2xl font-semibold text-slate-900">

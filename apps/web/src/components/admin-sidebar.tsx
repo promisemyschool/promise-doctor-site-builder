@@ -38,7 +38,7 @@ export function AdminSidebar() {
           <ShieldCheck className="h-5 w-5 text-emerald-400" />
           <div>
             <p className="font-[family-name:var(--font-display)] text-lg font-semibold">
-              DoctorSite
+              Doctor Pages
             </p>
             <p className="text-xs text-slate-400">Super Admin</p>
           </div>

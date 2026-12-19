@@ -2,7 +2,8 @@ import type { LayoutStyle } from '../types';
 import { heroSchema } from '../validators';
 import { getSpecialtyMedia, isSafeMediaUrl, specialtyMediaKey } from '../media';
 import { normalizeLocale, ui, type SiteLocale } from '../i18n';
-import { withLang } from '../href';
+import { sectionHashForHref, withLang } from '../href';
+import { HeroCarousel } from './HeroCarousel';
 
 function SpecialtyMark({ specialty }: { specialty?: string | null }) {
   const key = specialtyMediaKey(specialty);
@@ -85,6 +86,17 @@ export function HeroSection({
   const loc = normalizeLocale(locale);
   const copy = ui(loc);
   const portrait = isSafeMediaUrl(d.imageUrl) ? d.imageUrl : media.portrait;
+  const carouselSlides = (Array.isArray(d.images) ? d.images : [])
+    .map((item) => {
+      const slide = item as { url?: string; alt?: string };
+      return {
+        url: slide.url && isSafeMediaUrl(slide.url) ? slide.url : '',
+        alt: slide.alt || d.imageAlt || media.portraitAlt,
+      };
+    })
+    .filter((slide) => slide.url);
+  const useCarousel = d.imageMode === 'carousel' && carouselSlides.length > 0;
+  const heroImage = useCarousel ? carouselSlides[0].url : portrait;
   const qualifications =
     typeof d.qualifications === 'string' && d.qualifications
       ? d.qualifications
@@ -142,7 +154,10 @@ export function HeroSection({
         ) : (
           <a
             className="ds-outline"
-            href={withLang(d.secondaryCtaHref || '/about', loc, demoSlug)}
+            href={
+              sectionHashForHref(d.secondaryCtaHref || '/about') ||
+              withLang(d.secondaryCtaHref || '#profile', loc, demoSlug)
+            }
           >
             {loc === 'bn' ? copy.about : d.secondaryCtaLabel || copy.about}
           </a>
@@ -157,14 +172,21 @@ export function HeroSection({
   const portraitBlock = (
     <div className="ds-portrait">
       <div className="ds-ring">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={portrait}
-          alt={d.imageAlt || media.portraitAlt}
-          width={640}
-          height={610}
-          fetchPriority="high"
-        />
+        {useCarousel ? (
+          <HeroCarousel
+            slides={carouselSlides}
+            variant={layout === 'overlay-hero' ? 'banner' : 'portrait'}
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={portrait}
+            alt={d.imageAlt || media.portraitAlt}
+            width={640}
+            height={610}
+            fetchPriority="high"
+          />
+        )}
       </div>
       <a className="ds-float" href="#chambers">
         <span className="ds-icon" aria-hidden>
@@ -185,7 +207,7 @@ export function HeroSection({
         className="ds-hero"
         id="home"
         style={{
-          backgroundImage: `linear-gradient(90deg, color-mix(in srgb, var(--ds-secondary) 82%, transparent), color-mix(in srgb, var(--ds-primary) 38%, transparent)), url(${media.hero})`,
+          backgroundImage: `linear-gradient(90deg, color-mix(in srgb, var(--ds-secondary) 82%, transparent), color-mix(in srgb, var(--ds-primary) 38%, transparent)), url(${heroImage || media.hero})`,
         }}
       >
         <div className="ds-wrap ds-hero-inner">

@@ -51,7 +51,7 @@ export function DoctorSidebar() {
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-4">
         {!collapsed && (
           <div className="font-[family-name:var(--font-display)] text-lg font-semibold text-teal-800">
-            DoctorSite
+            Doctor Pages
           </div>
         )}
         <Button

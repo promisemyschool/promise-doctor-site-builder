@@ -55,7 +55,12 @@ export function LoginForm() {
       const nextAllowed =
         !!next &&
         ((isAdmin && next.startsWith('/admin')) ||
-          (!isAdmin && next.startsWith('/dashboard')));
+          (!isAdmin &&
+            (next.startsWith('/dashboard') ||
+              next.startsWith('/preview') ||
+              next.startsWith('/about') ||
+              next.startsWith('/services') ||
+              next.startsWith('/contact'))));
       router.push(nextAllowed ? next : fallback);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Login failed');
@@ -65,7 +70,7 @@ export function LoginForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <p className="mb-1 text-sm font-medium text-teal-700">DoctorSite</p>
+        <p className="mb-1 text-sm font-medium text-teal-700">Doctor Pages</p>
         <CardTitle className="text-xl">Sign in to your account</CardTitle>
       </CardHeader>
       <CardContent>

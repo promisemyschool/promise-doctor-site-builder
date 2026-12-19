@@ -48,6 +48,12 @@ export function defaultPages(doctorName: string): PageConfig[] {
       seoTitle: `Services · ${doctorName}`,
     },
     {
+      id: 'page-education',
+      slug: '/education',
+      title: 'Education',
+      seoTitle: `Education · ${doctorName}`,
+    },
+    {
       id: 'page-chambers',
       slug: '/contact',
       title: 'Clinics',

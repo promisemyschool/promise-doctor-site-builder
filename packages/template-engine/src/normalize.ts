@@ -25,6 +25,13 @@ const SECTION_ALIASES: Record<string, SectionType> = {
   'blog-posts': 'blog-posts',
   faq: 'faq',
   gallery: 'gallery',
+  videos: 'videos',
+  video: 'videos',
+  'patient-guides': 'patient-guides',
+  guides: 'patient-guides',
+  education: 'patient-guides',
+  'social-platforms': 'social-platforms',
+  social: 'social-platforms',
   contact: 'contact',
   cta: 'cta',
 };

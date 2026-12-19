@@ -2,14 +2,17 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   SiteRenderer,
   bodyFontOptions,
+  ensureTemplateSections,
   getTemplate,
   headingFontOptions,
   layoutStyleFromTheme,
   mergeTheme,
+  normalizeLocale,
   normalizeTheme,
   type SectionConfig,
   type SiteRenderModel,
@@ -58,6 +61,8 @@ type SiteSettings = {
   mapsApiKey: string;
   hasMapsApiKey: boolean;
   defaultMapsKeyConfigured: boolean;
+  logoUrl: string;
+  faviconUrl: string;
 };
 
 type BuilderChamber = {
@@ -182,11 +187,18 @@ function sectionsForPage(sections: SectionConfig[], page: BuilderPage | null) {
   if (slug === 'blog' || slug.startsWith('blog/')) {
     return enabled.filter((s) => s.type === 'blog-posts');
   }
+  if (slug === 'education') {
+    return enabled.filter((s) =>
+      ['qualifications', 'experience', 'videos', 'patient-guides'].includes(s.type),
+    );
+  }
   return enabled;
 }
 
 export default function WebsiteBuilderPage() {
   const qc = useQueryClient();
+  const searchParams = useSearchParams();
+  const previewLocale = normalizeLocale(searchParams.get('lang'));
   const [sections, setSections] = useState<SectionConfig[]>([]);
   const [pages, setPages] = useState<BuilderPage[]>([]);
   const [theme, setTheme] = useState<Partial<ThemeConfig>>({});
@@ -199,6 +211,8 @@ export default function WebsiteBuilderPage() {
     mapsApiKey: '',
     hasMapsApiKey: false,
     defaultMapsKeyConfigured: false,
+    logoUrl: '',
+    faviconUrl: '',
   });
   const [chambers, setChambers] = useState<BuilderChamber[]>([]);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -237,6 +251,8 @@ export default function WebsiteBuilderPage() {
             mapsApiKey?: string;
             hasMapsApiKey?: boolean;
             defaultMapsKeyConfigured?: boolean;
+            logoUrl?: string | null;
+            faviconUrl?: string | null;
           } | null;
           pages?: Record<string, unknown>[];
         }
@@ -251,6 +267,10 @@ export default function WebsiteBuilderPage() {
       if (!sectionList.length && website.templateId) {
         sectionList = getTemplate(website.templateId)?.defaultSections || [];
       }
+      sectionList = ensureTemplateSections(
+        sectionList,
+        website.template?.slug || website.templateId,
+      );
       let pageList = Array.isArray(website.pages)
         ? website.pages.map((page, index) =>
             asPage(page as Record<string, unknown>, index),
@@ -311,6 +331,8 @@ export default function WebsiteBuilderPage() {
       defaultMapsKeyConfigured: Boolean(
         detailQuery.data.website.settings?.defaultMapsKeyConfigured,
       ),
+      logoUrl: detailQuery.data.website.settings?.logoUrl || '',
+      faviconUrl: detailQuery.data.website.settings?.faviconUrl || '',
     });
     setChambers(detailQuery.data.chambers || []);
     setSelectedPageId(nextPages[0]?.id || null);
@@ -353,6 +375,8 @@ export default function WebsiteBuilderPage() {
       doctorName: website.doctor?.fullName || website.name,
       professionalTitle: website.doctor?.professionalTitle,
       specialtyName: website.doctor?.specialtyName || website.specialty,
+      logoUrl: settings.logoUrl || website.doctor?.photoUrl || undefined,
+      faviconUrl: settings.faviconUrl || undefined,
       theme: mergeTheme({
         ...(template?.theme || {}),
         ...normalizeTheme(theme),
@@ -387,6 +411,8 @@ export default function WebsiteBuilderPage() {
           href: p.path === '/' ? '/' : p.path,
         })),
       currentPath: selectedPage?.path || '/',
+      locale: previewLocale,
+      basePath: '/dashboard/website/builder',
       contactPhone: settings.phone || null,
       whatsappEnabled: settings.whatsappEnabled,
       whatsappNumber: settings.whatsappNumber || null,
@@ -413,7 +439,10 @@ export default function WebsiteBuilderPage() {
     settings.whatsappNumber,
     settings.mapsEnabled,
     settings.mapsApiKey,
+    settings.logoUrl,
+    settings.faviconUrl,
     chambers,
+    previewLocale,
   ]);
 
   const uploadMutation = useMutation({
@@ -442,7 +471,12 @@ export default function WebsiteBuilderPage() {
         method: 'PATCH',
         body: JSON.stringify({
           sections: sections.map((s) => ({
-            id: s.id,
+            ...(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+              s.id,
+            )
+              ? { id: s.id }
+              : {}),
+            type: s.type,
             enabled: s.enabled,
             sortOrder: s.order,
             data: s.data,
@@ -466,6 +500,8 @@ export default function WebsiteBuilderPage() {
           whatsappNumber: settings.whatsappNumber,
           whatsappEnabled: settings.whatsappEnabled,
           mapsEnabled: settings.mapsEnabled,
+          logoUrl: settings.logoUrl,
+          faviconUrl: settings.faviconUrl,
           ...(settings.mapsApiKey.trim()
             ? { mapsApiKey: settings.mapsApiKey.trim() }
             : {}),
@@ -815,6 +851,48 @@ export default function WebsiteBuilderPage() {
                 onChange={(e) => {
                   setSiteName(e.target.value);
                   setDirty(true);
+                }}
+              />
+            </div>
+            <div>
+              <Label className="mb-1 block text-xs">Logo</Label>
+              {settings.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={settings.logoUrl} alt="" className="mb-2 h-12 w-12 rounded-lg object-cover" />
+              ) : null}
+              <Input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                disabled={uploadMutation.isPending}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.currentTarget.value = '';
+                  if (!file) return;
+                  void uploadMutation.mutateAsync(file).then((uploaded) => {
+                    setSettings((current) => ({ ...current, logoUrl: uploaded.url }));
+                    setDirty(true);
+                  });
+                }}
+              />
+            </div>
+            <div>
+              <Label className="mb-1 block text-xs">Favicon</Label>
+              {settings.faviconUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={settings.faviconUrl} alt="" className="mb-2 h-8 w-8 rounded object-cover" />
+              ) : null}
+              <Input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/x-icon,.ico"
+                disabled={uploadMutation.isPending}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.currentTarget.value = '';
+                  if (!file) return;
+                  void uploadMutation.mutateAsync(file).then((uploaded) => {
+                    setSettings((current) => ({ ...current, faviconUrl: uploaded.url }));
+                    setDirty(true);
+                  });
                 }}
               />
             </div>

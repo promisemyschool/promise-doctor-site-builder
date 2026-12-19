@@ -1,8 +1,8 @@
-# DoctorSite
+# Doctor Pages
 
 Multi-tenant SaaS platform for doctors to create, customize, publish, and manage professional medical websites.
 
-- **Brand:** DoctorSite
+- **Brand:** Doctor Pages
 - **Production domain:** `doctorsite.app`
 - **Local domain:** `*.doctorsite.localhost`
 - **Repository:** https://github.com/promisemyschool/promise-doctor-site-builder

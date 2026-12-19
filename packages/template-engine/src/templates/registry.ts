@@ -11,6 +11,7 @@ import {
 } from './sample-data';
 import { getSpecialtyMedia, templatePreviewImage } from '../media';
 import { FONT_OPTIONS } from '../fonts';
+import { mazharReferenceTemplate } from './reference-mazhar';
 
 type SpecialtyKey =
   | 'cardiology'
@@ -599,6 +600,12 @@ function buildSections(
         secondaryCtaHref: '/about',
         imageUrl: media.portrait,
         imageAlt: media.portraitAlt,
+        imageMode: 'single',
+        images: [
+          { url: media.portrait, alt: media.portraitAlt },
+          { url: media.hero, alt: media.heroAlt },
+          { url: media.clinic, alt: `${meta.label} clinic` },
+        ],
       },
       0,
     ),
@@ -638,7 +645,7 @@ function buildSections(
     makeSection(
       'qualifications',
       {
-        title: 'Qualifications',
+        title: 'Educational Background & Achievements',
         items: [
           {
             degree: 'MBBS',
@@ -650,6 +657,11 @@ function buildSections(
             institution: 'BSMMU',
             year: '2014',
           },
+        ],
+        achievements: [
+          `Specialist training in ${meta.label.toLowerCase()}`,
+          'Hospital-based clinical fellowship',
+          'Regular patient education and follow-up',
         ],
       },
       4,
@@ -735,12 +747,70 @@ function buildSections(
       variant === 1,
     ),
     makeSection(
+      'videos',
+      {
+        title: 'Patient guidance',
+        description:
+          'Short explainers on common conditions, in plain language.',
+        channelUrl: 'https://www.youtube.com/',
+        items: [
+          {
+            title: 'Gallbladder stones: delaying surgery can lead to pancreatitis',
+            youtubeUrl: 'https://www.youtube.com/watch?v=VMUdhjy8jmw',
+            category: 'Guide',
+            duration: '3:05',
+          },
+          {
+            title: 'Fatty liver, the silent killer many people ignore',
+            youtubeUrl: 'https://www.youtube.com/watch?v=Hff0_5L4NjM',
+            category: 'Guide',
+            duration: '4:37',
+          },
+        ],
+      },
+      11,
+    ),
+    makeSection(
+      'patient-guides',
+      {
+        title: 'Answers before your appointment',
+        description:
+          'Plain-language guides to common conditions and what to expect at a visit.',
+        items: [
+          {
+            title: `Understanding ${meta.label.toLowerCase()} warning signs`,
+            category: meta.label,
+            excerpt: `What patients usually notice first, and when a ${meta.label.toLowerCase()} consultation is useful.`,
+            slug: 'warning-signs',
+            content: `This guide explains common ${meta.label.toLowerCase()} warning signs, what to bring to a consultation, and which symptoms need urgent care. It is educational and does not replace a clinical assessment.`,
+          },
+          {
+            title: 'Preparing for your first visit',
+            category: 'Visit',
+            excerpt: 'Records, medicines, and questions to bring to the chamber.',
+            slug: 'first-visit',
+            content:
+              'Bring previous prescriptions, recent reports, a list of current medicines, and the questions you want answered. Arrive a little early so the chamber can confirm your serial.',
+          },
+          {
+            title: 'After the consultation',
+            category: 'Follow-up',
+            excerpt: 'How follow-up, reports, and serial booking usually work.',
+            slug: 'after-visit',
+            content:
+              'Follow the written plan, keep reports for the next visit, and call the chamber serial number if symptoms change before the review date.',
+          },
+        ],
+      },
+      12,
+    ),
+    makeSection(
       'faq',
       {
         title: 'Frequently asked questions',
         items: sample.faqs,
       },
-      11,
+      13,
     ),
     makeSection(
       'gallery',
@@ -752,8 +822,23 @@ function buildSections(
           { url: media.consult, alt: `${meta.label} consultation`, caption: 'Consultation' },
         ],
       },
-      12,
+      14,
       true,
+    ),
+    makeSection(
+      'social-platforms',
+      {
+        title: 'Connect Online',
+        description:
+          'Find updates, information, and direct platform access.',
+        items: [
+          { platform: 'Facebook', url: 'https://www.facebook.com/', label: 'Facebook' },
+          { platform: 'YouTube', url: 'https://www.youtube.com/', label: 'YouTube' },
+          { platform: 'Instagram', url: 'https://www.instagram.com/', label: 'Instagram' },
+          { platform: 'LinkedIn', url: 'https://www.linkedin.com/', label: 'LinkedIn' },
+        ],
+      },
+      15,
     ),
     makeSection(
       'contact',
@@ -765,7 +850,7 @@ function buildSections(
         hours: firstChamber.schedule,
         mapEmbedUrl: '',
       },
-      13,
+      16,
     ),
     makeSection(
       'cta',
@@ -775,7 +860,7 @@ function buildSections(
         buttonLabel: 'Book now',
         buttonHref: '#appointment',
       },
-      14,
+      17,
     ),
   ];
 }
@@ -856,11 +941,16 @@ export const templateRegistry = Object.fromEntries(
 ) as Record<string, TemplateDefinition>;
 
 export function getTemplate(slugOrId: string): TemplateDefinition | undefined {
+  if (slugOrId === mazharReferenceTemplate.slug || slugOrId === mazharReferenceTemplate.id) {
+    return mazharReferenceTemplate;
+  }
   return (
     templateRegistry[slugOrId] ||
     templates.find((t) => t.id === slugOrId || t.slug === slugOrId)
   );
 }
+
+export { mazharReferenceTemplate };
 
 export function listTemplates(specialty?: string): TemplateDefinition[] {
   if (!specialty) return templates;
@@ -884,7 +974,9 @@ export function buildDemoSiteModel(templateSlug: string) {
     name: template.name,
     subdomain: template.slug,
     doctorName,
-    professionalTitle: `Consultant ${template.specialty}`,
+    professionalTitle:
+      (template.defaultSections.find((s) => s.type === 'doctor-profile')?.data
+        ?.title as string) || `Consultant ${template.specialty}`,
     specialtyName: template.specialty,
     logoUrl: undefined,
     locale: 'en',

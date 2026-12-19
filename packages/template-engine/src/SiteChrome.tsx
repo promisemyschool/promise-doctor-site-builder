@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { SiteRenderModel } from './types';
 import { normalizeLocale, ui } from './i18n';
-import { withLang } from './href';
+import { homeHref, languageHref, navHref } from './href';
 
 function navLabel(href: string, fallback: string, locale: 'en' | 'bn') {
   const copy = ui(locale);
@@ -11,6 +11,7 @@ function navLabel(href: string, fallback: string, locale: 'en' | 'bn') {
   if (href === '/about') return copy.about;
   if (href === '/services') return copy.services;
   if (href === '/contact' || href === '/chambers') return copy.clinics;
+  if (href === '/education') return copy.education;
   return fallback;
 }
 
@@ -26,12 +27,21 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
       }));
 
   const currentPath = model.currentPath || '/';
-  const langHref = (next: 'en' | 'bn') => withLang(currentPath, next, model.demoSlug);
+  const linkContext = {
+    demoSlug: model.demoSlug,
+    basePath: model.basePath,
+    currentPath,
+  };
+  const [hash, setHash] = useState('');
+  useEffect(() => {
+    setHash(window.location.hash);
+  }, [currentPath, locale]);
+  const langHref = (next: 'en' | 'bn') => languageHref(next, linkContext, hash);
 
   return (
     <header className="ds-header">
       <div className="ds-wrap ds-header-inner">
-        <a href={withLang('/', locale, model.demoSlug)} className="ds-brand">
+        <a href={homeHref(locale, linkContext)} className="ds-brand">
           {model.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={model.logoUrl} alt="" width={46} height={46} />
@@ -54,7 +64,7 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
             return (
               <a
                 key={item.href}
-                href={withLang(item.href, locale, model.demoSlug)}
+                href={navHref(item.href, locale, linkContext)}
                 data-active={active ? 'true' : 'false'}
               >
                 {navLabel(item.href, item.label, locale)}
@@ -71,7 +81,7 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
               {copy.languageEn}
             </a>
           </div>
-          <a href={withLang('/contact', locale, model.demoSlug)} className="ds-btn">
+          <a href={navHref('/appointment', locale, linkContext)} className="ds-btn">
             {copy.book}
           </a>
           <button
@@ -116,7 +126,7 @@ export function SiteFooter({
           </a>
         ) : null}
         <small style={{ color: 'var(--ds-muted)' }}>
-          Powered by DoctorSite · {copy.privacyNote}
+          Powered by Doctor Pages · {copy.privacyNote}
         </small>
       </div>
     </footer>

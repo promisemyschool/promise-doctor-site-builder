@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { SiteRenderer, normalizeLocale } from '@doctorsite/template-engine';
+import {
+  SiteRenderer,
+  normalizeLocale,
+  standardSectionId,
+} from '@doctorsite/template-engine';
 import { SiteAnalytics } from '@/components/site-analytics';
 import { normalizeHost } from '@/lib/hosts';
 import {
@@ -59,6 +63,7 @@ export async function generateMetadata({
       description: model.seo?.description,
       images: model.seo?.ogImage ? [model.seo.ogImage] : undefined,
     },
+    icons: model.faviconUrl ? { icon: model.faviconUrl } : undefined,
   };
 }
 
@@ -86,7 +91,29 @@ export default async function PublicSitePage({ params, searchParams }: Props) {
     }
   }
   model.locale = normalizeLocale(lang);
-  if (path !== '/' && !model.blogPost) {
+  if (path.startsWith('/guides/') && path !== '/guides/') {
+    const slug = path.replace(/^\/guides\//, '').replace(/\/$/, '');
+    const guides = model.sections.find((section) => section.type === 'patient-guides');
+    const items = Array.isArray(guides?.data.items)
+      ? (guides.data.items as Array<{
+          title?: string;
+          excerpt?: string;
+          slug?: string;
+          category?: string;
+          content?: string;
+        }>)
+      : [];
+    const guide = items.find((item) => item.slug === slug);
+    if (guide) {
+      model.guidePost = {
+        title: guide.title || 'Patient guide',
+        excerpt: guide.excerpt,
+        category: guide.category,
+        content: guide.content || guide.excerpt || '',
+      };
+    }
+  }
+  if (path !== '/' && !model.blogPost && !model.guidePost && !standardSectionId(path)) {
     const known = model.pages.some((page) => {
       if (page.isHome || page.slug === '/') return false;
       return (
@@ -95,7 +122,7 @@ export default async function PublicSitePage({ params, searchParams }: Props) {
         path.startsWith(`${page.slug}/`)
       );
     });
-    if (!known && !path.startsWith('/blog')) notFound();
+    if (!known && !path.startsWith('/blog') && !path.startsWith('/guides')) notFound();
   }
 
   return (

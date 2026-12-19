@@ -47,6 +47,92 @@ import {
 import { RedisService } from '../../redis/redis.service';
 import { BillingService } from '../billing/billing.service';
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function isUuid(value: string) {
+  return UUID_RE.test(value);
+}
+
+const EXTRA_SECTION_FALLBACKS: Array<{
+  type: string;
+  enabled: boolean;
+  data: Record<string, unknown>;
+}> = [
+  {
+    type: 'videos',
+    enabled: true,
+    data: {
+      title: 'Patient guidance',
+      description: 'Short explainers on common conditions, in plain language.',
+      channelUrl: 'https://www.youtube.com/',
+      items: [
+        {
+          title: 'Gallbladder stones: delaying surgery can lead to pancreatitis',
+          youtubeUrl: 'https://www.youtube.com/watch?v=VMUdhjy8jmw',
+          category: 'Guide',
+          duration: '3:05',
+        },
+        {
+          title: 'Fatty liver, the silent killer many people ignore',
+          youtubeUrl: 'https://www.youtube.com/watch?v=Hff0_5L4NjM',
+          category: 'Guide',
+          duration: '4:37',
+        },
+      ],
+    },
+  },
+  {
+    type: 'patient-guides',
+    enabled: true,
+    data: {
+      title: 'Answers before your appointment',
+      description:
+        'Plain-language guides to common conditions and what to expect at a visit.',
+      items: [
+        {
+          title: 'Understanding warning signs',
+          category: 'Guide',
+          excerpt: 'What patients usually notice first, and when a consultation is useful.',
+          slug: 'warning-signs',
+          content:
+            'This guide explains common warning signs, what to bring to a consultation, and which symptoms need urgent care. It is educational and does not replace a clinical assessment.',
+        },
+        {
+          title: 'Preparing for your first visit',
+          category: 'Visit',
+          excerpt: 'Records, medicines, and questions to bring to the chamber.',
+          slug: 'first-visit',
+          content:
+            'Bring previous prescriptions, recent reports, a list of current medicines, and the questions you want answered. Arrive a little early so the chamber can confirm your serial.',
+        },
+        {
+          title: 'After the consultation',
+          category: 'Follow-up',
+          excerpt: 'How follow-up, reports, and serial booking usually work.',
+          slug: 'after-visit',
+          content:
+            'Follow the written plan, keep reports for the next visit, and call the chamber serial number if symptoms change before the review date.',
+        },
+      ],
+    },
+  },
+  {
+    type: 'social-platforms',
+    enabled: true,
+    data: {
+      title: 'Connect Online',
+      description: 'Find updates, information, and direct platform access.',
+      items: [
+        { platform: 'Facebook', url: 'https://www.facebook.com/', label: 'Facebook' },
+        { platform: 'YouTube', url: 'https://www.youtube.com/', label: 'YouTube' },
+        { platform: 'Instagram', url: 'https://www.instagram.com/', label: 'Instagram' },
+        { platform: 'LinkedIn', url: 'https://www.linkedin.com/', label: 'LinkedIn' },
+      ],
+    },
+  },
+];
+
 @Injectable()
 export class WebsitesService {
   constructor(
@@ -315,6 +401,7 @@ export class WebsitesService {
 
   async getOne(user: AuthUser, id: string) {
     const { website } = await this.getOwnedWebsite(id, user);
+    await this.ensureMissingSections(website);
     const [pages, sections, domains, navigation] = await Promise.all([
       this.pagesRepo.find({
         where: { websiteId: id },
@@ -448,6 +535,10 @@ export class WebsitesService {
       settings.mapsApiKeyEnc = trimmed
         ? encryptSecret(trimmed, this.encryptionSecret())
         : null;
+    }
+    if (dto.logoUrl !== undefined) settings.logoUrl = dto.logoUrl || null;
+    if (dto.faviconUrl !== undefined) {
+      settings.faviconUrl = dto.faviconUrl || null;
     }
     const saved = await this.settingsRepo.save(settings);
     await this.invalidateSiteCache(id);
@@ -602,33 +693,147 @@ export class WebsitesService {
   }
 
   async getSections(user: AuthUser, id: string) {
-    await this.getOwnedWebsite(id, user);
+    const { website } = await this.getOwnedWebsite(id, user);
+    await this.ensureMissingSections(website);
     return this.sectionsRepo.find({
       where: { websiteId: id },
       order: { sortOrder: 'ASC' },
     });
   }
 
+  private async ensureMissingSections(website: Website) {
+    const template = website.templateId
+      ? await this.templatesRepo.findOne({
+          where: { id: website.templateId },
+        })
+      : null;
+    const defaults = Array.isArray(template?.defaultSections)
+      ? (template?.defaultSections as Array<Record<string, unknown>>)
+      : [];
+    const existing = await this.sectionsRepo.find({
+      where: { websiteId: website.id },
+    });
+    const types = new Set(existing.map((section) => section.type));
+    let sortOrder = existing.reduce(
+      (max, section) => Math.max(max, section.sortOrder),
+      -1,
+    );
+    const pending = [
+      ...defaults,
+      ...EXTRA_SECTION_FALLBACKS.filter(
+        (item) => !defaults.some((entry) => String(entry.type || '') === item.type),
+      ),
+    ];
+    for (const item of pending) {
+      const type = String(item.type || '');
+      if (!type || types.has(type)) continue;
+      sortOrder += 1;
+      await this.sectionsRepo.save(
+        this.sectionsRepo.create({
+          websiteId: website.id,
+          type,
+          sectionKey: String(
+            ('sectionKey' in item && item.sectionKey) ||
+              ('id' in item && item.id) ||
+              type,
+          ),
+          enabled: item.enabled !== false,
+          sortOrder,
+          data: (item.data as Record<string, unknown>) ?? {},
+        }),
+      );
+      types.add(type);
+    }
+    const current = await this.sectionsRepo.find({
+      where: { websiteId: website.id },
+    });
+    for (const fallback of EXTRA_SECTION_FALLBACKS) {
+      const section = current.find((item) => item.type === fallback.type);
+      if (!section) continue;
+      const items = section.data?.items;
+      if (Array.isArray(items) && items.length > 0) continue;
+      const source =
+        defaults.find((item) => String(item.type || '') === fallback.type)?.data ||
+        fallback.data;
+      section.data = {
+        ...fallback.data,
+        ...(typeof source === 'object' && source ? (source as Record<string, unknown>) : {}),
+        items: Array.isArray((source as Record<string, unknown>)?.items)
+          ? ((source as Record<string, unknown>).items as unknown[])
+          : (fallback.data.items as unknown[]),
+      };
+      await this.sectionsRepo.save(section);
+    }
+    const qualifications = current.find(
+      (section) => section.type === 'qualifications',
+    ) || existing.find(
+      (section) => section.type === 'qualifications',
+    );
+    if (qualifications) {
+      const data = { ...(qualifications.data || {}) };
+      let changed = false;
+      if (!data.title || data.title === 'Qualifications') {
+        data.title = 'Educational Background & Achievements';
+        changed = true;
+      }
+      if (!Array.isArray(data.achievements) || data.achievements.length === 0) {
+        const fallback = defaults.find((item) => item.type === 'qualifications');
+        const achievements = (fallback?.data as Record<string, unknown> | undefined)
+          ?.achievements;
+        if (Array.isArray(achievements) && achievements.length) {
+          data.achievements = achievements;
+          changed = true;
+        }
+      }
+      if (changed) {
+        qualifications.data = data;
+        await this.sectionsRepo.save(qualifications);
+      }
+    }
+  }
+
   async updateSections(user: AuthUser, id: string, dto: UpdateSectionsDto) {
-    await this.getOwnedWebsite(id, user);
-    const updated = [];
+    const { website } = await this.getOwnedWebsite(id, user);
+    await this.ensureMissingSections(website);
     for (const item of dto.sections) {
-      const section = await this.sectionsRepo.findOne({
-        where: { id: item.id, websiteId: id },
-      });
+      let section =
+        item.id && isUuid(item.id)
+          ? await this.sectionsRepo.findOne({
+              where: { id: item.id, websiteId: id },
+            })
+          : null;
+      if (!section && item.type) {
+        section = await this.sectionsRepo.findOne({
+          where: { websiteId: id, type: item.type },
+        });
+      }
+      if (!section && item.type) {
+        section = this.sectionsRepo.create({
+          websiteId: id,
+          type: item.type,
+          sectionKey: item.type,
+          enabled: item.enabled !== false,
+          sortOrder: item.sortOrder ?? 0,
+          data: item.data ?? {},
+        });
+      }
       if (!section) continue;
       if (item.enabled !== undefined) section.enabled = item.enabled;
       if (item.sortOrder !== undefined) section.sortOrder = item.sortOrder;
       if (item.data !== undefined) section.data = item.data;
-      updated.push(await this.sectionsRepo.save(section));
+      await this.sectionsRepo.save(section);
     }
     await this.invalidateSiteCache(id);
-    return updated;
+    return this.sectionsRepo.find({
+      where: { websiteId: id },
+      order: { sortOrder: 'ASC' },
+    });
   }
 
   async publish(user: AuthUser, id: string) {
     await this.billingService.assertCanPublish(user);
     const { website, ctx } = await this.getOwnedWebsite(id, user);
+    await this.ensureMissingSections(website);
 
     return this.dataSource.transaction(async (manager) => {
       const pages = await manager.find(WebsitePage, {
