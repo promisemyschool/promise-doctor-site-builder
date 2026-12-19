@@ -1,0 +1,216 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsArray,
+  IsBoolean,
+  IsInt,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+
+export class CreateWebsiteDto {
+  @ApiProperty()
+  @IsString()
+  @MaxLength(255)
+  name!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  subdomain?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  templateId?: string;
+}
+
+export class UpdateWebsiteDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  name?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  subdomain?: string;
+}
+
+export class ApplyTemplateDto {
+  @ApiProperty()
+  @IsUUID()
+  templateId!: string;
+}
+
+export class UpdateThemeDto {
+  @ApiProperty()
+  @IsObject()
+  theme!: Record<string, unknown>;
+}
+
+export class CreatePageDto {
+  @ApiProperty()
+  @IsString()
+  @MaxLength(255)
+  title!: string;
+
+  @ApiProperty()
+  @IsString()
+  @MaxLength(128)
+  slug!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  path?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isHome?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isPublished?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  showInNav?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  navOrder?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  seoTitle?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  seoDescription?: string;
+}
+
+export class UpdatePageDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  title?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  slug?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  path?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isHome?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isPublished?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  showInNav?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  navOrder?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  seoTitle?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  seoDescription?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  ogImage?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  featuredImageUrl?: string;
+}
+
+export class SectionUpdateItemDto {
+  @ApiProperty()
+  @IsUUID()
+  id!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  enabled?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  sortOrder?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsObject()
+  data?: Record<string, unknown>;
+}
+
+export class UpdateSectionsDto {
+  @ApiProperty({ type: [SectionUpdateItemDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => SectionUpdateItemDto)
+  sections!: SectionUpdateItemDto[];
+}
+
+export class CreateDomainDto {
+  @ApiProperty()
+  @IsString()
+  @MaxLength(255)
+  hostname!: string;
+
+  @ApiPropertyOptional({ enum: ['SUBDOMAIN', 'CUSTOM'] })
+  @IsOptional()
+  @IsString()
+  type?: 'SUBDOMAIN' | 'CUSTOM';
+}
+
+export class VerifyDomainDto {
+  @ApiProperty()
+  @IsString()
+  token!: string;
+}
+
+export class SetPrimaryDomainDto {
+  @ApiProperty()
+  @IsUUID()
+  domainId!: string;
+}

@@ -1,0 +1,50 @@
+import { z } from 'zod';
+
+export const envSchema = z.object({
+  NODE_ENV: z
+    .enum(['development', 'production', 'test'])
+    .default('development'),
+  PLATFORM_NAME: z.string().default('DoctorSite'),
+  PLATFORM_DOMAIN: z.string().default('doctorsite.app'),
+  PLATFORM_LOCAL_DOMAIN: z.string().default('doctorsite.localhost'),
+
+  API_PORT: z.coerce.number().default(4000),
+  API_URL: z.string().default('http://localhost:4000'),
+  WEB_URL: z.string().default('http://localhost:3000'),
+  CORS_ORIGINS: z.string().default('http://localhost:3000'),
+
+  DATABASE_HOST: z.string().default('localhost'),
+  DATABASE_PORT: z.coerce.number().default(5432),
+  DATABASE_USER: z.string().default('doctorsite'),
+  DATABASE_PASSWORD: z.string().default('doctorsite'),
+  DATABASE_NAME: z.string().default('doctorsite'),
+  DATABASE_URL: z.string().optional(),
+  DB_SSL_MODE: z.string().optional(),
+  DATABASE_SSL_MODE: z.string().optional(),
+
+  REDIS_HOST: z.string().default('127.0.0.1'),
+  REDIS_PORT: z.coerce.number().default(6379),
+  REDIS_URL: z.string().optional(),
+
+  JWT_ACCESS_SECRET: z.string().min(32),
+  JWT_REFRESH_SECRET: z.string().min(32),
+  JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
+  JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
+
+  SEED_ADMIN_EMAIL: z.string().email().optional(),
+  SEED_ADMIN_PASSWORD: z.string().optional(),
+  SEED_ADMIN_NAME: z.string().optional(),
+});
+
+export type EnvConfig = z.infer<typeof envSchema>;
+
+export function validateEnv(config: Record<string, unknown>): EnvConfig {
+  const result = envSchema.safeParse(config);
+  if (!result.success) {
+    const formatted = result.error.issues
+      .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+      .join('\n');
+    throw new Error(`Environment validation failed:\n${formatted}`);
+  }
+  return result.data;
+}

@@ -1,0 +1,357 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { appointmentBookingSchema, contactSchema } from '../validators';
+import { normalizeLocale, ui, type SiteLocale } from '../i18n';
+import { isSafeEmbedUrl } from '../localize';
+import { SectionHeading, SectionShell } from './shared';
+
+export type BookingChamber = { id: string; name: string };
+
+export function AppointmentBookingSection({
+  data,
+  websiteId,
+  apiUrl,
+  chambers = [],
+  locale,
+}: {
+  data: unknown;
+  websiteId?: string;
+  apiUrl?: string;
+  chambers?: BookingChamber[];
+  locale?: SiteLocale | string | null;
+}) {
+  const d = appointmentBookingSchema.parse(data ?? {});
+  const copy = ui(normalizeLocale(locale));
+  const [chamberId, setChamberId] = useState(chambers[0]?.id || '');
+  const [date, setDate] = useState('');
+  const [slots, setSlots] = useState<string[]>([]);
+  const [startTime, setStartTime] = useState('');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [notes, setNotes] = useState('');
+  const [status, setStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (chambers[0]?.id && !chamberId) setChamberId(chambers[0].id);
+  }, [chambers, chamberId]);
+
+  useEffect(() => {
+    if (!websiteId || !apiUrl || !chamberId || !date) {
+      setSlots([]);
+      return;
+    }
+    let cancelled = false;
+    fetch(
+      `${apiUrl}/public/sites/${websiteId}/slots?chamberId=${encodeURIComponent(chamberId)}&date=${encodeURIComponent(date)}`,
+    )
+      .then((r) => (r.ok ? r.json() : { slots: [] }))
+      .then((body) => {
+        if (!cancelled) {
+          setSlots(Array.isArray(body.slots) ? body.slots : []);
+          setStartTime('');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSlots([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [websiteId, apiUrl, chamberId, date]);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!websiteId || !apiUrl) {
+      setStatus(copy.bookingUnavailable);
+      return;
+    }
+    if (!chamberId || !date || !startTime || !name || !phone) {
+      setStatus(copy.bookingIncomplete);
+      return;
+    }
+    setBusy(true);
+    setStatus(null);
+    try {
+      const res = await fetch(`${apiUrl}/public/sites/${websiteId}/appointments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chamberId,
+          patientName: name,
+          patientPhone: phone,
+          scheduledDate: date,
+          startTime,
+          notes: notes || undefined,
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(
+          Array.isArray(body.message)
+            ? body.message.join(', ')
+            : body.message || 'Could not book appointment',
+        );
+      }
+      setStatus(d.successMessage);
+      setName('');
+      setPhone('');
+      setNotes('');
+    } catch (err) {
+      setStatus((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <SectionShell id="appointment" tone="surface">
+      <SectionHeading title={d.title} description={d.description} />
+      <form
+        onSubmit={onSubmit}
+        style={{
+          display: 'grid',
+          gap: '0.85rem',
+          maxWidth: '32rem',
+          padding: '1.5rem',
+          borderRadius: 'var(--ds-radius)',
+          background: 'color-mix(in srgb, var(--ds-primary) 5%, #fff)',
+          border:
+            '1px solid color-mix(in srgb, var(--ds-primary) 14%, transparent)',
+        }}
+      >
+        {chambers.length > 0 ? (
+          <label style={{ display: 'grid', gap: '0.35rem' }}>
+            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.chamber}</span>
+            <select
+              value={chamberId}
+              onChange={(e) => setChamberId(e.target.value)}
+              style={{
+                height: '42px',
+                borderRadius: '10px',
+                border: '1px solid #dbe3ea',
+                padding: '0 0.8rem',
+                font: 'inherit',
+              }}
+            >
+              {chambers.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        <label style={{ display: 'grid', gap: '0.35rem' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.fullName}</span>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            style={inputStyle}
+          />
+        </label>
+        <label style={{ display: 'grid', gap: '0.35rem' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.phone}</span>
+          <input
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            style={inputStyle}
+          />
+        </label>
+        <label style={{ display: 'grid', gap: '0.35rem' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.date}</span>
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            style={inputStyle}
+          />
+        </label>
+        <label style={{ display: 'grid', gap: '0.35rem' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.time}</span>
+          <select
+            value={startTime}
+            onChange={(e) => setStartTime(e.target.value)}
+            style={{ ...inputStyle, padding: '0 0.8rem' }}
+          >
+            <option value="">{slots.length ? copy.chooseSlot : copy.selectDateFirst}</option>
+            {slots.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label style={{ display: 'grid', gap: '0.35rem' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.notes}</span>
+          <textarea
+            rows={3}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            style={{
+              borderRadius: '10px',
+              border: '1px solid #dbe3ea',
+              padding: '0.7rem 0.8rem',
+              font: 'inherit',
+            }}
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={busy}
+          style={{
+            marginTop: '0.35rem',
+            height: '44px',
+            border: 'none',
+            borderRadius: '999px',
+            background: 'var(--ds-primary)',
+            color: '#fff',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          {busy ? copy.sending : d.submitLabel}
+        </button>
+        {status ? (
+          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ds-muted)' }}>
+            {status}
+          </p>
+        ) : null}
+      </form>
+    </SectionShell>
+  );
+}
+
+export function ContactSection({
+  data,
+  websiteId,
+  apiUrl,
+  locale,
+}: {
+  data: unknown;
+  websiteId?: string;
+  apiUrl?: string;
+  locale?: SiteLocale | string | null;
+}) {
+  const d = contactSchema.parse(data ?? {});
+  const copy = ui(normalizeLocale(locale));
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [message, setMessage] = useState('');
+  const [status, setStatus] = useState<string | null>(null);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!websiteId || !apiUrl) {
+      setStatus(copy.contactUnavailable);
+      return;
+    }
+    try {
+      const res = await fetch(`${apiUrl}/public/sites/${websiteId}/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email: email || undefined, phone: phone || undefined, message }),
+      });
+      if (!res.ok) throw new Error(copy.contactFailed);
+      setStatus(copy.contactThanks);
+      setName('');
+      setEmail('');
+      setPhone('');
+      setMessage('');
+    } catch {
+      setStatus(copy.contactError);
+    }
+  }
+
+  return (
+    <SectionShell id="contact">
+      <SectionHeading title={d.title} />
+      <div
+        style={{
+          display: 'grid',
+          gap: '1.5rem',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+        }}
+      >
+        <div style={{ display: 'grid', gap: '0.85rem' }}>
+          {d.phone ? (
+            <p style={{ margin: 0 }}>
+              <strong>{copy.phone}:</strong> {d.phone}
+            </p>
+          ) : null}
+          {d.email ? (
+            <p style={{ margin: 0 }}>
+              <strong>{copy.email}:</strong> {d.email}
+            </p>
+          ) : null}
+          {d.address ? (
+            <p style={{ margin: 0 }}>
+              <strong>{copy.address}:</strong> {d.address}
+            </p>
+          ) : null}
+          {d.hours ? (
+            <p style={{ margin: 0, color: 'var(--ds-muted)' }}>{d.hours}</p>
+          ) : null}
+          <form onSubmit={onSubmit} style={{ display: 'grid', gap: '0.6rem', marginTop: '0.5rem' }}>
+            <input placeholder={copy.yourName} value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
+            <input placeholder={copy.email} value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
+            <input placeholder={copy.phone} value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} />
+            <textarea
+              placeholder={copy.message}
+              rows={4}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              style={{
+                borderRadius: '10px',
+                border: '1px solid #dbe3ea',
+                padding: '0.7rem 0.8rem',
+                font: 'inherit',
+              }}
+            />
+            <button
+              type="submit"
+              style={{
+                height: '42px',
+                border: 'none',
+                borderRadius: '999px',
+                background: 'var(--ds-primary)',
+                color: '#fff',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {copy.sendMessage}
+            </button>
+            {status ? (
+              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ds-muted)' }}>{status}</p>
+            ) : null}
+          </form>
+        </div>
+        {isSafeEmbedUrl(d.mapEmbedUrl) ? (
+          <iframe
+            title="Clinic map"
+            src={d.mapEmbedUrl}
+            style={{
+              width: '100%',
+              minHeight: '240px',
+              border: 0,
+              borderRadius: 'var(--ds-radius)',
+            }}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+          />
+        ) : null}
+      </div>
+    </SectionShell>
+  );
+}
+
+const inputStyle: React.CSSProperties = {
+  height: '42px',
+  borderRadius: '10px',
+  border: '1px solid #dbe3ea',
+  padding: '0 0.8rem',
+  font: 'inherit',
+};

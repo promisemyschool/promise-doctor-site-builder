@@ -1,0 +1,265 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { IsNull, Repository } from 'typeorm';
+import { Website } from '../websites/entities/website.entity';
+import { WebsiteDomain } from '../websites/entities/website-domain.entity';
+import { WebsitePage } from '../websites/entities/website-page.entity';
+import { WebsiteSection } from '../websites/entities/website-section.entity';
+import { WebsiteNavigation } from '../websites/entities/website-navigation.entity';
+import { WebsiteSettings } from '../websites/entities/website-settings.entity';
+import { Doctor } from '../doctors/entities/doctor.entity';
+import { DoctorService } from '../doctor-services/entities/doctor-service.entity';
+import { Chamber } from '../chambers/entities/chamber.entity';
+import { Testimonial } from '../testimonials/entities/testimonial.entity';
+import { BlogPost } from '../blog/entities/blog-post.entity';
+import { Inquiry } from '../inquiries/entities/inquiry.entity';
+import { AuditLog } from '../audit/entities/audit-log.entity';
+import {
+  DomainStatus,
+  WebsiteStatus,
+} from '../websites/entities/website-status.enum';
+import { BlogPostStatus } from '../blog/entities/blog-status.enum';
+import { RedisService } from '../../redis/redis.service';
+import { ContactDto } from './dto/public.dto';
+
+@Injectable()
+export class PublicService {
+  constructor(
+    private readonly redis: RedisService,
+    @InjectRepository(Website)
+    private readonly websitesRepo: Repository<Website>,
+    @InjectRepository(WebsiteDomain)
+    private readonly domainsRepo: Repository<WebsiteDomain>,
+    @InjectRepository(WebsitePage)
+    private readonly pagesRepo: Repository<WebsitePage>,
+    @InjectRepository(WebsiteSection)
+    private readonly sectionsRepo: Repository<WebsiteSection>,
+    @InjectRepository(WebsiteNavigation)
+    private readonly navRepo: Repository<WebsiteNavigation>,
+    @InjectRepository(WebsiteSettings)
+    private readonly settingsRepo: Repository<WebsiteSettings>,
+    @InjectRepository(Doctor)
+    private readonly doctorsRepo: Repository<Doctor>,
+    @InjectRepository(DoctorService)
+    private readonly servicesRepo: Repository<DoctorService>,
+    @InjectRepository(Chamber)
+    private readonly chambersRepo: Repository<Chamber>,
+    @InjectRepository(Testimonial)
+    private readonly testimonialsRepo: Repository<Testimonial>,
+    @InjectRepository(BlogPost)
+    private readonly postsRepo: Repository<BlogPost>,
+    @InjectRepository(Inquiry)
+    private readonly inquiriesRepo: Repository<Inquiry>,
+    @InjectRepository(AuditLog)
+    private readonly auditRepo: Repository<AuditLog>,
+  ) {}
+
+  private normalizeHost(host: string): string {
+    return host
+      .toLowerCase()
+      .trim()
+      .replace(/^https?:\/\//, '')
+      .split('/')[0]
+      .split(':')[0];
+  }
+
+  async resolveByHost(host: string) {
+    const normalized = this.normalizeHost(host);
+    const cacheKey = `site:host:${normalized}`;
+
+    try {
+      const cached = await this.redis.get(cacheKey);
+      if (cached) return JSON.parse(cached);
+    } catch {
+      // cache miss / redis down
+    }
+
+    const domain = await this.domainsRepo.findOne({
+      where: {
+        hostname: normalized,
+        status: DomainStatus.VERIFIED,
+      },
+    });
+    if (!domain) throw new NotFoundException('Site not found for host');
+
+    const website = await this.websitesRepo.findOne({
+      where: {
+        id: domain.websiteId,
+        status: WebsiteStatus.PUBLISHED,
+      },
+    });
+    if (!website) throw new NotFoundException('Website not published');
+
+    const payload = await this.buildPublishedPayload(website.id);
+    try {
+      await this.redis.set(cacheKey, JSON.stringify(payload), 60);
+    } catch {
+      // ignore
+    }
+    return payload;
+  }
+
+  private async buildPublishedPayload(websiteId: string) {
+    const website = await this.websitesRepo.findOneOrFail({
+      where: { id: websiteId },
+      relations: { template: true },
+    });
+
+    const [
+      doctor,
+      pages,
+      sections,
+      navigation,
+      settings,
+      services,
+      chambers,
+      testimonials,
+      recentPosts,
+    ] = await Promise.all([
+      this.doctorsRepo.findOne({
+        where: { id: website.doctorId },
+        relations: { specialty: true, user: true },
+      }),
+      this.pagesRepo.find({
+        where: { websiteId, isPublished: true },
+        order: { navOrder: 'ASC' },
+      }),
+      this.sectionsRepo.find({
+        where: { websiteId, enabled: true },
+        order: { sortOrder: 'ASC' },
+      }),
+      this.navRepo.find({
+        where: { websiteId, isVisible: true },
+        order: { sortOrder: 'ASC' },
+      }),
+      this.settingsRepo.findOne({ where: { websiteId } }),
+      this.servicesRepo.find({
+        where: { doctorId: website.doctorId, isActive: true },
+        order: { sortOrder: 'ASC' },
+      }),
+      this.chambersRepo.find({
+        where: { doctorId: website.doctorId, isActive: true },
+        relations: { schedules: true },
+        order: { createdAt: 'ASC' },
+      }),
+      this.testimonialsRepo.find({
+        where: {
+          doctorId: website.doctorId,
+          isPublished: true,
+          consentConfirmed: true,
+        },
+        order: { sortOrder: 'ASC' },
+      }),
+      this.postsRepo.find({
+        where: { websiteId, status: BlogPostStatus.PUBLISHED },
+        order: { publishedAt: 'DESC' },
+        take: 5,
+      }),
+    ]);
+
+    return {
+      website: {
+        id: website.id,
+        name: website.name,
+        subdomain: website.subdomain,
+        templateId: website.templateId,
+        template: website.template
+          ? { id: website.template.id, slug: website.template.slug }
+          : null,
+        theme: website.theme,
+        publishedConfig: website.publishedConfig,
+        publishedAt: website.publishedAt,
+      },
+      doctor: doctor
+        ? {
+            id: doctor.id,
+            professionalTitle: doctor.professionalTitle,
+            biography: doctor.biography,
+            yearsExperience: doctor.yearsExperience,
+            photoUrl: doctor.photoUrl,
+            subspecialty: doctor.subspecialty,
+            qualifications: doctor.qualifications,
+            languages: doctor.languages,
+            hospitalAffiliations: doctor.hospitalAffiliations,
+            awards: doctor.awards,
+            socialLinks: doctor.socialLinks,
+            specialty: doctor.specialty
+              ? {
+                  id: doctor.specialty.id,
+                  name: doctor.specialty.name,
+                  slug: doctor.specialty.slug,
+                }
+              : null,
+            fullName: doctor.user?.fullName ?? null,
+          }
+        : null,
+      pages,
+      sections,
+      navigation,
+      settings,
+      services,
+      chambers,
+      testimonials,
+      recentPosts,
+    };
+  }
+
+  async getPage(websiteId: string, slug?: string) {
+    const website = await this.websitesRepo.findOne({
+      where: { id: websiteId, status: WebsiteStatus.PUBLISHED },
+    });
+    if (!website) throw new NotFoundException('Website not found');
+
+    const page = slug
+      ? await this.pagesRepo.findOne({
+          where: { websiteId, slug, isPublished: true },
+        })
+      : await this.pagesRepo.findOne({
+          where: { websiteId, isHome: true, isPublished: true },
+        });
+
+    if (!page) throw new NotFoundException('Page not found');
+
+    const sections = await this.sectionsRepo.find({
+      where: [
+        { websiteId, pageId: page.id, enabled: true },
+        { websiteId, pageId: IsNull(), enabled: true },
+      ],
+      order: { sortOrder: 'ASC' },
+    });
+
+    return { page, sections, theme: website.theme };
+  }
+
+  async contact(websiteId: string, dto: ContactDto) {
+    const website = await this.websitesRepo.findOne({
+      where: { id: websiteId, status: WebsiteStatus.PUBLISHED },
+    });
+    if (!website) throw new NotFoundException('Website not found');
+
+    const inquiry = await this.inquiriesRepo.save(
+      this.inquiriesRepo.create({
+        tenantId: website.tenantId,
+        websiteId,
+        name: dto.name,
+        email: dto.email ?? null,
+        phone: dto.phone ?? null,
+        message: dto.message,
+      }),
+    );
+
+    await this.auditRepo.save(
+      this.auditRepo.create({
+        actorUserId: null,
+        tenantId: website.tenantId,
+        action: 'public.contact',
+        resource: 'inquiry',
+        resourceId: inquiry.id,
+        metadata: { name: dto.name, email: dto.email ?? null },
+        ip: null,
+      }),
+    );
+
+    return { ok: true, id: inquiry.id };
+  }
+}
