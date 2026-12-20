@@ -40,8 +40,13 @@ async function bootstrap() {
           host === '127.0.0.1' ||
           host === 'doctorsite.promiseschool.app' ||
           host === 'www.doctorsite.promiseschool.app' ||
+          host === 'doctorpages.promiseschool.app' ||
+          host === 'www.doctorpages.promiseschool.app' ||
+          host === 'doctorpages.site' ||
+          host === 'www.doctorpages.site' ||
           host.endsWith('.doctorsite.localhost') ||
-          host.endsWith('.doctorsite.app');
+          host.endsWith('.doctorsite.app') ||
+          host.endsWith('.doctorpages.site');
         callback(null, allowedHost);
       } catch {
         callback(null, false);

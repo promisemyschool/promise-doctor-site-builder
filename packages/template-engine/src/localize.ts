@@ -8,7 +8,7 @@ const PHRASES: Record<string, string> = {
   Gynecology: 'গাইনি ও প্রসূতি',
   Orthopedics: 'অর্থোপেডিক্স',
   'Internal Medicine': 'মেডিসিন',
-  'Dr. Ayesha Rahman': 'ডা. আয়েশা রহমান',
+  'Dr. Rahim Chowdhury': 'ডা. রহিম চৌধুরী',
   'Dr. Nadia Karim': 'ডা. নাদিয়া করিম',
   'Dr. Farhana Islam': 'ডা. ফারহানা ইসলাম',
   'Dr. Samira Chowdhury': 'ডা. সামিরা চৌধুরী',
@@ -225,8 +225,8 @@ const PHRASES: Record<string, string> = {
 };
 
 const BIO_BN: Record<string, string> = {
-  'Dr. Ayesha Rahman provides cardiology care with a focus on clear communication and evidence-based treatment.':
-    'ডা. আয়েশা রহমান স্পষ্ট যোগাযোগ ও প্রমাণভিত্তিক চিকিৎসার মাধ্যমে কার্ডিওলজি সেবা দেন।',
+  'Dr. Rahim Chowdhury provides cardiology care with a focus on clear communication and evidence-based treatment.':
+    'ডা. রহিম চৌধুরী স্পষ্ট যোগাযোগ ও প্রমাণভিত্তিক চিকিৎসার মাধ্যমে কার্ডিওলজি সেবা দেন।',
   'Dr. Nadia Karim provides dermatology care with a focus on clear communication and evidence-based treatment.':
     'ডা. নাদিয়া করিম স্পষ্ট যোগাযোগ ও প্রমাণভিত্তিক চিকিৎসার মাধ্যমে ডার্মাটোলজি সেবা দেন।',
   'Dr. Farhana Islam provides pediatrics care with a focus on clear communication and evidence-based treatment.':

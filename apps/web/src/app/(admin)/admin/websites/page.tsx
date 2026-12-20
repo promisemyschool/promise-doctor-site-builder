@@ -59,7 +59,7 @@ export default function AdminWebsitesPage() {
                   <h3 className="font-semibold text-slate-900">{w.name}</h3>
                   <p className="text-sm text-slate-500">
                     {w.subdomain
-                      ? `${w.subdomain}.doctorsite.app`
+                      ? `${w.subdomain}.doctorpages.site`
                       : w.customDomain || 'No domain'}{' '}
                     · <span className="capitalize">{w.status || 'draft'}</span>
                   </p>

@@ -73,6 +73,31 @@ export class PublicService {
     }
   }
 
+  private platformSubdomain(host: string): string | null {
+    const suffixes = [
+      this.config.get<string>('platform.domain') || 'doctorpages.site',
+      'doctorpages.site',
+      'doctorsite.app',
+      this.config.get<string>('platform.localDomain') || 'doctorsite.localhost',
+    ];
+    for (const suffix of suffixes) {
+      const normalizedSuffix = suffix.toLowerCase();
+      if (!host.endsWith(`.${normalizedSuffix}`)) continue;
+      const sub = host.slice(0, -(normalizedSuffix.length + 1));
+      if (!sub || sub.includes('.') || sub === 'www' || sub === 'app') return null;
+      return sub;
+    }
+    return null;
+  }
+
+  private async findPublishedByPlatformSubdomain(host: string) {
+    const subdomain = this.platformSubdomain(host);
+    if (!subdomain) return null;
+    return this.websitesRepo.findOne({
+      where: { subdomain, status: WebsiteStatus.PUBLISHED },
+    });
+  }
+
   private normalizeHost(host: string): string {
     return host
       .toLowerCase()
@@ -99,15 +124,16 @@ export class PublicService {
         status: DomainStatus.VERIFIED,
       },
     });
-    if (!domain) throw new NotFoundException('Site not found for host');
 
-    const website = await this.websitesRepo.findOne({
-      where: {
-        id: domain.websiteId,
-        status: WebsiteStatus.PUBLISHED,
-      },
-    });
-    if (!website) throw new NotFoundException('Website not published');
+    const website = domain
+      ? await this.websitesRepo.findOne({
+          where: {
+            id: domain.websiteId,
+            status: WebsiteStatus.PUBLISHED,
+          },
+        })
+      : await this.findPublishedByPlatformSubdomain(normalized);
+    if (!website) throw new NotFoundException('Site not found for host');
 
     const payload = await this.loadPublishedPayload(website.id);
     try {

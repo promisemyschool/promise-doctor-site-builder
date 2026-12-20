@@ -10,7 +10,18 @@ const PLATFORM_HOSTS = new Set([
   'app.doctorsite.app',
   'doctorsite.promiseschool.app',
   'www.doctorsite.promiseschool.app',
+  'doctorpages.site',
+  'www.doctorpages.site',
+  'app.doctorpages.site',
+  'doctorpages.promiseschool.app',
+  'www.doctorpages.promiseschool.app',
 ]);
+
+const DOCTOR_HOST_SUFFIXES = [
+  '.doctorsite.localhost',
+  '.doctorsite.app',
+  '.doctorpages.site',
+] as const;
 
 export function normalizeHost(hostHeader: string | null): string {
   if (!hostHeader) return 'localhost';
@@ -30,15 +41,10 @@ export function isPlatformAppHost(host: string): boolean {
 export function getDoctorSubdomain(host: string): string | null {
   const h = normalizeHost(host);
 
-  if (h.endsWith('.doctorsite.localhost')) {
-    const sub = h.replace(/\.doctorsite\.localhost$/, '');
-    if (!sub || sub === 'www' || sub === 'app') return null;
-    return sub;
-  }
-
-  if (h.endsWith('.doctorsite.app')) {
-    const sub = h.replace(/\.doctorsite\.app$/, '');
-    if (!sub || sub === 'www' || sub === 'app') return null;
+  for (const suffix of DOCTOR_HOST_SUFFIXES) {
+    if (!h.endsWith(suffix)) continue;
+    const sub = h.slice(0, -suffix.length);
+    if (!sub || sub.includes('.') || sub === 'www' || sub === 'app') return null;
     return sub;
   }
 
@@ -52,4 +58,15 @@ export function isPublicDoctorHost(host: string): boolean {
   // Custom domain: not a known platform host
   if (h.includes('.')) return true;
   return false;
+}
+
+export function platformDoctorHost(subdomain: string, host: string): string {
+  const h = normalizeHost(host);
+  if (h === 'localhost' || h === '127.0.0.1' || h.endsWith('.localhost')) {
+    return `${subdomain}.doctorsite.localhost`;
+  }
+  if (h === 'doctorpages.site' || h.endsWith('.doctorpages.site') || h.endsWith('.promiseschool.app')) {
+    return `${subdomain}.doctorpages.site`;
+  }
+  return `${subdomain}.doctorsite.app`;
 }

@@ -4,7 +4,30 @@ import { MarketingHeader } from '@/components/marketing/site-header';
 import { MarketingFooter } from '@/components/marketing/site-footer';
 import { TemplateCatalogue } from '@/components/marketing/catalogue';
 import { MarketingPlans } from '@/components/marketing/plans';
+import { ReferenceBuilds, type ReferenceBuild } from '@/components/marketing/reference-builds';
 import './marketing.css';
+
+const SPECIALTY_LABELS: Record<string, string> = {
+  cardiology: 'Cardiology',
+  dermatology: 'Dermatology',
+  pediatrics: 'Pediatrics',
+  gynecology: 'Gynecology',
+  orthopedic: 'Orthopedics',
+  medicine: 'Internal medicine',
+  general: 'General practice',
+  dental: 'Dentistry',
+  surgery: 'Surgery',
+  ophthalmology: 'Ophthalmology',
+  psychiatry: 'Psychiatry',
+  ent: 'ENT',
+  neurology: 'Neurology',
+};
+
+function doctorName(template: (typeof templates)[number]) {
+  const profile = template.defaultSections.find((section) => section.type === 'doctor-profile');
+  const name = profile?.data.name;
+  return typeof name === 'string' && name.trim() ? name : template.name;
+}
 
 const WEDGE = [
   {
@@ -87,6 +110,20 @@ const STEPS = [
 
 export default function HomePage() {
   const featured = templates.filter((template) => template.slug.endsWith('-01'));
+  const referenceBuilds: ReferenceBuild[] = [
+    {
+      slug: 'mazhar-hpb',
+      host: 'site-demo/mazhar-hpb',
+      name: 'Dr. Kazi Mazharul Islam',
+      meta: 'HPB surgeon · Dhaka · 3 chambers · Bengali + English',
+    },
+    ...featured.map((template) => ({
+      slug: template.slug,
+      host: `site-demo/${template.slug}`,
+      name: doctorName(template),
+      meta: `${SPECIALTY_LABELS[template.specialty] || template.specialty} · live demo · Bengali + English`,
+    })),
+  ];
 
   return (
     <div className="ds-marketing">
@@ -103,50 +140,30 @@ export default function HomePage() {
             }}
           />
           <div className="mx-auto w-full max-w-6xl px-6 pt-10 pb-8 md:pt-12 md:pb-10">
-            <div className="grid items-start gap-12 md:grid-cols-[1.1fr_0.9fr]">
-              <div>
-                <span className="chip">Promise Lab · doctor websites</span>
-                <h1 className="display mt-6 text-[clamp(2.6rem,5.5vw,4.4rem)]">
-                  Doctor websites,
-                  <br />
-                  <span className="gradient-text">built around your chambers.</span>
-                </h1>
-                <p className="mt-6 max-w-xl text-[17px] leading-relaxed" style={{ color: 'var(--color-ink-soft)' }}>
-                  Sign in, create your website, and publish after you purchase a plan with bKash. Bengali + English, chamber hours, and specialty templates included.
-                </p>
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Link href="/register" className="btn-primary">
-                    Create your website →
-                  </Link>
-                  <Link href="/#plans" className="btn-ghost">
-                    See plans
-                  </Link>
-                  <Link href="/login" className="btn-ghost">
-                    Sign in
-                  </Link>
-                </div>
-              </div>
-              <aside className="card-clean overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/templates/previews/surgery-01.webp?v=20261219p"
-                  alt="Mazhar HPB reference website preview"
-                  className="aspect-[16/10] w-full object-cover object-top"
-                />
-                <div className="p-5">
-                  <div className="typed-label">Reference build · live</div>
-                  <p className="mt-2 text-sm font-medium">Dr. Kazi Mazharul Islam</p>
-                  <p className="mt-1 text-sm" style={{ color: 'var(--color-ink-soft)' }}>
-                    HPB surgeon · Dhaka · 3 chambers · Bengali + English. This is the Doctor Pages recreation of the doctorpages.site reference build.
-                  </p>
-                  <Link href="/site-demo/mazhar-hpb" className="btn-ghost mt-4 inline-flex">
-                    Open the reference build →
-                  </Link>
-                </div>
-              </aside>
+            <span className="chip">Promise Lab · doctor websites</span>
+            <h1 className="display mt-6 max-w-3xl text-[clamp(2.6rem,5.5vw,4.4rem)]">
+              Doctor websites,
+              <br />
+              <span className="gradient-text">built around your chambers.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-[17px] leading-relaxed" style={{ color: 'var(--color-ink-soft)' }}>
+              Sign in, create your website, and publish after you purchase a plan with bKash. Bengali + English, chamber hours, and specialty templates included.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/register" className="btn-primary">
+                Create your website →
+              </Link>
+              <Link href="/#plans" className="btn-ghost">
+                See plans
+              </Link>
+              <Link href="/login" className="btn-ghost">
+                Sign in
+              </Link>
             </div>
           </div>
         </section>
+
+        <ReferenceBuilds builds={referenceBuilds} />
 
         <section className="mx-auto w-full max-w-6xl px-6 py-8 md:py-10">
           <div className="flex flex-wrap items-end justify-between gap-6">

@@ -25,6 +25,11 @@ type LoginResponse = {
   };
 };
 
+const DEMO_ACCOUNTS = {
+  doctor: { email: 'doctor@doctorsite.app', password: 'DoctorSite123!' },
+  admin: { email: 'admin@doctorsite.app', password: 'ChangeMeAdmin123!' },
+} as const;
+
 export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
@@ -33,10 +38,17 @@ export function LoginForm() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
+    defaultValues: DEMO_ACCOUNTS.doctor,
   });
+
+  function fillAccount(account: keyof typeof DEMO_ACCOUNTS) {
+    setValue('email', DEMO_ACCOUNTS[account].email, { shouldValidate: true });
+    setValue('password', DEMO_ACCOUNTS[account].password, { shouldValidate: true });
+  }
 
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
@@ -75,9 +87,25 @@ export function LoginForm() {
       </CardHeader>
       <CardContent>
         <form className="space-y-4" onSubmit={onSubmit}>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800"
+              onClick={() => fillAccount('doctor')}
+            >
+              Doctor demo
+            </button>
+            <button
+              type="button"
+              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700"
+              onClick={() => fillAccount('admin')}
+            >
+              Admin demo
+            </button>
+          </div>
           <div>
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" autoComplete="email" {...register('email')} />
+            <Input id="email" type="email" autoComplete="username" {...register('email')} />
             {errors.email && (
               <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
             )}

@@ -8,14 +8,25 @@ function isIpv4(host: string): boolean {
   return /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host);
 }
 
-/** Browser and server API base. Same-origin `/v1` is used on the Doctor Pages subdomain. */
+function usesSameOriginApi(host: string): boolean {
+  return (
+    host === 'doctorsite.promiseschool.app' ||
+    host === 'www.doctorsite.promiseschool.app' ||
+    host === 'doctorpages.promiseschool.app' ||
+    host === 'www.doctorpages.promiseschool.app' ||
+    host === 'doctorpages.site' ||
+    host === 'www.doctorpages.site' ||
+    host.endsWith('.doctorpages.site') ||
+    host === 'doctorsite.app' ||
+    host.endsWith('.doctorsite.app')
+  );
+}
+
+/** Browser and server API base. Same-origin `/v1` is used on the public Doctor Pages hosts. */
 export function getApiBaseUrl(): string {
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;
-    if (
-      host === 'doctorsite.promiseschool.app' ||
-      host === 'www.doctorsite.promiseschool.app'
-    ) {
+    if (usesSameOriginApi(host)) {
       return `${window.location.origin}/v1`;
     }
     if (isIpv4(host)) {

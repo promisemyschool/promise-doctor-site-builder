@@ -492,7 +492,7 @@ const specialtyMeta: Record<
 > = {
   cardiology: {
     label: 'Cardiology',
-    doctor: 'Dr. Ayesha Rahman',
+    doctor: 'Dr. Rahim Chowdhury',
     headline: 'Heart care with clarity and calm',
     sub: 'Preventive cardiology, hypertension clinics, and thoughtful long-term follow-up.',
   },

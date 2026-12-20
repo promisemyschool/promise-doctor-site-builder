@@ -466,14 +466,14 @@ async function seedDemoDoctor(
       manager.create(User, {
         email,
         passwordHash: await bcrypt.hash(password, 12),
-        fullName: 'Dr. Ayesha Rahman',
+        fullName: 'Dr. Rahim Chowdhury',
         phone: '+8801700000001',
         isActive: true,
       }),
     );
     console.log(`Created demo doctor user ${email}`);
   } else {
-    user.fullName = user.fullName || 'Dr. Ayesha Rahman';
+    user.fullName = 'Dr. Rahim Chowdhury';
     user.isActive = true;
     user.deletedAt = null;
     await manager.save(user);
@@ -494,14 +494,14 @@ async function seedDemoDoctor(
   if (!tenant) {
     tenant = await manager.save(
       manager.create(Tenant, {
-        name: 'Ayesha Cardiology',
+        name: 'Rahim Cardiology',
         slug: 'ayesha-cardiology',
         status: TenantStatus.ACTIVE,
       }),
     );
   } else {
     tenant.status = TenantStatus.ACTIVE;
-    tenant.name = 'Ayesha Cardiology';
+    tenant.name = 'Rahim Cardiology';
     await manager.save(tenant);
   }
 
@@ -528,7 +528,7 @@ async function seedDemoDoctor(
         professionalTitle: 'Consultant Cardiologist',
         bmdcNumber: 'A-12345',
         biography:
-          'Dr. Ayesha Rahman provides preventive cardiology, hypertension care, and long-term follow-up in Bangla and English.',
+          'Dr. Rahim Chowdhury provides preventive cardiology, hypertension care, and long-term follow-up in Bangla and English.',
         yearsExperience: 14,
         photoUrl: '/templates/cardiology/portrait.webp?v=20261219',
         qualifications: [
@@ -552,8 +552,7 @@ async function seedDemoDoctor(
     doctor.professionalTitle =
       doctor.professionalTitle || 'Consultant Cardiologist';
     doctor.biography =
-      doctor.biography ||
-      'Dr. Ayesha Rahman provides preventive cardiology, hypertension care, and long-term follow-up in Bangla and English.';
+      'Dr. Rahim Chowdhury provides preventive cardiology, hypertension care, and long-term follow-up in Bangla and English.';
     doctor.photoUrl =
       doctor.photoUrl || '/templates/cardiology/portrait.webp?v=20261219';
     doctor.verificationStatus = VerificationStatus.APPROVED;
@@ -606,7 +605,7 @@ async function seedDemoDoctor(
           doctorId: doctor.id,
           tenantId: tenant.id,
           name: seed.name,
-          hospitalName: 'Ayesha Cardiology',
+          hospitalName: 'Rahim Cardiology',
           address: seed.address,
           city: 'Dhaka',
           mapsUrl: seed.mapsUrl,
@@ -676,7 +675,7 @@ async function seedDemoDoctor(
         tenantId: tenant.id,
         doctorId: doctor.id,
         templateId: template.id,
-        name: 'Dr. Ayesha Rahman',
+        name: 'Dr. Rahim Chowdhury',
         subdomain: 'ayesha-cardiology',
         status: WebsiteStatus.DRAFT,
         theme: template.theme,
@@ -766,6 +765,64 @@ async function seedDemoDoctor(
       );
     }
     console.log('Created demo doctor website');
+  }
+
+  const renameDemoDoctor = (value: unknown): unknown => {
+    if (typeof value === 'string') {
+      return value
+        .replaceAll('Dr. Ayesha Rahman', 'Dr. Rahim Chowdhury')
+        .replaceAll('Ayesha Rahman', 'Rahim Chowdhury')
+        .replaceAll('Ayesha Cardiology', 'Rahim Cardiology')
+        .replaceAll('ডা. আয়েশা রহমান', 'ডা. রহিম চৌধুরী')
+        .replaceAll('আয়েশা রহমান', 'রহিম চৌধুরী');
+    }
+    if (Array.isArray(value)) return value.map(renameDemoDoctor);
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(
+        Object.entries(value as Record<string, unknown>).map(([key, item]) => [
+          key,
+          renameDemoDoctor(item),
+        ]),
+      );
+    }
+    return value;
+  };
+
+  website.name = 'Dr. Rahim Chowdhury';
+  website.draftConfig = renameDemoDoctor(website.draftConfig) as Record<string, unknown>;
+  const existingSections = await manager.find(WebsiteSection, {
+    where: { websiteId: website.id },
+  });
+  for (const section of existingSections) {
+    section.data = renameDemoDoctor(section.data) as Record<string, unknown>;
+    await manager.save(section);
+  }
+  const existingPages = await manager.find(WebsitePage, {
+    where: { websiteId: website.id },
+  });
+  for (const page of existingPages) {
+    page.title = String(renameDemoDoctor(page.title));
+    page.seoTitle = page.seoTitle ? String(renameDemoDoctor(page.seoTitle)) : page.seoTitle;
+    page.seoDescription = page.seoDescription
+      ? String(renameDemoDoctor(page.seoDescription))
+      : page.seoDescription;
+    await manager.save(page);
+  }
+  const existingNavigation = await manager.find(WebsiteNavigation, {
+    where: { websiteId: website.id },
+  });
+  for (const item of existingNavigation) {
+    item.label = String(renameDemoDoctor(item.label));
+    await manager.save(item);
+  }
+  const existingChambers = await manager.find(Chamber, {
+    where: { doctorId: doctor.id },
+  });
+  for (const chamber of existingChambers) {
+    if (chamber.hospitalName === 'Ayesha Cardiology') {
+      chamber.hospitalName = 'Rahim Cardiology';
+      await manager.save(chamber);
+    }
   }
 
   const publishedPages = await manager.find(WebsitePage, {

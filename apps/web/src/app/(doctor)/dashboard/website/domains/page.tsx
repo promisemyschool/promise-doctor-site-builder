@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { platformDoctorHost } from '@/lib/hosts';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
@@ -25,6 +26,11 @@ export default function DomainsPage() {
   const [subdomain, setSubdomain] = useState('');
   const [customDomain, setCustomDomain] = useState('');
   const [verifyToken, setVerifyToken] = useState('');
+  const [hostSuffix, setHostSuffix] = useState('doctorpages.site');
+
+  useEffect(() => {
+    setHostSuffix(platformDoctorHost('site', window.location.hostname).replace(/^site\./, ''));
+  }, []);
 
   const websitesQuery = useQuery({
     queryKey: ['websites'],
@@ -117,7 +123,7 @@ export default function DomainsPage() {
             Subdomain:{' '}
             <strong>
               {website.subdomain
-                ? `${website.subdomain}.doctorsite.localhost`
+                ? `${website.subdomain}.${hostSuffix}`
                 : 'Not claimed'}
             </strong>
           </p>
@@ -149,7 +155,7 @@ export default function DomainsPage() {
               onChange={(e) => setSubdomain(e.target.value)}
               className="max-w-xs"
             />
-            <span className="text-sm text-slate-500">.doctorsite.localhost</span>
+            <span className="text-sm text-slate-500">.{hostSuffix}</span>
           </div>
           <Button
             disabled={!subdomain.trim() || saveSubdomain.isPending}

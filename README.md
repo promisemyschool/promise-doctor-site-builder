@@ -3,7 +3,7 @@
 Multi-tenant SaaS platform for doctors to create, customize, publish, and manage professional medical websites.
 
 - **Brand:** Doctor Pages
-- **Production domain:** `doctorsite.app`
+- **Production domain:** `doctorpages.site`
 - **Local domain:** `*.doctorsite.localhost`
 - **Repository:** https://github.com/promisemyschool/promise-doctor-site-builder
 
@@ -14,7 +14,7 @@ Multi-tenant SaaS platform for doctors to create, customize, publish, and manage
 | Local development | Running | `/Volumes/Projects/RND/doctor-website-platform` on this machine |
 | Contabo production | Running | `/var/www/doctor-website-platform` on `193.187.129.235` |
 
-`doctorsite.app` DNS is not pointed at this server yet, so production currently uses the Contabo IP and ports below.
+Production is served at `https://doctorpages.site` and `https://doctorpages.promiseschool.app`. Doctor sites use `https://{subdomain}.doctorpages.site`. The Contabo IP and ports below remain available.
 
 ## Portals and credentials
 
@@ -24,15 +24,17 @@ Sign in at `/login`. New doctors can create an account at `/register`.
 
 | Portal | URL | Account |
 |---|---|---|
-| Marketing site | http://193.187.129.235:3000 | Public |
-| Sign in | http://193.187.129.235:3000/login | See accounts below |
-| Doctor registration | http://193.187.129.235:3000/register | Create your own doctor account |
-| Doctor portal | http://193.187.129.235:3000/dashboard | Demo doctor |
-| Admin portal | http://193.187.129.235:3000/admin | Super admin |
-| Template demos | http://193.187.129.235:3000/site-demo/cardiology-01 | Public, no login |
-| Draft preview | http://193.187.129.235:3000/preview/{websiteId} | Logged-in site owner |
-| API | http://193.187.129.235:4000/v1 | Bearer token after login |
-| Health | http://193.187.129.235:4000/v1/health | Public |
+| Marketing site | https://doctorpages.site | Public |
+| Sign in | https://doctorpages.site/login | See accounts below |
+| Doctor registration | https://doctorpages.site/register | Create your own doctor account |
+| Doctor portal | https://doctorpages.site/dashboard | Demo doctor |
+| Admin portal | https://doctorpages.site/admin | Super admin |
+| Template demos | https://doctorpages.site/site-demo/cardiology-01 | Public, no login |
+| Draft preview | https://doctorpages.site/preview/{websiteId} | Logged-in site owner |
+| Demo doctor website | https://ayesha-cardiology.doctorpages.site | Public published site |
+| API | https://doctorpages.site/v1 | Bearer token after login |
+| Health | https://doctorpages.site/v1/health | Public |
+| IP fallback | http://193.187.129.235:3000 | Public |
 
 Production uses PostgreSQL and Redis on the Contabo host (`127.0.0.1`). PM2 processes: `doctorsite-api`, `doctorsite-web`.
 
