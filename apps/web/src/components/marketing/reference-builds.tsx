@@ -69,11 +69,11 @@ export function ReferenceBuilds({ builds }: { builds: ReferenceBuild[] }) {
   }
 
   return (
-    <section id="reference-builds" className="mx-auto w-full max-w-6xl px-6 py-8 md:py-10">
+    <section id="reference-builds" className="mx-auto w-full max-w-7xl px-6 pb-16 pt-4 md:pb-20">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="typed-label">Reference builds · live</div>
-          <h2 className="display mt-3 text-[clamp(1.6rem,3vw,2.4rem)]">Open a live doctor site.</h2>
+          <div className="eyebrow">Live examples</div>
+          <h2 className="display mt-4 text-[clamp(1.8rem,3.4vw,2.6rem)]">Real sites, <em>running live</em>.</h2>
           <p className="mt-2 max-w-xl text-sm" style={{ color: 'var(--color-ink-soft)' }}>
             Scroll through the reference builds. Each card is a live preview — open it to walk the full site.
           </p>
