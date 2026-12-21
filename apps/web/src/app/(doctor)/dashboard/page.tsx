@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErrorState, LoadingBlock } from '@/components/empty-state';
 import { DoctorProfileLink } from '@/components/doctor-profile-link';
 import { isWebsitePublished } from '@/lib/doctor-profile';
+import { formatDate } from '@/lib/format';
 
 type Me = {
   id: string;
@@ -24,6 +25,22 @@ type Me = {
   roles: string[];
   doctorId: string | null;
   tenants: Array<{ id: string; name: string; slug: string; status: string }>;
+};
+
+type Summary = { today: number; pendingRequests: number };
+type SubscriptionResponse = {
+  canPublish: boolean;
+  subscription: { currentPeriodEnd: string } | null;
+};
+
+const VERIFICATION: Record<string, { value: string; hint: string }> = {
+  PENDING: {
+    value: 'Pending review',
+    hint: 'Our team is checking your details. This does not block your website.',
+  },
+  APPROVED: { value: 'Verified', hint: 'Your credentials are confirmed.' },
+  REJECTED: { value: 'Not approved', hint: 'Update your profile or contact support.' },
+  SUSPENDED: { value: 'Suspended', hint: 'Contact support to restore your account.' },
 };
 
 type DoctorMe = {
@@ -51,8 +68,24 @@ export default function DoctorDashboardPage() {
     queryKey: ['websites'],
     queryFn: listWebsitesClient,
   });
+  const summaryQuery = useQuery({
+    queryKey: ['appointments-summary'],
+    queryFn: () => apiFetch<Summary>('/appointments/summary'),
+  });
+  const billingQuery = useQuery({
+    queryKey: ['billing-subscription'],
+    queryFn: () => apiFetch<SubscriptionResponse>('/billing/subscription'),
+  });
 
-  if (meQuery.isLoading) return <LoadingBlock rows={4} />;
+  // Wait for the website too, or the cards briefly say "Not created".
+  if (
+    meQuery.isLoading ||
+    websitesQuery.isLoading ||
+    billingQuery.isLoading ||
+    (!!meQuery.data?.doctorId && doctorQuery.isLoading)
+  ) {
+    return <LoadingBlock rows={4} />;
+  }
   if (meQuery.isError) {
     return <ErrorState message="Unable to load your account. Please sign in again." />;
   }
@@ -65,6 +98,13 @@ export default function DoctorDashboardPage() {
   const tenant = me.tenants?.[0];
   const website = websitesQuery.data?.[0] as WebsiteSummary | undefined;
   const published = isWebsitePublished(website?.status);
+  const hasPlan = !!billingQuery.data?.canPublish;
+  const verification = doctor
+    ? VERIFICATION[doctor.verificationStatus] ?? {
+        value: doctor.verificationStatus.toLowerCase(),
+        hint: 'Admin review status',
+      }
+    : { value: 'Not submitted', hint: 'Complete your profile to start review.' };
 
   return (
     <div className="space-y-6">
@@ -79,15 +119,30 @@ export default function DoctorDashboardPage() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Verification"
-          value={doctor?.verificationStatus || '—'}
-          hint="Admin review status"
+          title="Today's appointments"
+          value={summaryQuery.data ? String(summaryQuery.data.today) : '—'}
+          hint="Booked for today"
+          href="/dashboard/appointments"
         />
         <StatCard
-          title="Tenant"
-          value={tenant?.status || '—'}
-          hint={tenant?.name || 'No tenant'}
+          title="Pending requests"
+          value={summaryQuery.data ? String(summaryQuery.data.pendingRequests) : '—'}
+          hint={
+            summaryQuery.data?.pendingRequests
+              ? 'Waiting for you to accept or reject'
+              : 'You are all caught up'
+          }
+          href="/dashboard/appointments"
         />
+        <StatCard title="Verification" value={verification.value} hint={verification.hint} />
+        <StatCard
+          title="Clinic account"
+          value={tenant?.status || '—'}
+          hint={tenant?.name || 'Your clinic'}
+        />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
         <StatCard
           title="Website"
           value={
@@ -116,20 +171,33 @@ export default function DoctorDashboardPage() {
             <ChecklistItem
               done={!!doctor?.specialty}
               label="Select medical specialty"
+              href="/dashboard/profile"
             />
             <ChecklistItem
               done={!!doctor?.professionalTitle || !!doctor?.biography}
               label="Complete professional profile"
+              href="/dashboard/profile"
             />
             <ChecklistItem
               done={!!website?.templateId}
               label="Choose a website template"
+              href="/dashboard/website"
+            />
+            <ChecklistItem
+              done={hasPlan}
+              label="Purchase a plan with bKash to publish"
+              href="/dashboard/billing"
+              note={
+                hasPlan && billingQuery.data?.subscription
+                  ? `Active until ${formatDate(billingQuery.data.subscription.currentPeriodEnd)}`
+                  : undefined
+              }
             />
             <ChecklistItem
               done={published}
-              label="Purchase a plan with bKash to publish"
+              label="Publish on subdomain"
+              href="/dashboard/website/builder"
             />
-            <ChecklistItem done={!!published} label="Publish on subdomain" />
           </CardContent>
         </Card>
 
@@ -200,10 +268,6 @@ export default function DoctorDashboardPage() {
             <p className="text-slate-500">Clinic</p>
             <p className="font-medium">{tenant?.name || '—'}</p>
           </div>
-          <div>
-            <p className="text-slate-500">Tenant slug</p>
-            <p className="font-medium">{tenant?.slug || '—'}</p>
-          </div>
         </CardContent>
       </Card>
     </div>
@@ -214,13 +278,15 @@ function StatCard({
   title,
   value,
   hint,
+  href,
 }: {
   title: string;
   value: string;
   hint: string;
+  href?: string;
 }) {
-  return (
-    <Card>
+  const card = (
+    <Card className={href ? 'transition hover:border-teal-300' : undefined}>
       <CardContent className="pt-5">
         <p className="text-sm text-slate-500">{title}</p>
         <p className="mt-2 text-xl font-semibold capitalize text-slate-900">
@@ -230,19 +296,38 @@ function StatCard({
       </CardContent>
     </Card>
   );
+  return href ? <Link href={href}>{card}</Link> : card;
 }
 
-function ChecklistItem({ done, label }: { done: boolean; label: string }) {
+function ChecklistItem({
+  done,
+  label,
+  href,
+  note,
+}: {
+  done: boolean;
+  label: string;
+  href?: string;
+  note?: string;
+}) {
   return (
     <div className="flex items-center gap-3 rounded-lg border border-slate-100 px-3 py-2">
       <span
-        className={`flex h-5 w-5 items-center justify-center rounded-full text-xs ${
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs ${
           done ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-400'
         }`}
       >
         {done ? '✓' : ''}
       </span>
-      <span className="text-sm text-slate-700">{label}</span>
+      <span className="flex-1 text-sm text-slate-700">
+        {label}
+        {note ? <span className="ml-2 text-xs text-slate-500">{note}</span> : null}
+      </span>
+      {!done && href ? (
+        <Link href={href} className="text-sm font-medium text-teal-700 hover:underline">
+          Do this
+        </Link>
+      ) : null}
     </div>
   );
 }

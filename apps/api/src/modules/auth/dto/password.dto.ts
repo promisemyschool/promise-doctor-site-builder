@@ -62,3 +62,19 @@ export class VerifyEmailDto {
   @MaxLength(200)
   token!: string;
 }
+
+export class ChangePasswordDto {
+  @ApiProperty()
+  @IsString()
+  @MaxLength(128)
+  currentPassword!: string;
+
+  @ApiProperty({ minLength: 8 })
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  @Matches(/[A-Z]/, { message: 'Password must include an uppercase letter' })
+  @Matches(/[a-z]/, { message: 'Password must include a lowercase letter' })
+  @Matches(/\d/, { message: 'Password must include a number' })
+  newPassword!: string;
+}

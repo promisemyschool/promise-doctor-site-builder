@@ -1,11 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsEmail,
+  IsIn,
+  IsInt,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
+  Max,
   MaxLength,
+  Min,
 } from 'class-validator';
 
 export class CreatePublicAppointmentDto {
@@ -66,4 +71,57 @@ export class StatusNoteDto {
   @IsOptional()
   @IsString()
   note?: string;
+}
+
+export class CreateManualAppointmentDto extends CreatePublicAppointmentDto {}
+
+export const APPOINTMENT_TABS = [
+  'requests',
+  'upcoming',
+  'past',
+  'all',
+] as const;
+export type AppointmentTab = (typeof APPOINTMENT_TABS)[number];
+
+export class ListAppointmentsQueryDto {
+  @ApiPropertyOptional({ enum: APPOINTMENT_TABS })
+  @IsOptional()
+  @IsIn(APPOINTMENT_TABS as unknown as string[])
+  status?: AppointmentTab;
+
+  @ApiPropertyOptional({ example: '2026-04-01' })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  from?: string;
+
+  @ApiPropertyOptional({ example: '2026-04-30' })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  to?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  chamberId?: string;
+
+  @ApiPropertyOptional({ description: 'Patient name or phone' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  q?: string;
+
+  @ApiPropertyOptional({ default: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number;
+
+  @ApiPropertyOptional({ default: 20 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  pageSize?: number;
 }

@@ -115,7 +115,6 @@ const ALL_PLAN_FEATURES = [
   'Analytics',
   'Bilingual content',
   'Advanced SEO',
-  'Staff seats',
   'Priority support',
 ];
 

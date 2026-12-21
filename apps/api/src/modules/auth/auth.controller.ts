@@ -5,6 +5,7 @@ import { RegisterDoctorDto } from './dto/register-doctor.dto';
 import { LoginDto } from './dto/login.dto';
 import { RefreshDto } from './dto/refresh.dto';
 import {
+  ChangePasswordDto,
   OtpLoginDto,
   OtpRequestDto,
   ResetPasswordDto,
@@ -84,6 +85,19 @@ export class AuthController {
   @ApiOperation({ summary: 'Send the verification email again' })
   resendVerification(@CurrentUser() user: AuthUser) {
     return this.authService.resendVerification(user);
+  }
+
+  @Post('change-password')
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 5, ttl: 15 * 60 * 1000 } })
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Change password while signed in' })
+  changePassword(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: ChangePasswordDto,
+    @Ip() ip: string,
+  ) {
+    return this.authService.changePassword(user, dto, ip);
   }
 
   @Get('me')

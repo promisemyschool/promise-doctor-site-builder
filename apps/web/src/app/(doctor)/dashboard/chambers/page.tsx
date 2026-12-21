@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { errorMessage, useFeedback } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/empty-state';
-import { MapsSettingsFields } from '@/components/maps-settings';
 import { listWebsitesClient } from '@/lib/site-api';
 import {
   chamberMapEmbedSrc,
@@ -34,12 +35,7 @@ type Chamber = {
   schedules?: ChamberSchedule[];
 };
 
-type WebsiteSettings = {
-  mapsEnabled?: boolean;
-  mapsApiKey?: string;
-  hasMapsApiKey?: boolean;
-  defaultMapsKeyConfigured?: boolean;
-};
+type WebsiteSettings = { mapsApiKey?: string };
 
 const DAYS = [
   { dayOfWeek: 6, label: 'Sat' },
@@ -51,49 +47,192 @@ const DAYS = [
   { dayOfWeek: 5, label: 'Fri' },
 ];
 
-const emptyWeekly = (): ChamberSchedule[] =>
+/** Every day starts closed; the doctor opts days in. */
+const closedWeek = (): ChamberSchedule[] =>
   DAYS.map((d) => ({
     dayOfWeek: d.dayOfWeek,
     openTime: '17:00',
     closeTime: '21:00',
-    isClosed: d.dayOfWeek === 5,
+    isClosed: true,
   }));
+
+type FormState = {
+  name: string;
+  hospitalName: string;
+  address: string;
+  city: string;
+  mapsUrl: string;
+  phone: string;
+};
+const emptyForm: FormState = {
+  name: '',
+  hospitalName: '',
+  address: '',
+  city: 'Dhaka',
+  mapsUrl: '',
+  phone: '',
+};
+
+function weekFromChamber(c: Chamber): ChamberSchedule[] {
+  const byDay = new Map((c.schedules ?? []).map((s) => [s.dayOfWeek, s]));
+  return DAYS.map((d) => {
+    const s = byDay.get(d.dayOfWeek);
+    return s
+      ? {
+          dayOfWeek: d.dayOfWeek,
+          openTime: String(s.openTime).slice(0, 5),
+          closeTime: String(s.closeTime).slice(0, 5),
+          isClosed: !!s.isClosed,
+        }
+      : { dayOfWeek: d.dayOfWeek, openTime: '17:00', closeTime: '21:00', isClosed: true };
+  });
+}
+
+/** Returns a message when an open day has no valid start < end. */
+function scheduleError(weekly: ChamberSchedule[]): string | null {
+  for (const s of weekly) {
+    if (s.isClosed) continue;
+    const label = DAYS.find((d) => d.dayOfWeek === s.dayOfWeek)?.label;
+    if (!s.openTime || !s.closeTime) return `${label}: set both opening and closing times.`;
+    if (s.openTime >= s.closeTime) return `${label}: closing time must be after opening time.`;
+  }
+  return null;
+}
+
+function ChamberForm({
+  form,
+  setForm,
+  weekly,
+  setWeekly,
+}: {
+  form: FormState;
+  setForm: (f: FormState) => void;
+  weekly: ChamberSchedule[];
+  setWeekly: (w: ChamberSchedule[]) => void;
+}) {
+  const patchDay = (idx: number, patch: Partial<ChamberSchedule>) =>
+    setWeekly(weekly.map((item, i) => (i === idx ? { ...item, ...patch } : item)));
+  const problem = scheduleError(weekly);
+
+  return (
+    <div className="grid gap-3 md:grid-cols-2">
+      <div>
+        <Label className="mb-1 block">Chamber name</Label>
+        <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+      </div>
+      <div>
+        <Label className="mb-1 block">Hospital / clinic</Label>
+        <Input
+          value={form.hospitalName}
+          onChange={(e) => setForm({ ...form, hospitalName: e.target.value })}
+        />
+      </div>
+      <div>
+        <Label className="mb-1 block">City</Label>
+        <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+      </div>
+      <div>
+        <Label className="mb-1 block">Phone</Label>
+        <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+      </div>
+      <div className="md:col-span-2">
+        <Label className="mb-1 block">Address</Label>
+        <Textarea
+          rows={2}
+          value={form.address}
+          onChange={(e) => setForm({ ...form, address: e.target.value })}
+        />
+      </div>
+      <div className="md:col-span-2">
+        <Label className="mb-1 block">Map location</Label>
+        <Input
+          placeholder="Google Maps link or searchable place"
+          value={form.mapsUrl}
+          onChange={(e) => setForm({ ...form, mapsUrl: e.target.value })}
+        />
+      </div>
+      <div className="space-y-2 md:col-span-2">
+        <Label>Weekly schedule</Label>
+        <p className="text-xs text-slate-500">Tick the days you see patients here.</p>
+        <div className="grid gap-2">
+          {weekly.map((slot, idx) => (
+            <div key={slot.dayOfWeek} className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="w-10 text-slate-600">
+                {DAYS.find((d) => d.dayOfWeek === slot.dayOfWeek)?.label}
+              </span>
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={!slot.isClosed}
+                  onChange={(e) => patchDay(idx, { isClosed: !e.target.checked })}
+                />
+                Open
+              </label>
+              <Input
+                type="time"
+                className="w-32"
+                disabled={slot.isClosed}
+                value={slot.openTime.slice(0, 5)}
+                onChange={(e) => patchDay(idx, { openTime: e.target.value })}
+              />
+              <span className="text-slate-400">to</span>
+              <Input
+                type="time"
+                className="w-32"
+                disabled={slot.isClosed}
+                value={slot.closeTime.slice(0, 5)}
+                onChange={(e) => patchDay(idx, { closeTime: e.target.value })}
+              />
+            </div>
+          ))}
+        </div>
+        {problem ? <p className="text-sm text-red-600">{problem}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+function formValid(form: FormState, weekly: ChamberSchedule[]) {
+  return (
+    !!form.name.trim() &&
+    !!form.hospitalName.trim() &&
+    !!form.address.trim() &&
+    !!form.city.trim() &&
+    !!form.phone.trim() &&
+    !scheduleError(weekly)
+  );
+}
+
+function schedulePayload(weekly: ChamberSchedule[]) {
+  return weekly.map((s) => ({
+    dayOfWeek: s.dayOfWeek,
+    openTime: s.openTime.slice(0, 5),
+    closeTime: s.closeTime.slice(0, 5),
+    isClosed: !!s.isClosed,
+  }));
+}
 
 export default function ChambersPage() {
   const qc = useQueryClient();
-  const [form, setForm] = useState({
-    name: '',
-    hospitalName: '',
-    address: '',
-    city: 'Dhaka',
-    mapsUrl: '',
-    phone: '',
-  });
-  const [weekly, setWeekly] = useState<ChamberSchedule[]>(emptyWeekly());
-  const [mapsEnabled, setMapsEnabled] = useState(true);
-  const [mapsApiKey, setMapsApiKey] = useState('');
+  const feedback = useFeedback();
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState<FormState>(emptyForm);
+  const [weekly, setWeekly] = useState<ChamberSchedule[]>(closedWeek());
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editMapsUrl, setEditMapsUrl] = useState('');
+  const [editForm, setEditForm] = useState<FormState>(emptyForm);
+  const [editWeekly, setEditWeekly] = useState<ChamberSchedule[]>(closedWeek());
 
   const listQuery = useQuery({
     queryKey: ['chambers'],
     queryFn: () => apiFetch<Chamber[]>('/chambers'),
   });
-  const websitesQuery = useQuery({
-    queryKey: ['websites'],
-    queryFn: listWebsitesClient,
-  });
+  const websitesQuery = useQuery({ queryKey: ['websites'], queryFn: listWebsitesClient });
   const websiteId = websitesQuery.data?.[0]?.id;
   const settingsQuery = useQuery({
     queryKey: ['website-settings', websiteId],
     enabled: !!websiteId,
     queryFn: () => apiFetch<WebsiteSettings>(`/websites/${websiteId}/settings`),
   });
-
-  useEffect(() => {
-    if (!settingsQuery.data) return;
-    setMapsEnabled(settingsQuery.data.mapsEnabled !== false);
-  }, [settingsQuery.data]);
 
   const createMutation = useMutation({
     mutationFn: () =>
@@ -102,224 +241,84 @@ export default function ChambersPage() {
         body: JSON.stringify({
           ...form,
           appointmentDurationMinutes: 30,
-          schedules: weekly.map((s) => ({
-            ...s,
-            openTime: s.openTime.slice(0, 5),
-            closeTime: s.closeTime.slice(0, 5),
-          })),
+          schedules: schedulePayload(weekly),
         }),
       }),
     onSuccess: () => {
-      setForm({
-        name: '',
-        hospitalName: '',
-        address: '',
-        city: 'Dhaka',
-        mapsUrl: '',
-        phone: '',
-      });
-      setWeekly(emptyWeekly());
+      setForm(emptyForm);
+      setWeekly(closedWeek());
+      setAdding(false);
       qc.invalidateQueries({ queryKey: ['chambers'] });
+      feedback.success('Chamber added.');
     },
+    onError: (e) => feedback.error(`Could not add chamber: ${errorMessage(e)}`),
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) =>
-      apiFetch(`/chambers/${id}`, { method: 'DELETE' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['chambers'] }),
-  });
-
-  const saveLocationMutation = useMutation({
-    mutationFn: ({ id, mapsUrl }: { id: string; mapsUrl: string }) =>
-      apiFetch(`/chambers/${id}`, {
+  const updateMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiFetch(`/chambers/${id}`, {
         method: 'PATCH',
-        body: JSON.stringify({ mapsUrl }),
-      }),
+        body: JSON.stringify(editForm),
+      });
+      await apiFetch(`/chambers/${id}/schedules`, {
+        method: 'PUT',
+        body: JSON.stringify({ schedules: schedulePayload(editWeekly) }),
+      });
+    },
     onSuccess: () => {
       setEditingId(null);
       qc.invalidateQueries({ queryKey: ['chambers'] });
+      feedback.success('Chamber updated.');
     },
+    onError: (e) => feedback.error(`Could not update chamber: ${errorMessage(e)}`),
   });
 
-  const saveMapsMutation = useMutation({
-    mutationFn: () =>
-      apiFetch(`/websites/${websiteId}/settings`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          mapsEnabled,
-          ...(mapsApiKey.trim() ? { mapsApiKey: mapsApiKey.trim() } : {}),
-        }),
-      }),
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiFetch(`/chambers/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
-      setMapsApiKey('');
-      qc.invalidateQueries({ queryKey: ['website-settings', websiteId] });
+      qc.invalidateQueries({ queryKey: ['chambers'] });
+      feedback.success('Chamber deleted.');
     },
+    onError: (e) => feedback.error(`Could not delete chamber: ${errorMessage(e)}`),
   });
+
+  async function remove(c: Chamber) {
+    const ok = await feedback.confirm({
+      title: `Delete “${c.name}”?`,
+      message:
+        'Its visiting hours and any appointments booked at this chamber are removed too. This cannot be undone.',
+    });
+    if (ok) deleteMutation.mutate(c.id);
+  }
+
+  function startEdit(c: Chamber) {
+    setEditingId(c.id);
+    setEditForm({
+      name: c.name ?? '',
+      hospitalName: c.hospitalName ?? '',
+      address: c.address ?? '',
+      city: c.city ?? '',
+      mapsUrl: c.mapsUrl ?? '',
+      phone: c.phone ?? '',
+    });
+    setEditWeekly(weekFromChamber(c));
+  }
+
+  const mapKey = settingsQuery.data?.mapsApiKey || null;
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-[family-name:var(--font-display)] text-2xl text-slate-900">
-          Chambers
-        </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Manage clinic locations and weekly visiting hours.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="font-[family-name:var(--font-display)] text-2xl text-slate-900">
+            Chambers
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Manage clinic locations and weekly visiting hours.
+          </p>
+        </div>
+        {!adding ? <Button onClick={() => setAdding(true)}>Add chamber</Button> : null}
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Google Maps</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <MapsSettingsFields
-            mapsEnabled={settingsQuery.data ? mapsEnabled : true}
-            mapsApiKey={mapsApiKey}
-            hasMapsApiKey={settingsQuery.data?.hasMapsApiKey}
-            defaultMapsKeyConfigured={settingsQuery.data?.defaultMapsKeyConfigured}
-            onEnabledChange={setMapsEnabled}
-            onKeyChange={setMapsApiKey}
-          />
-          <Button
-            variant="outline"
-            disabled={!websiteId || saveMapsMutation.isPending}
-            onClick={() => saveMapsMutation.mutate()}
-          >
-            {saveMapsMutation.isPending ? 'Saving…' : 'Save map settings'}
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Add chamber</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-3 md:grid-cols-2">
-          <div>
-            <Label className="mb-1 block">Chamber name</Label>
-            <Input
-              value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-            />
-          </div>
-          <div>
-            <Label className="mb-1 block">Hospital / clinic</Label>
-            <Input
-              value={form.hospitalName}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, hospitalName: e.target.value }))
-              }
-            />
-          </div>
-          <div>
-            <Label className="mb-1 block">City</Label>
-            <Input
-              value={form.city}
-              onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
-            />
-          </div>
-          <div>
-            <Label className="mb-1 block">Phone</Label>
-            <Input
-              value={form.phone}
-              onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-            />
-          </div>
-          <div className="md:col-span-2">
-            <Label className="mb-1 block">Address</Label>
-            <Textarea
-              rows={2}
-              value={form.address}
-              onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
-            />
-          </div>
-          <div className="md:col-span-2">
-            <Label className="mb-1 block">Map location</Label>
-            <Input
-              placeholder="Google Maps link or searchable place"
-              value={form.mapsUrl}
-              onChange={(e) => setForm((f) => ({ ...f, mapsUrl: e.target.value }))}
-            />
-          </div>
-          <div className="md:col-span-2 space-y-2">
-            <Label>Weekly schedule</Label>
-            <div className="grid gap-2">
-              {weekly.map((slot, idx) => (
-                <div key={slot.dayOfWeek} className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="w-10 text-slate-600">
-                    {DAYS.find((d) => d.dayOfWeek === slot.dayOfWeek)?.label}
-                  </span>
-                  <label className="flex items-center gap-1">
-                    <input
-                      type="checkbox"
-                      checked={!slot.isClosed}
-                      onChange={(e) =>
-                        setWeekly((w) =>
-                          w.map((item, i) =>
-                            i === idx
-                              ? { ...item, isClosed: !e.target.checked }
-                              : item,
-                          ),
-                        )
-                      }
-                    />
-                    Open
-                  </label>
-                  <Input
-                    type="time"
-                    className="w-32"
-                    disabled={slot.isClosed}
-                    value={slot.openTime.slice(0, 5)}
-                    onChange={(e) =>
-                      setWeekly((w) =>
-                        w.map((item, i) =>
-                          i === idx ? { ...item, openTime: e.target.value } : item,
-                        ),
-                      )
-                    }
-                  />
-                  <span className="text-slate-400">to</span>
-                  <Input
-                    type="time"
-                    className="w-32"
-                    disabled={slot.isClosed}
-                    value={slot.closeTime.slice(0, 5)}
-                    onChange={(e) =>
-                      setWeekly((w) =>
-                        w.map((item, i) =>
-                          i === idx
-                            ? { ...item, closeTime: e.target.value }
-                            : item,
-                        ),
-                      )
-                    }
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="md:col-span-2">
-            <Button
-              disabled={
-                !form.name ||
-                !form.hospitalName ||
-                !form.address ||
-                !form.city ||
-                !form.phone ||
-                createMutation.isPending
-              }
-              onClick={() => createMutation.mutate()}
-            >
-              Save chamber
-            </Button>
-            {createMutation.isError ? (
-              <p className="mt-2 text-sm text-red-600">
-                {(createMutation.error as Error).message}
-              </p>
-            ) : null}
-          </div>
-        </CardContent>
-      </Card>
 
       {listQuery.isLoading ? (
         <LoadingBlock />
@@ -332,105 +331,118 @@ export default function ChambersPage() {
         />
       ) : (
         <div className="grid gap-3">
-          {listQuery.data.map((c) => (
-            <Card key={c.id}>
-              <CardContent className="flex flex-wrap items-start justify-between gap-3 py-5">
-                <div>
-                  <h3 className="font-semibold text-slate-900">{c.name}</h3>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {c.hospitalName} · {c.city}
-                  </p>
-                  <p className="mt-1 text-sm text-slate-600">{c.address}</p>
-                  <p className="mt-1 text-sm text-slate-600">{c.phone}</p>
+          {listQuery.data.map((c) => {
+            const src = chamberMapEmbedSrc(
+              chamberMapQuery({ mapsUrl: c.mapsUrl, address: c.address, name: c.name }),
+              mapKey,
+            );
+            return (
+              <Card key={c.id}>
+                <CardContent className="py-5">
                   {editingId === c.id ? (
-                    <div className="mt-3 space-y-2">
-                      <Label className="block text-xs">Map location</Label>
-                      <Input
-                        value={editMapsUrl}
-                        onChange={(e) => setEditMapsUrl(e.target.value)}
+                    <div className="space-y-4">
+                      <ChamberForm
+                        form={editForm}
+                        setForm={setEditForm}
+                        weekly={editWeekly}
+                        setWeekly={setEditWeekly}
                       />
-                      <Button
-                        size="sm"
-                        disabled={saveLocationMutation.isPending}
-                        onClick={() =>
-                          saveLocationMutation.mutate({
-                            id: c.id,
-                            mapsUrl: editMapsUrl,
-                          })
-                        }
-                      >
-                        Save location
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          disabled={!formValid(editForm, editWeekly) || updateMutation.isPending}
+                          onClick={() => updateMutation.mutate(c.id)}
+                        >
+                          {updateMutation.isPending ? 'Saving…' : 'Save changes'}
+                        </Button>
+                        <Button variant="outline" onClick={() => setEditingId(null)}>
+                          Cancel
+                        </Button>
+                      </div>
                     </div>
                   ) : (
-                    <div className="mt-3 space-y-2">
-                      <p className="text-sm text-slate-600">
-                        Map: {c.mapsUrl || c.address || 'Using the chamber address'}
-                      </p>
-                      {chamberMapEmbedSrc(
-                        chamberMapQuery({
-                          mapsUrl: c.mapsUrl,
-                          address: c.address,
-                          name: c.name,
-                        }),
-                        settingsQuery.data?.mapsApiKey || null,
-                      ) ? (
-                        <iframe
-                          title={`${c.name} map`}
-                          className="h-40 w-full rounded-lg border-0"
-                          src={chamberMapEmbedSrc(
-                            chamberMapQuery({
-                              mapsUrl: c.mapsUrl,
-                              address: c.address,
-                              name: c.name,
-                            }),
-                            settingsQuery.data?.mapsApiKey || null,
-                          )}
-                          loading="lazy"
-                        />
-                      ) : null}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setEditingId(c.id);
-                          setEditMapsUrl(c.mapsUrl || '');
-                        }}
-                      >
-                        Edit location
-                      </Button>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-semibold text-slate-900">{c.name}</h3>
+                        <p className="mt-1 text-sm text-slate-600">
+                          {c.hospitalName} · {c.city}
+                        </p>
+                        <p className="mt-1 text-sm text-slate-600">{c.address}</p>
+                        <p className="mt-1 text-sm text-slate-600">{c.phone}</p>
+                        <p className="mt-2 text-sm text-slate-600">
+                          Map: {c.mapsUrl || c.address || 'Using the chamber address'}
+                        </p>
+                        {src ? (
+                          <iframe
+                            title={`${c.name} map`}
+                            className="mt-2 h-40 w-full rounded-lg border-0"
+                            src={src}
+                            loading="lazy"
+                          />
+                        ) : null}
+                        <p className="mt-2 text-sm font-medium text-teal-800">
+                          {(c.schedules || [])
+                            .filter((s) => !s.isClosed)
+                            .slice()
+                            .sort(
+                              (a, b) =>
+                                DAYS.findIndex((d) => d.dayOfWeek === a.dayOfWeek) -
+                                DAYS.findIndex((d) => d.dayOfWeek === b.dayOfWeek),
+                            )
+                            .map((s) => {
+                              const label =
+                                DAYS.find((d) => d.dayOfWeek === s.dayOfWeek)?.label ||
+                                String(s.dayOfWeek);
+                              return `${label} ${String(s.openTime).slice(0, 5)}–${String(s.closeTime).slice(0, 5)}`;
+                            })
+                            .join(' · ') || 'No open hours set'}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm" onClick={() => startEdit(c)}>
+                          Edit
+                        </Button>
+                        <Button variant="danger" size="sm" onClick={() => remove(c)}>
+                          Delete
+                        </Button>
+                      </div>
                     </div>
                   )}
-                  <p className="mt-2 text-sm font-medium text-teal-800">
-                    {(c.schedules || [])
-                      .filter((s) => !s.isClosed)
-                      .slice()
-                      .sort(
-                        (a, b) =>
-                          DAYS.findIndex((d) => d.dayOfWeek === a.dayOfWeek) -
-                          DAYS.findIndex((d) => d.dayOfWeek === b.dayOfWeek),
-                      )
-                      .map((s) => {
-                        const label =
-                          DAYS.find((d) => d.dayOfWeek === s.dayOfWeek)?.label ||
-                          String(s.dayOfWeek);
-                        return `${label} ${String(s.openTime).slice(0, 5)}–${String(s.closeTime).slice(0, 5)}`;
-                      })
-                      .join(' · ') || 'No open hours set'}
-                  </p>
-                </div>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => deleteMutation.mutate(c.id)}
-                >
-                  Delete
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
+
+      {adding ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Add chamber</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <ChamberForm form={form} setForm={setForm} weekly={weekly} setWeekly={setWeekly} />
+            <div className="flex gap-2">
+              <Button
+                disabled={!formValid(form, weekly) || createMutation.isPending}
+                onClick={() => createMutation.mutate()}
+              >
+                {createMutation.isPending ? 'Saving…' : 'Save chamber'}
+              </Button>
+              <Button variant="outline" onClick={() => setAdding(false)}>
+                Cancel
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <p className="text-xs text-slate-500">
+        Map display options (Google Maps key) are in{' '}
+        <Link href="/dashboard/settings" className="text-teal-700 underline">
+          Settings
+        </Link>
+        .
+      </p>
     </div>
   );
 }

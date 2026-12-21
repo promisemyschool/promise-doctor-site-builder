@@ -1,10 +1,12 @@
 'use client';
 
+import { isWebsitePublished } from '@/lib/doctor-profile';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { templates as localTemplates } from '@doctorsite/template-engine';
 import { apiFetch } from '@/lib/api';
+import { errorMessage, useFeedback } from '@/components/feedback';
 import {
   listTemplatesClient,
   listWebsitesClient,
@@ -42,13 +44,18 @@ export default function WebsitePage() {
 
   const website = websitesQuery.data?.[0] as WebsiteSummary | undefined;
 
+  const feedback = useFeedback();
   const createMutation = useMutation({
     mutationFn: (websiteName: string) =>
       apiFetch<WebsiteSummary>('/websites', {
         method: 'POST',
         body: JSON.stringify({ name: websiteName }),
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['websites'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['websites'] });
+      feedback.success('Website created.');
+    },
+    onError: (e) => feedback.error(`Could not create website: ${errorMessage(e)}`),
   });
 
   const applyTemplateMutation = useMutation({
@@ -57,7 +64,11 @@ export default function WebsitePage() {
         method: 'POST',
         body: JSON.stringify({ templateId }),
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['websites'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['websites'] });
+      feedback.success('Template applied.');
+    },
+    onError: (e) => feedback.error(`Could not apply template: ${errorMessage(e)}`),
   });
 
   const specialtyKey = (
@@ -155,9 +166,18 @@ export default function WebsitePage() {
             Website
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            {website.name} · status{' '}
-            <span className="capitalize">{website.status || 'draft'}</span>
-            . Create and edit now; publish after purchasing a plan.
+            {website.name} ·{' '}
+            {isWebsitePublished(website.status) ? (
+              <>
+                <span className="font-medium text-teal-800">Live</span>. Edit in
+                the builder and publish again to update your site.
+              </>
+            ) : (
+              <>
+                <span className="font-medium text-slate-800">Draft</span>. Create
+                and edit now; publish after purchasing a plan.
+              </>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

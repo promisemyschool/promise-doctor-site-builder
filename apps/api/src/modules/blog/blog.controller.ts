@@ -118,6 +118,17 @@ export class BlogController {
     return this.blogService.publishPost(user, websiteId, postId);
   }
 
+  @Post('websites/:websiteId/blog/posts/:postId/unpublish')
+  @Roles('DOCTOR_OWNER')
+  @ApiOperation({ summary: 'Unpublish blog post (back to draft)' })
+  unpublishPost(
+    @CurrentUser() user: AuthUser,
+    @Param('websiteId', ParseUUIDPipe) websiteId: string,
+    @Param('postId', ParseUUIDPipe) postId: string,
+  ) {
+    return this.blogService.unpublishPost(user, websiteId, postId);
+  }
+
   @Delete('websites/:websiteId/blog/posts/:postId')
   @Roles('DOCTOR_OWNER')
   @ApiOperation({ summary: 'Delete blog post' })

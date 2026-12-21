@@ -4,6 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { slugify } from '@/lib/format';
+import { errorMessage, useFeedback } from '@/components/feedback';
 import { listWebsitesClient, mapWebsitePages } from '@/lib/site-api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,8 +14,10 @@ import { EmptyState, ErrorState, LoadingBlock } from '@/components/empty-state';
 
 export default function WebsitePagesPage() {
   const qc = useQueryClient();
+  const feedback = useFeedback();
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
+  const [slugTouched, setSlugTouched] = useState(false);
 
   const websitesQuery = useQuery({
     queryKey: ['websites'],
@@ -45,16 +49,30 @@ export default function WebsitePagesPage() {
     onSuccess: () => {
       setTitle('');
       setSlug('');
+      setSlugTouched(false);
       qc.invalidateQueries({ queryKey: ['website-pages', websiteId] });
+      feedback.success('Page added. Open it in the builder to add content.');
     },
+    onError: (e) => feedback.error(`Could not add page: ${errorMessage(e)}`),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (pageId: string) =>
       apiFetch(`/websites/${websiteId}/pages/${pageId}`, { method: 'DELETE' }),
-    onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ['website-pages', websiteId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['website-pages', websiteId] });
+      feedback.success('Page deleted.');
+    },
+    onError: (e) => feedback.error(`Could not delete page: ${errorMessage(e)}`),
   });
+
+  async function removePage(page: { id: string; title: string }) {
+    const ok = await feedback.confirm({
+      title: `Delete the “${page.title}” page?`,
+      message: 'The page and its content are removed from your website. This cannot be undone.',
+    });
+    if (ok) deleteMutation.mutate(page.id);
+  }
 
   if (websitesQuery.isLoading) return <LoadingBlock />;
   if (!websiteId) {
@@ -77,7 +95,11 @@ export default function WebsitePagesPage() {
           Pages
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Manage navigation pages for your public site.
+          Add and remove pages here. Page content, sections and SEO are edited in the{' '}
+          <Link href="/dashboard/website/builder" className="text-teal-700 underline">
+            builder
+          </Link>
+          .
         </p>
       </div>
 
@@ -89,13 +111,20 @@ export default function WebsitePagesPage() {
           <Input
             placeholder="Title"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (!slugTouched) setSlug(slugify(e.target.value));
+            }}
             className="max-w-xs"
           />
           <Input
             placeholder="about"
+            aria-label="Page address"
             value={slug}
-            onChange={(e) => setSlug(e.target.value)}
+            onChange={(e) => {
+              setSlugTouched(true);
+              setSlug(slugify(e.target.value));
+            }}
             className="max-w-xs"
           />
           <Button
@@ -104,10 +133,8 @@ export default function WebsitePagesPage() {
           >
             Add page
           </Button>
-          {createMutation.isError ? (
-            <p className="w-full text-sm text-red-600">
-              {(createMutation.error as Error).message}
-            </p>
+          {slug ? (
+            <p className="w-full text-xs text-slate-500">Page address: /{slug}</p>
           ) : null}
         </CardContent>
       </Card>
@@ -134,6 +161,11 @@ export default function WebsitePagesPage() {
                   <p className="text-sm text-slate-500">{page.slug}</p>
                 </div>
                 <div className="flex items-center gap-2">
+                  <Link href={`/dashboard/website/builder?page=${page.id}`}>
+                    <Button size="sm" variant="outline">
+                      Edit in builder
+                    </Button>
+                  </Link>
                   {page.isHome ? (
                     <span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs text-teal-800">
                       Home
@@ -142,7 +174,7 @@ export default function WebsitePagesPage() {
                     <Button
                       size="sm"
                       variant="danger"
-                      onClick={() => deleteMutation.mutate(page.id)}
+                      onClick={() => removePage(page)}
                     >
                       Delete
                     </Button>

@@ -15,6 +15,7 @@ import {
   Settings2,
   Stethoscope,
   UserRound,
+  X,
 } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -35,17 +36,35 @@ const nav = [
   { href: '/dashboard/settings', label: 'Settings', icon: Settings2 },
 ];
 
-export function DoctorSidebar() {
+export function DoctorSidebar({
+  mobileOpen = false,
+  onClose,
+}: {
+  mobileOpen?: boolean;
+  onClose?: () => void;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [collapsed, setCollapsed] = useState(false);
+  const [desktopCollapsed, setCollapsed] = useState(false);
+  // The drawer on small screens always shows labels.
+  const collapsed = desktopCollapsed && !mobileOpen;
 
   return (
+    <>
+      {mobileOpen ? (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/40 md:hidden"
+          aria-hidden="true"
+          onClick={onClose}
+        />
+      ) : null}
     <aside
+      id="doctor-sidebar"
       className={cn(
-        'flex h-screen flex-col border-r border-slate-200 bg-white transition-all',
-        collapsed ? 'w-[72px]' : 'w-64',
+        'fixed inset-y-0 left-0 z-50 flex h-screen w-64 flex-col border-r border-slate-200 bg-white transition-all md:sticky md:top-0 md:z-auto md:translate-x-0',
+        mobileOpen ? 'translate-x-0' : '-translate-x-full',
+        desktopCollapsed ? 'md:w-[72px]' : 'md:w-64',
       )}
     >
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-4">
@@ -58,9 +77,19 @@ export function DoctorSidebar() {
           variant="ghost"
           size="sm"
           aria-label="Toggle sidebar"
+          className="hidden md:inline-flex"
           onClick={() => setCollapsed((v) => !v)}
         >
           <PanelLeft className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label="Close menu"
+          className="md:hidden"
+          onClick={onClose}
+        >
+          <X className="h-4 w-4" />
         </Button>
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
@@ -73,6 +102,8 @@ export function DoctorSidebar() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={onClose}
+              title={collapsed ? item.label : undefined}
               className={cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition',
                 active
@@ -101,5 +132,6 @@ export function DoctorSidebar() {
         </Button>
       </div>
     </aside>
+    </>
   );
 }

@@ -125,6 +125,25 @@ export class BillingService {
     };
   }
 
+  /** Payment history for the doctor's clinic, newest first. */
+  async listPayments(user: AuthUser) {
+    const { tenantId } = await this.tenantContext.requireDoctorTenant(user);
+    const payments = await this.paymentsRepo.find({
+      where: { tenantId },
+      order: { createdAt: 'DESC' },
+      take: 100,
+    });
+    return payments.map((p) => ({
+      id: p.id,
+      amount: p.amount,
+      currency: p.currency,
+      provider: p.provider,
+      status: p.status,
+      reference: p.externalId,
+      createdAt: p.createdAt,
+    }));
+  }
+
   async tenantHasPaidPlan(tenantId: string): Promise<boolean> {
     const subscription = await this.subscriptionsRepo.findOne({
       where: { tenantId, status: SubscriptionStatus.ACTIVE },
@@ -247,14 +266,18 @@ export class BillingService {
     if (!plan) throw new NotFoundException('Plan not found for payment');
 
     const now = new Date();
-    const periodEnd = new Date(now);
-    if (interval === 'yearly') periodEnd.setFullYear(periodEnd.getFullYear() + 1);
-    else periodEnd.setMonth(periodEnd.getMonth() + 1);
-
     let subscription = await this.subscriptionsRepo.findOne({
       where: { tenantId: payment.tenantId },
       order: { currentPeriodEnd: 'DESC' },
     });
+
+    // Paying before the plan runs out extends it, so no paid days are lost.
+    const stillActive =
+      subscription?.status === SubscriptionStatus.ACTIVE &&
+      subscription.currentPeriodEnd.getTime() > now.getTime();
+    const periodEnd = new Date(stillActive ? subscription!.currentPeriodEnd : now);
+    if (interval === 'yearly') periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+    else periodEnd.setMonth(periodEnd.getMonth() + 1);
 
     if (!subscription) {
       subscription = this.subscriptionsRepo.create({
@@ -267,8 +290,8 @@ export class BillingService {
       });
     } else {
       subscription.planId = plan.id;
+      if (!stillActive) subscription.currentPeriodStart = now;
       subscription.status = SubscriptionStatus.ACTIVE;
-      subscription.currentPeriodStart = now;
       subscription.currentPeriodEnd = periodEnd;
       subscription.cancelAt = null;
     }

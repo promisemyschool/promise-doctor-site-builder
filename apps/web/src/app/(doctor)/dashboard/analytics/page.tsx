@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { listWebsitesClient } from '@/lib/site-api';
+import { formatDate } from '@/lib/format';
+import { errorMessage, useFeedback } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -45,6 +47,9 @@ type AnalyticsReport = {
 
 export default function AnalyticsPage() {
   const qc = useQueryClient();
+  const feedback = useFeedback();
+  const [days, setDays] = useState(28);
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [measurementId, setMeasurementId] = useState('');
   const [propertyId, setPropertyId] = useState('');
   const [serviceAccountJson, setServiceAccountJson] = useState('');
@@ -63,10 +68,10 @@ export default function AnalyticsPage() {
   });
 
   const reportQuery = useQuery({
-    queryKey: ['analytics-report', websiteId],
+    queryKey: ['analytics-report', websiteId, days],
     enabled: !!websiteId,
     queryFn: () =>
-      apiFetch<AnalyticsReport>(`/websites/${websiteId}/analytics/report?days=28`),
+      apiFetch<AnalyticsReport>(`/websites/${websiteId}/analytics/report?days=${days}`),
   });
 
   useEffect(() => {
@@ -91,7 +96,9 @@ export default function AnalyticsPage() {
       setServiceAccountJson('');
       qc.invalidateQueries({ queryKey: ['analytics-config', websiteId] });
       qc.invalidateQueries({ queryKey: ['analytics-report', websiteId] });
+      feedback.success('Analytics settings saved.');
     },
+    onError: (e) => feedback.error(`Could not save analytics: ${errorMessage(e)}`),
   });
 
   if (websitesQuery.isLoading || configQuery.isLoading) {
@@ -112,6 +119,9 @@ export default function AnalyticsPage() {
   }
 
   const report = reportQuery.data;
+  const series = fillDays(report?.firstParty.days ?? [], days);
+  const noVisits =
+    !!report && report.firstParty.totals.pageViews === 0 && report.firstParty.totals.visitors === 0;
 
   return (
     <div className="space-y-6">
@@ -124,138 +134,193 @@ export default function AnalyticsPage() {
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Google Analytics</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label className="mb-1 block">Measurement ID</Label>
-            <Input
-              placeholder="G-XXXXXXXX"
-              value={measurementId}
-              onChange={(e) => setMeasurementId(e.target.value)}
-            />
-          </div>
-          <div>
-            <Label className="mb-1 block">GA4 property ID</Label>
-            <Input
-              placeholder="123456789"
-              value={propertyId}
-              onChange={(e) => setPropertyId(e.target.value)}
-            />
-          </div>
-          <div>
-            <Label className="mb-1 block">Service account JSON</Label>
-            <Textarea
-              rows={6}
-              placeholder={
-                configQuery.data?.hasServiceAccount
-                  ? 'A service account is stored. Paste a new JSON key to replace it.'
-                  : 'Paste the Google service account JSON used for reports.'
-              }
-              value={serviceAccountJson}
-              onChange={(e) => setServiceAccountJson(e.target.value)}
-            />
-            <p className="mt-1 text-xs text-slate-500">
-              Keys are encrypted before they are stored. The service account
-              needs Viewer access on the GA4 property.
-            </p>
-          </div>
-          {saveMutation.isError ? (
-            <p className="text-sm text-red-700">{saveMutation.error.message}</p>
-          ) : null}
-          {saveMutation.isSuccess ? (
-            <p className="text-sm text-teal-800">Analytics settings saved.</p>
-          ) : null}
-          <Button
-            disabled={saveMutation.isPending}
-            onClick={() => saveMutation.mutate()}
+      <div className="flex flex-wrap gap-1 self-start rounded-lg bg-slate-100 p-1 w-fit">
+        {[7, 28, 90].map((d) => (
+          <button
+            key={d}
+            type="button"
+            onClick={() => setDays(d)}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+              days === d ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+            }`}
           >
-            {saveMutation.isPending ? 'Saving…' : 'Save analytics'}
-          </Button>
-        </CardContent>
-      </Card>
+            {d} days
+          </button>
+        ))}
+      </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>Site visitors</CardTitle>
-          </CardHeader>
-          <CardContent className="text-3xl font-semibold text-slate-900">
-            {report?.firstParty.totals.visitors ?? '—'}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Page views</CardTitle>
-          </CardHeader>
-          <CardContent className="text-3xl font-semibold text-slate-900">
-            {report?.firstParty.totals.pageViews ?? '—'}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Google users</CardTitle>
-          </CardHeader>
-          <CardContent className="text-3xl font-semibold text-slate-900">
-            {report?.google.totals?.users ?? '—'}
-          </CardContent>
-        </Card>
+        <StatTile title="Site visitors" value={report?.firstParty.totals.visitors} empty={noVisits} />
+        <StatTile title="Page views" value={report?.firstParty.totals.pageViews} empty={noVisits} />
+        <StatTile
+          title="Google users"
+          value={report?.google.totals?.users}
+          empty={!report?.google.available}
+          emptyText="Not connected"
+        />
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Last {report?.rangeDays ?? 28} days</CardTitle>
+          <CardTitle>Daily page views, last {days} days</CardTitle>
         </CardHeader>
         <CardContent>
           {reportQuery.isError ? (
             <p className="text-sm text-red-700">Could not load the report.</p>
+          ) : reportQuery.isLoading ? (
+            <div className="h-48 animate-pulse rounded-lg bg-slate-100" />
+          ) : noVisits ? (
+            <p className="text-sm text-slate-600">
+              No visits yet. Visits appear after people open your published site.
+            </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b text-slate-500">
-                    <th className="py-2">Date</th>
-                    <th>Site views</th>
-                    <th>GA users</th>
-                    <th>GA page views</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(report?.firstParty.days || []).map((day) => {
-                    const googleDay = report?.google.days?.find(
-                      (item) => item.date === day.date,
-                    );
-                    return (
-                      <tr key={day.date} className="border-b border-slate-100">
-                        <td className="py-2">{day.date}</td>
-                        <td>{day.pageViews}</td>
-                        <td>{googleDay?.users ?? '—'}</td>
-                        <td>{googleDay?.pageViews ?? '—'}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              {!report?.firstParty.days.length ? (
-                <p className="text-sm text-slate-500">
-                  Site visits appear here after the published website is opened.
-                </p>
-              ) : null}
+            <>
+              <LineChart points={series} />
               {report?.google.error ? (
                 <p className="mt-3 text-sm text-amber-700">{report.google.error}</p>
               ) : null}
-              {!report?.google.available && !report?.google.error ? (
-                <p className="mt-3 text-sm text-slate-500">
-                  Add a property ID and service account to load Google Analytics
-                  reports.
-                </p>
-              ) : null}
-            </div>
+            </>
           )}
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <button
+            type="button"
+            className="flex w-full items-center justify-between text-left"
+            aria-expanded={showAdvanced}
+            onClick={() => setShowAdvanced((v) => !v)}
+          >
+            <CardTitle>Advanced: connect Google Analytics</CardTitle>
+            <span className="text-sm text-teal-700">{showAdvanced ? 'Hide' : 'Show'}</span>
+          </button>
+        </CardHeader>
+        {showAdvanced ? (
+          <CardContent className="space-y-4">
+            <p className="text-sm text-slate-600">
+              Optional. Your own visit counts above work without this. Connect Google Analytics only
+              if you already use it.
+            </p>
+            <div>
+              <Label className="mb-1 block">Measurement ID</Label>
+              <Input
+                placeholder="G-XXXXXXXX"
+                value={measurementId}
+                onChange={(e) => setMeasurementId(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label className="mb-1 block">GA4 property ID</Label>
+              <Input
+                placeholder="123456789"
+                value={propertyId}
+                onChange={(e) => setPropertyId(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label className="mb-1 block">Service account JSON</Label>
+              <Textarea
+                rows={6}
+                placeholder={
+                  configQuery.data?.hasServiceAccount
+                    ? 'A service account is stored. Paste a new JSON key to replace it.'
+                    : 'Paste the Google service account JSON used for reports.'
+                }
+                value={serviceAccountJson}
+                onChange={(e) => setServiceAccountJson(e.target.value)}
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Keys are encrypted before they are stored. The service account needs Viewer access
+                on the GA4 property.
+              </p>
+            </div>
+            <Button disabled={saveMutation.isPending} onClick={() => saveMutation.mutate()}>
+              {saveMutation.isPending ? 'Saving…' : 'Save analytics'}
+            </Button>
+          </CardContent>
+        ) : null}
+      </Card>
     </div>
+  );
+}
+
+function StatTile({
+  title,
+  value,
+  empty,
+  emptyText = 'No visits yet',
+}: {
+  title: string;
+  value?: number;
+  empty?: boolean;
+  emptyText?: string;
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {value === undefined ? (
+          <p className="text-3xl font-semibold text-slate-300">…</p>
+        ) : empty ? (
+          <p className="text-sm text-slate-500">{emptyText}</p>
+        ) : (
+          <p className="text-3xl font-semibold text-slate-900">{value.toLocaleString('en-US')}</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/** One point per calendar day, zero where the API returned nothing. */
+function fillDays(
+  rows: Array<{ date: string; pageViews: number }>,
+  span: number,
+): Array<{ date: string; value: number }> {
+  const byDate = new Map(rows.map((r) => [String(r.date).slice(0, 10), r.pageViews]));
+  const out: Array<{ date: string; value: number }> = [];
+  const end = new Date();
+  for (let i = span - 1; i >= 0; i--) {
+    const d = new Date(end.getFullYear(), end.getMonth(), end.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    out.push({ date: key, value: byDate.get(key) ?? 0 });
+  }
+  return out;
+}
+
+function LineChart({ points }: { points: Array<{ date: string; value: number }> }) {
+  const W = 640;
+  const H = 180;
+  const pad = { l: 36, r: 8, t: 8, b: 22 };
+  const max = Math.max(1, ...points.map((p) => p.value));
+  const x = (i: number) => pad.l + (i / Math.max(1, points.length - 1)) * (W - pad.l - pad.r);
+  const y = (v: number) => pad.t + (1 - v / max) * (H - pad.t - pad.b);
+  const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
+  const ticks = [0, Math.round(max / 2), max];
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-48 w-full" role="img" aria-label="Daily page views">
+      {ticks.map((t) => (
+        <g key={t}>
+          <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#e2e8f0" />
+          <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize="10" fill="#64748b">
+            {t}
+          </text>
+        </g>
+      ))}
+      <path d={path} fill="none" stroke="#0f766e" strokeWidth="2" strokeLinejoin="round" />
+      {points.map((p, i) => (
+        <circle key={p.date} cx={x(i)} cy={y(p.value)} r="6" fill="transparent">
+          <title>{`${formatDate(p.date)}: ${p.value} view${p.value === 1 ? '' : 's'}`}</title>
+        </circle>
+      ))}
+      <text x={pad.l} y={H - 4} fontSize="10" fill="#64748b">
+        {formatDate(points[0]?.date)}
+      </text>
+      <text x={W - pad.r} y={H - 4} textAnchor="end" fontSize="10" fill="#64748b">
+        {formatDate(points[points.length - 1]?.date)}
+      </text>
+    </svg>
   );
 }

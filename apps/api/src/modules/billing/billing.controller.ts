@@ -42,6 +42,15 @@ export class BillingController {
     return this.billingService.getCurrentSubscription(user);
   }
 
+  @Get('billing/payments')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('DOCTOR_OWNER', 'DOCTOR_STAFF')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Payment history for the current tenant' })
+  payments(@CurrentUser() user: AuthUser) {
+    return this.billingService.listPayments(user);
+  }
+
   @Post('billing/checkout')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('DOCTOR_OWNER')

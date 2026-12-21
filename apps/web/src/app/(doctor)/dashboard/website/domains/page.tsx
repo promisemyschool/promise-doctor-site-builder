@@ -1,10 +1,12 @@
 'use client';
 
+import { isWebsitePublished } from '@/lib/doctor-profile';
 import { useEffect, useState } from 'react';
 import { platformDoctorHost } from '@/lib/hosts';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { errorMessage, useFeedback } from '@/components/feedback';
 import { listWebsitesClient } from '@/lib/site-api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -54,6 +56,7 @@ export default function DomainsPage() {
     queryFn: () => apiFetch<Domain[]>(`/websites/${website!.id}/domains`),
   });
 
+  const feedback = useFeedback();
   const saveSubdomain = useMutation({
     mutationFn: () =>
       apiFetch(`/websites/${website!.id}`, {
@@ -65,7 +68,9 @@ export default function DomainsPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['websites'] });
       qc.invalidateQueries({ queryKey: ['website-domains', website?.id] });
+      feedback.success('Subdomain saved.');
     },
+    onError: (e) => feedback.error(`Could not save subdomain: ${errorMessage(e)}`),
   });
 
   const saveCustom = useMutation({
@@ -79,7 +84,9 @@ export default function DomainsPage() {
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['website-domains', website?.id] });
+      feedback.success('Domain added. Follow the DNS steps below, then verify it.');
     },
+    onError: (e) => feedback.error(`Could not add domain: ${errorMessage(e)}`),
   });
 
   const verifyMutation = useMutation({
@@ -87,8 +94,11 @@ export default function DomainsPage() {
       apiFetch(`/websites/${website!.id}/domains/${domain.id}/verify`, {
         method: 'POST',
       }),
-    onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ['website-domains', website?.id] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['website-domains', website?.id] });
+      feedback.success('Verification checked. See the domain status below.');
+    },
+    onError: (e) => feedback.error(`Could not verify domain: ${errorMessage(e)}`),
   });
 
   if (websitesQuery.isLoading) return <LoadingBlock />;
@@ -107,6 +117,7 @@ export default function DomainsPage() {
 
   const domains = domainsQuery.data || [];
   const custom = domains.filter((d) => d.type === 'CUSTOM');
+  const published = isWebsitePublished(website.status);
 
   return (
     <div className="space-y-6">
@@ -133,6 +144,12 @@ export default function DomainsPage() {
                 ? `${website.subdomain}.${hostSuffix}`
                 : 'Not claimed'}
             </strong>
+            {website.subdomain ? (
+              <span className="text-slate-500">
+                {' '}
+                · {published ? 'live' : 'goes live when you publish'}
+              </span>
+            ) : null}
           </p>
           {domains.length ? (
             <ul className="space-y-1">
@@ -145,7 +162,7 @@ export default function DomainsPage() {
               ))}
             </ul>
           ) : (
-            <p className="text-slate-500">No domains listed yet.</p>
+            <p className="text-slate-500">No custom domain connected.</p>
           )}
         </CardContent>
       </Card>
@@ -171,9 +188,11 @@ export default function DomainsPage() {
           >
             Save subdomain
           </Button>
-          <p className="text-xs text-slate-500">
-            Publish the website to mark the subdomain hostname as verified.
-          </p>
+          {!published ? (
+            <p className="text-xs text-slate-500">
+              The subdomain goes live when you publish the website.
+            </p>
+          ) : null}
           {saveSubdomain.isError ? (
             <p className="text-sm text-red-600">
               {(saveSubdomain.error as Error).message}

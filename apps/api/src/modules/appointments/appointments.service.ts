@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, Not, Repository } from 'typeorm';
+import { Brackets, DataSource, In, Not, Repository } from 'typeorm';
 import { Appointment } from './entities/appointment.entity';
 import { AppointmentStatusHistory } from './entities/appointment-status-history.entity';
 import { AppointmentStatus } from './entities/appointment-status.enum';
@@ -19,10 +19,36 @@ import {
   NotificationsService,
 } from '../queues/notifications.service';
 import {
+  CreateManualAppointmentDto,
   CreatePublicAppointmentDto,
+  ListAppointmentsQueryDto,
   RescheduleAppointmentDto,
 } from './dto/appointment.dto';
 import { WebsiteStatus } from '../websites/entities/website-status.enum';
+
+/** Which status changes a doctor may make; closed bookings stay closed. */
+const ALLOWED_TRANSITIONS: Record<AppointmentStatus, AppointmentStatus[]> = {
+  [AppointmentStatus.REQUESTED]: [
+    AppointmentStatus.ACCEPTED,
+    AppointmentStatus.REJECTED,
+    AppointmentStatus.RESCHEDULED,
+    AppointmentStatus.CANCELLED,
+  ],
+  [AppointmentStatus.RESCHEDULED]: [
+    AppointmentStatus.ACCEPTED,
+    AppointmentStatus.REJECTED,
+    AppointmentStatus.RESCHEDULED,
+    AppointmentStatus.CANCELLED,
+  ],
+  [AppointmentStatus.ACCEPTED]: [
+    AppointmentStatus.RESCHEDULED,
+    AppointmentStatus.CANCELLED,
+    AppointmentStatus.COMPLETED,
+  ],
+  [AppointmentStatus.REJECTED]: [],
+  [AppointmentStatus.CANCELLED]: [],
+  [AppointmentStatus.COMPLETED]: [],
+};
 
 const STATUS_EVENTS: Partial<Record<AppointmentStatus, AppointmentEvent>> = {
   [AppointmentStatus.ACCEPTED]: 'accepted',
@@ -47,12 +73,162 @@ export class AppointmentsService {
     private readonly websitesRepo: Repository<Website>,
   ) {}
 
-  async listForDoctor(user: AuthUser) {
+  /** Today's date as YYYY-MM-DD in the clinic's timezone (Bangladesh). */
+  private today(): string {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Dhaka',
+    }).format(new Date());
+  }
+
+  async listForDoctor(user: AuthUser, query: ListAppointmentsQueryDto = {}) {
     const ctx = await this.tenantContext.requireDoctorTenant(user);
-    return this.appointmentsRepo.find({
-      where: { tenantId: ctx.tenantId },
-      relations: { chamber: true },
-      order: { scheduledDate: 'DESC', startTime: 'DESC' },
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 20;
+    const today = this.today();
+    const tab = query.status ?? 'all';
+
+    const qb = this.appointmentsRepo
+      .createQueryBuilder('a')
+      .leftJoinAndSelect('a.chamber', 'chamber')
+      .where('a.tenant_id = :tenantId', { tenantId: ctx.tenantId });
+
+    const open = [AppointmentStatus.REQUESTED, AppointmentStatus.RESCHEDULED];
+    if (tab === 'requests') {
+      qb.andWhere('a.status IN (:...open)', { open });
+    } else if (tab === 'upcoming') {
+      qb.andWhere('a.status = :accepted', {
+        accepted: AppointmentStatus.ACCEPTED,
+      }).andWhere('a.scheduled_date >= :today', { today });
+    } else if (tab === 'past') {
+      qb.andWhere(
+        new Brackets((w) =>
+          w
+            .where('a.scheduled_date < :today', { today })
+            .orWhere('a.status IN (:...closed)', {
+              closed: [
+                AppointmentStatus.COMPLETED,
+                AppointmentStatus.REJECTED,
+                AppointmentStatus.CANCELLED,
+              ],
+            }),
+        ),
+      );
+    }
+    if (query.from) qb.andWhere('a.scheduled_date >= :from', { from: query.from });
+    if (query.to) qb.andWhere('a.scheduled_date <= :to', { to: query.to });
+    if (query.chamberId) {
+      qb.andWhere('a.chamber_id = :chamberId', { chamberId: query.chamberId });
+    }
+    const q = query.q?.trim();
+    if (q) {
+      qb.andWhere(
+        new Brackets((w) =>
+          w
+            .where('a.patient_name ILIKE :q', { q: `%${q}%` })
+            .orWhere('a.patient_phone ILIKE :q', { q: `%${q}%` }),
+        ),
+      );
+    }
+
+    // Requests and upcoming read soonest-first; everything else newest-first.
+    const soonestFirst = tab === 'requests' || tab === 'upcoming';
+    const dir = soonestFirst ? 'ASC' : 'DESC';
+    qb.orderBy('a.scheduled_date', dir)
+      .addOrderBy('a.start_time', dir)
+      .skip((page - 1) * pageSize)
+      .take(pageSize);
+
+    const [items, total] = await qb.getManyAndCount();
+    return { items, total, page, pageSize };
+  }
+
+  async summary(user: AuthUser) {
+    const ctx = await this.tenantContext.requireDoctorTenant(user);
+    const today = this.today();
+    const [pendingRequests, todayCount] = await Promise.all([
+      this.appointmentsRepo.count({
+        where: {
+          tenantId: ctx.tenantId,
+          status: In([
+            AppointmentStatus.REQUESTED,
+            AppointmentStatus.RESCHEDULED,
+          ]),
+        },
+      }),
+      this.appointmentsRepo.count({
+        where: {
+          tenantId: ctx.tenantId,
+          scheduledDate: today,
+          status: In([
+            AppointmentStatus.REQUESTED,
+            AppointmentStatus.RESCHEDULED,
+            AppointmentStatus.ACCEPTED,
+            AppointmentStatus.COMPLETED,
+          ]),
+        },
+      }),
+    ]);
+    return { today: todayCount, pendingRequests };
+  }
+
+  /** Walk-in / phone booking entered by the doctor; confirmed straight away. */
+  async createManual(user: AuthUser, dto: CreateManualAppointmentDto) {
+    const ctx = await this.tenantContext.requireDoctorTenant(user);
+    const startTime = this.normalizeTime(dto.startTime);
+
+    return this.dataSource.transaction(async (manager) => {
+      await manager.query(`SELECT id FROM chambers WHERE id = $1 FOR UPDATE`, [
+        dto.chamberId,
+      ]);
+      const chamber = await manager.findOne(Chamber, {
+        where: {
+          id: dto.chamberId,
+          tenantId: ctx.tenantId,
+          isActive: true,
+        },
+      });
+      if (!chamber) throw new BadRequestException('Invalid chamber');
+
+      const clash = await manager
+        .createQueryBuilder(Appointment, 'a')
+        .where('a.chamber_id = :chamberId', { chamberId: dto.chamberId })
+        .andWhere('a.scheduled_date = :date', { date: dto.scheduledDate })
+        .andWhere('a.start_time = :startTime', { startTime })
+        .andWhere('a.status NOT IN (:...excluded)', {
+          excluded: [AppointmentStatus.CANCELLED, AppointmentStatus.REJECTED],
+        })
+        .getOne();
+      if (clash) throw new ConflictException('Slot already booked');
+
+      const appointment = await manager.save(
+        manager.create(Appointment, {
+          tenantId: ctx.tenantId,
+          websiteId: null,
+          doctorId: ctx.doctorId,
+          chamberId: dto.chamberId,
+          patientName: dto.patientName,
+          patientPhone: dto.patientPhone,
+          patientEmail: dto.patientEmail ?? null,
+          scheduledDate: dto.scheduledDate,
+          startTime,
+          endTime: this.addMinutes(
+            startTime,
+            chamber.appointmentDurationMinutes || 30,
+          ),
+          status: AppointmentStatus.ACCEPTED,
+          notes: dto.notes ?? null,
+        }),
+      );
+      await manager.save(
+        manager.create(AppointmentStatusHistory, {
+          appointmentId: appointment.id,
+          fromStatus: null,
+          toStatus: AppointmentStatus.ACCEPTED,
+          changedByUserId: user.id,
+          note: 'Added by doctor',
+        }),
+      );
+      return appointment;
     });
   }
 
@@ -223,6 +399,11 @@ export class AppointmentsService {
       if (!appointment) throw new NotFoundException('Appointment not found');
 
       const fromStatus = appointment.status;
+      if (!ALLOWED_TRANSITIONS[fromStatus]?.includes(toStatus)) {
+        throw new BadRequestException(
+          `A ${fromStatus.toLowerCase()} appointment cannot be ${toStatus.toLowerCase()}.`,
+        );
+      }
       Object.assign(appointment, patch ?? {});
       appointment.status = toStatus;
       await manager.save(appointment);
@@ -251,6 +432,10 @@ export class AppointmentsService {
 
   reject(user: AuthUser, id: string, note?: string) {
     return this.transition(user, id, AppointmentStatus.REJECTED, note);
+  }
+
+  complete(user: AuthUser, id: string, note?: string) {
+    return this.transition(user, id, AppointmentStatus.COMPLETED, note);
   }
 
   cancel(user: AuthUser, id: string, note?: string) {

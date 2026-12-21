@@ -31,6 +31,7 @@ import type {
   OtpLoginDto,
   OtpRequestDto,
   OtpTargetDto,
+  ChangePasswordDto,
   ResetPasswordDto,
 } from './dto/password.dto';
 import { AuditLog } from '../audit/entities/audit-log.entity';
@@ -247,6 +248,37 @@ export class AuthService {
       action: `auth.password_reset_${channel}`,
       resource: 'user',
       resourceId: user.id,
+      metadata: null,
+      ip: ip ?? null,
+    });
+    return { success: true };
+  }
+
+  async changePassword(user: AuthUser, dto: ChangePasswordDto, ip?: string) {
+    const record = await this.usersRepo.findOne({ where: { id: user.id } });
+    if (!record || !record.isActive) {
+      throw new BadRequestException('Account not available');
+    }
+    const ok = await bcrypt.compare(dto.currentPassword, record.passwordHash);
+    if (!ok) throw new BadRequestException('Your current password is wrong.');
+    if (dto.currentPassword === dto.newPassword) {
+      throw new BadRequestException(
+        'Choose a new password different from the current one.',
+      );
+    }
+    record.passwordHash = await bcrypt.hash(dto.newPassword, 12);
+    await this.usersRepo.save(record);
+    // Sign out every existing session; the caller signs in again.
+    await this.refreshTokenRepo.update(
+      { userId: record.id, revokedAt: IsNull() },
+      { revokedAt: new Date() },
+    );
+    await this.dataSource.getRepository(AuditLog).save({
+      actorUserId: record.id,
+      tenantId: null,
+      action: 'auth.password_changed',
+      resource: 'user',
+      resourceId: record.id,
       metadata: null,
       ip: ip ?? null,
     });

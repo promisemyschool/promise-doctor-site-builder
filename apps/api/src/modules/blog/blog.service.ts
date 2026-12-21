@@ -166,6 +166,16 @@ export class BlogService {
     return this.postsRepo.save(post);
   }
 
+  async unpublishPost(user: AuthUser, websiteId: string, postId: string) {
+    await this.ownedWebsite(user, websiteId);
+    const post = await this.postsRepo.findOne({
+      where: { id: postId, websiteId },
+    });
+    if (!post) throw new NotFoundException('Post not found');
+    post.status = BlogPostStatus.DRAFT;
+    return this.postsRepo.save(post);
+  }
+
   async deletePost(user: AuthUser, websiteId: string, postId: string) {
     await this.ownedWebsite(user, websiteId);
     const post = await this.postsRepo.findOne({

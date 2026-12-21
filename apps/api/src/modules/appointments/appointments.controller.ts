@@ -5,6 +5,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -15,6 +16,8 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import {
+  CreateManualAppointmentDto,
+  ListAppointmentsQueryDto,
   RescheduleAppointmentDto,
   StatusNoteDto,
 } from './dto/appointment.dto';
@@ -29,8 +32,39 @@ export class AppointmentsController {
   @Get()
   @Roles('DOCTOR_OWNER', 'DOCTOR_STAFF')
   @ApiOperation({ summary: 'List appointments' })
-  list(@CurrentUser() user: AuthUser) {
-    return this.appointmentsService.listForDoctor(user);
+  list(
+    @CurrentUser() user: AuthUser,
+    @Query() query: ListAppointmentsQueryDto,
+  ) {
+    return this.appointmentsService.listForDoctor(user, query);
+  }
+
+  @Get('summary')
+  @Roles('DOCTOR_OWNER', 'DOCTOR_STAFF')
+  @ApiOperation({ summary: 'Counts for today and pending requests' })
+  summary(@CurrentUser() user: AuthUser) {
+    return this.appointmentsService.summary(user);
+  }
+
+  @Post()
+  @Roles('DOCTOR_OWNER', 'DOCTOR_STAFF')
+  @ApiOperation({ summary: 'Add a walk-in or phone booking' })
+  createManual(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: CreateManualAppointmentDto,
+  ) {
+    return this.appointmentsService.createManual(user, dto);
+  }
+
+  @Post(':id/complete')
+  @Roles('DOCTOR_OWNER', 'DOCTOR_STAFF')
+  @ApiOperation({ summary: 'Mark an accepted appointment as completed' })
+  complete(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: StatusNoteDto,
+  ) {
+    return this.appointmentsService.complete(user, id, dto.note);
   }
 
   @Post(':id/accept')
