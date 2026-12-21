@@ -1,5 +1,6 @@
 import { normalizeLocale, type SiteLocale } from './i18n';
 import type { SectionConfig, SiteRenderModel } from './types';
+import { resolveLocalized } from './localized-text';
 
 const PHRASES: Record<string, string> = {
   Cardiology: 'কার্ডিওলজি',
@@ -319,11 +320,19 @@ export function localizeSections(
   locale?: string | null,
 ): SectionConfig[] {
   const loc = normalizeLocale(locale);
-  if (loc !== 'bn') return sections;
-  return sections.map((section) => ({
-    ...section,
-    data: translateValue(section.data, loc) as Record<string, unknown>,
-  }));
+  return sections.map((section) => {
+    // The doctor's own Bangla wins; untranslated text still gets the phrase dictionary.
+    const data = resolveLocalized(section.data, loc, (en) =>
+      String(translateValue(en, loc)),
+    );
+    return {
+      ...section,
+      data: (loc === 'bn' ? translateValue(data, loc) : data) as Record<
+        string,
+        unknown
+      >,
+    };
+  });
 }
 
 export function localizeText(
@@ -336,9 +345,15 @@ export function localizeText(
 
 export function localizeSiteModel(model: SiteRenderModel): SiteRenderModel {
   const locale = normalizeLocale(model.locale);
-  if (locale !== 'bn') return { ...model, locale };
+  const theme = model.theme?.chrome
+    ? { ...model.theme, chrome: resolveLocalized(model.theme.chrome, locale) }
+    : model.theme;
+  if (locale !== 'bn') {
+    return { ...model, theme, locale, sections: localizeSections(model.sections, locale) };
+  }
   return {
     ...model,
+    theme,
     locale,
     name: localizeText(model.name, locale) || model.name,
     doctorName: localizeText(model.doctorName, locale) || model.doctorName,

@@ -1,4 +1,5 @@
 import type { ComponentType, CSSProperties, ReactNode } from 'react';
+import type { LocalizedText } from './localized-text';
 
 export type LayoutStyle =
   | 'split-hero'
@@ -28,6 +29,42 @@ export type SectionType =
   | 'contact'
   | 'cta';
 
+export type RevealStyle =
+  | 'none'
+  | 'fade'
+  | 'fade-up'
+  | 'fade-down'
+  | 'slide-left'
+  | 'slide-right'
+  | 'zoom'
+  | 'blur';
+
+export interface RevealAnimation {
+  style: RevealStyle;
+  duration: 'fast' | 'normal' | 'slow';
+  stagger: boolean;
+  once: boolean;
+  easing?: 'ease-out' | 'spring';
+}
+
+/** Per-section override; empty / 'inherit' uses the site default. */
+export type SectionAnimation = RevealStyle | 'inherit';
+
+export interface SectionStyle {
+  animation?: SectionAnimation;
+  [key: string]: unknown;
+}
+
+/** Header and footer content the doctor controls. Empty values use the built-in copy. */
+export interface SiteChromeSettings {
+  showHeaderCta?: boolean;
+  headerCtaLabel?: string | LocalizedText;
+  headerCtaHref?: string;
+  footerText?: string | LocalizedText;
+  footerDisclaimer?: string | LocalizedText;
+  showFooterSocial?: boolean;
+}
+
 export interface ThemeConfig {
   primaryColor: string;
   secondaryColor: string;
@@ -41,6 +78,8 @@ export interface ThemeConfig {
   borderRadius?: string;
   layoutStyle?: LayoutStyle;
   loadAnimation?: 'none' | 'fade' | 'rise' | 'scale';
+  revealAnimation?: RevealAnimation;
+  chrome?: SiteChromeSettings;
 }
 
 export interface SectionConfig {

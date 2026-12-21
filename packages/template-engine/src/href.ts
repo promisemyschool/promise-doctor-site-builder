@@ -102,3 +102,11 @@ export function withLang(
   const query = url.searchParams.toString();
   return `${query ? `${path}?${query}` : path}${hash}`;
 }
+
+/** Doctor-typed links: only http(s), mailto, tel, #anchors and site-relative paths are allowed. */
+export function safeUserHref(value: unknown): string {
+  const href = typeof value === 'string' ? value.trim() : '';
+  if (!href) return '';
+  if (href.startsWith('#') || (href.startsWith('/') && !href.startsWith('//'))) return href;
+  return /^(https?:|mailto:|tel:)/i.test(href) ? href : '';
+}

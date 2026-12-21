@@ -29,6 +29,8 @@ export function themeToCssVars(theme: ThemeConfig): CSSProperties {
     ['--ds-surface' as string]: theme.surfaceColor,
     ['--ds-text' as string]: theme.textColor,
     ['--ds-muted' as string]: theme.mutedTextColor,
+    ['--ds-muted-base' as string]: theme.mutedTextColor,
+    ['--ds-text-base' as string]: theme.textColor,
     ['--ds-heading-font' as string]: sanitizeFontStack(
       theme.fontHeading,
       defaultTheme.fontHeading || DEFAULT_HEADING_FONT,

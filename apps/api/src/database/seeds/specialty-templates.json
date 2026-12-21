@@ -17,7 +17,14 @@
       "borderRadius": "16px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -41,21 +48,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/cardiology/portrait.webp?v=20261219",
           "imageAlt": "Cardiologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/cardiology/portrait.webp?v=20261219",
-              "alt": "Cardiologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/cardiology/hero.webp?v=20261219",
+              "imageUrl": "/templates/cardiology/hero.webp?v=20261219",
               "alt": "Blood pressure and heart health check"
             },
             {
-              "url": "/templates/cardiology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/cardiology/clinic.webp?v=20261219",
               "alt": "Cardiology clinic"
+            },
+            {
+              "imageUrl": "/templates/cardiology/portrait.webp?v=20261219",
+              "alt": "Cardiologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/cardiology/hero.webp?v=20261219",
+            "alt": "Blood pressure and heart health check",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -498,7 +525,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -522,21 +556,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/cardiology/portrait.webp?v=20261219",
           "imageAlt": "Cardiologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/cardiology/portrait.webp?v=20261219",
-              "alt": "Cardiologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/cardiology/hero.webp?v=20261219",
+              "imageUrl": "/templates/cardiology/hero.webp?v=20261219",
               "alt": "Blood pressure and heart health check"
             },
             {
-              "url": "/templates/cardiology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/cardiology/clinic.webp?v=20261219",
               "alt": "Cardiology clinic"
+            },
+            {
+              "imageUrl": "/templates/cardiology/portrait.webp?v=20261219",
+              "alt": "Cardiologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/cardiology/hero.webp?v=20261219",
+            "alt": "Blood pressure and heart health check",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -979,7 +1033,14 @@
       "borderRadius": "16px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -1003,21 +1064,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/cardiology/portrait.webp?v=20261219",
           "imageAlt": "Cardiologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/cardiology/portrait.webp?v=20261219",
-              "alt": "Cardiologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/cardiology/hero.webp?v=20261219",
+              "imageUrl": "/templates/cardiology/hero.webp?v=20261219",
               "alt": "Blood pressure and heart health check"
             },
             {
-              "url": "/templates/cardiology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/cardiology/clinic.webp?v=20261219",
               "alt": "Cardiology clinic"
+            },
+            {
+              "imageUrl": "/templates/cardiology/portrait.webp?v=20261219",
+              "alt": "Cardiologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/cardiology/hero.webp?v=20261219",
+            "alt": "Blood pressure and heart health check",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -1460,7 +1541,14 @@
       "borderRadius": "16px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -1484,21 +1572,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/cardiology/portrait.webp?v=20261219",
           "imageAlt": "Cardiologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/cardiology/portrait.webp?v=20261219",
-              "alt": "Cardiologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/cardiology/hero.webp?v=20261219",
+              "imageUrl": "/templates/cardiology/hero.webp?v=20261219",
               "alt": "Blood pressure and heart health check"
             },
             {
-              "url": "/templates/cardiology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/cardiology/clinic.webp?v=20261219",
               "alt": "Cardiology clinic"
+            },
+            {
+              "imageUrl": "/templates/cardiology/portrait.webp?v=20261219",
+              "alt": "Cardiologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/cardiology/hero.webp?v=20261219",
+            "alt": "Blood pressure and heart health check",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -1941,7 +2049,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -1965,21 +2080,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/cardiology/portrait.webp?v=20261219",
           "imageAlt": "Cardiologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/cardiology/portrait.webp?v=20261219",
-              "alt": "Cardiologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/cardiology/hero.webp?v=20261219",
+              "imageUrl": "/templates/cardiology/hero.webp?v=20261219",
               "alt": "Blood pressure and heart health check"
             },
             {
-              "url": "/templates/cardiology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/cardiology/clinic.webp?v=20261219",
               "alt": "Cardiology clinic"
+            },
+            {
+              "imageUrl": "/templates/cardiology/portrait.webp?v=20261219",
+              "alt": "Cardiologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/cardiology/hero.webp?v=20261219",
+            "alt": "Blood pressure and heart health check",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -2422,7 +2557,14 @@
       "borderRadius": "16px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -2446,21 +2588,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/cardiology/portrait.webp?v=20261219",
           "imageAlt": "Cardiologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/cardiology/portrait.webp?v=20261219",
-              "alt": "Cardiologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/cardiology/hero.webp?v=20261219",
+              "imageUrl": "/templates/cardiology/hero.webp?v=20261219",
               "alt": "Blood pressure and heart health check"
             },
             {
-              "url": "/templates/cardiology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/cardiology/clinic.webp?v=20261219",
               "alt": "Cardiology clinic"
+            },
+            {
+              "imageUrl": "/templates/cardiology/portrait.webp?v=20261219",
+              "alt": "Cardiologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/cardiology/hero.webp?v=20261219",
+            "alt": "Blood pressure and heart health check",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -2903,7 +3065,14 @@
       "borderRadius": "18px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -2927,21 +3096,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/dermatology/portrait.webp?v=20261219",
           "imageAlt": "Dermatologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/dermatology/portrait.webp?v=20261219",
-              "alt": "Dermatologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/dermatology/hero.webp?v=20261219",
+              "imageUrl": "/templates/dermatology/hero.webp?v=20261219",
               "alt": "Skin treatment in a dermatology clinic"
             },
             {
-              "url": "/templates/dermatology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/dermatology/clinic.webp?v=20261219",
               "alt": "Dermatology clinic"
+            },
+            {
+              "imageUrl": "/templates/dermatology/portrait.webp?v=20261219",
+              "alt": "Dermatologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/dermatology/hero.webp?v=20261219",
+            "alt": "Skin treatment in a dermatology clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -3384,7 +3573,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -3408,21 +3604,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/dermatology/portrait.webp?v=20261219",
           "imageAlt": "Dermatologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/dermatology/portrait.webp?v=20261219",
-              "alt": "Dermatologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/dermatology/hero.webp?v=20261219",
+              "imageUrl": "/templates/dermatology/hero.webp?v=20261219",
               "alt": "Skin treatment in a dermatology clinic"
             },
             {
-              "url": "/templates/dermatology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/dermatology/clinic.webp?v=20261219",
               "alt": "Dermatology clinic"
+            },
+            {
+              "imageUrl": "/templates/dermatology/portrait.webp?v=20261219",
+              "alt": "Dermatologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/dermatology/hero.webp?v=20261219",
+            "alt": "Skin treatment in a dermatology clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -3865,7 +4081,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -3889,21 +4112,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/dermatology/portrait.webp?v=20261219",
           "imageAlt": "Dermatologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/dermatology/portrait.webp?v=20261219",
-              "alt": "Dermatologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/dermatology/hero.webp?v=20261219",
+              "imageUrl": "/templates/dermatology/hero.webp?v=20261219",
               "alt": "Skin treatment in a dermatology clinic"
             },
             {
-              "url": "/templates/dermatology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/dermatology/clinic.webp?v=20261219",
               "alt": "Dermatology clinic"
+            },
+            {
+              "imageUrl": "/templates/dermatology/portrait.webp?v=20261219",
+              "alt": "Dermatologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/dermatology/hero.webp?v=20261219",
+            "alt": "Skin treatment in a dermatology clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -4346,7 +4589,14 @@
       "borderRadius": "18px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -4370,21 +4620,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/dermatology/portrait.webp?v=20261219",
           "imageAlt": "Dermatologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/dermatology/portrait.webp?v=20261219",
-              "alt": "Dermatologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/dermatology/hero.webp?v=20261219",
+              "imageUrl": "/templates/dermatology/hero.webp?v=20261219",
               "alt": "Skin treatment in a dermatology clinic"
             },
             {
-              "url": "/templates/dermatology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/dermatology/clinic.webp?v=20261219",
               "alt": "Dermatology clinic"
+            },
+            {
+              "imageUrl": "/templates/dermatology/portrait.webp?v=20261219",
+              "alt": "Dermatologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/dermatology/hero.webp?v=20261219",
+            "alt": "Skin treatment in a dermatology clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -4827,7 +5097,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -4851,21 +5128,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/dermatology/portrait.webp?v=20261219",
           "imageAlt": "Dermatologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/dermatology/portrait.webp?v=20261219",
-              "alt": "Dermatologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/dermatology/hero.webp?v=20261219",
+              "imageUrl": "/templates/dermatology/hero.webp?v=20261219",
               "alt": "Skin treatment in a dermatology clinic"
             },
             {
-              "url": "/templates/dermatology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/dermatology/clinic.webp?v=20261219",
               "alt": "Dermatology clinic"
+            },
+            {
+              "imageUrl": "/templates/dermatology/portrait.webp?v=20261219",
+              "alt": "Dermatologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/dermatology/hero.webp?v=20261219",
+            "alt": "Skin treatment in a dermatology clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -5308,7 +5605,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -5332,21 +5636,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/dermatology/portrait.webp?v=20261219",
           "imageAlt": "Dermatologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/dermatology/portrait.webp?v=20261219",
-              "alt": "Dermatologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/dermatology/hero.webp?v=20261219",
+              "imageUrl": "/templates/dermatology/hero.webp?v=20261219",
               "alt": "Skin treatment in a dermatology clinic"
             },
             {
-              "url": "/templates/dermatology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/dermatology/clinic.webp?v=20261219",
               "alt": "Dermatology clinic"
+            },
+            {
+              "imageUrl": "/templates/dermatology/portrait.webp?v=20261219",
+              "alt": "Dermatologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/dermatology/hero.webp?v=20261219",
+            "alt": "Skin treatment in a dermatology clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -5789,7 +6113,14 @@
       "borderRadius": "20px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -5813,21 +6144,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/pediatrics/portrait.webp?v=20261219",
           "imageAlt": "Pediatrician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/pediatrics/portrait.webp?v=20261219",
-              "alt": "Pediatrician in a clinical portrait"
-            },
-            {
-              "url": "/templates/pediatrics/hero.webp?v=20261219",
+              "imageUrl": "/templates/pediatrics/hero.webp?v=20261219",
               "alt": "Pediatrician examining a child in clinic"
             },
             {
-              "url": "/templates/pediatrics/clinic.webp?v=20261219",
+              "imageUrl": "/templates/pediatrics/clinic.webp?v=20261219",
               "alt": "Pediatrics clinic"
+            },
+            {
+              "imageUrl": "/templates/pediatrics/portrait.webp?v=20261219",
+              "alt": "Pediatrician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/pediatrics/hero.webp?v=20261219",
+            "alt": "Pediatrician examining a child in clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -6270,7 +6621,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -6294,21 +6652,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/pediatrics/portrait.webp?v=20261219",
           "imageAlt": "Pediatrician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/pediatrics/portrait.webp?v=20261219",
-              "alt": "Pediatrician in a clinical portrait"
-            },
-            {
-              "url": "/templates/pediatrics/hero.webp?v=20261219",
+              "imageUrl": "/templates/pediatrics/hero.webp?v=20261219",
               "alt": "Pediatrician examining a child in clinic"
             },
             {
-              "url": "/templates/pediatrics/clinic.webp?v=20261219",
+              "imageUrl": "/templates/pediatrics/clinic.webp?v=20261219",
               "alt": "Pediatrics clinic"
+            },
+            {
+              "imageUrl": "/templates/pediatrics/portrait.webp?v=20261219",
+              "alt": "Pediatrician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/pediatrics/hero.webp?v=20261219",
+            "alt": "Pediatrician examining a child in clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -6751,7 +7129,14 @@
       "borderRadius": "18px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -6775,21 +7160,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/pediatrics/portrait.webp?v=20261219",
           "imageAlt": "Pediatrician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/pediatrics/portrait.webp?v=20261219",
-              "alt": "Pediatrician in a clinical portrait"
-            },
-            {
-              "url": "/templates/pediatrics/hero.webp?v=20261219",
+              "imageUrl": "/templates/pediatrics/hero.webp?v=20261219",
               "alt": "Pediatrician examining a child in clinic"
             },
             {
-              "url": "/templates/pediatrics/clinic.webp?v=20261219",
+              "imageUrl": "/templates/pediatrics/clinic.webp?v=20261219",
               "alt": "Pediatrics clinic"
+            },
+            {
+              "imageUrl": "/templates/pediatrics/portrait.webp?v=20261219",
+              "alt": "Pediatrician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/pediatrics/hero.webp?v=20261219",
+            "alt": "Pediatrician examining a child in clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -7232,7 +7637,14 @@
       "borderRadius": "20px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -7256,21 +7668,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/pediatrics/portrait.webp?v=20261219",
           "imageAlt": "Pediatrician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/pediatrics/portrait.webp?v=20261219",
-              "alt": "Pediatrician in a clinical portrait"
-            },
-            {
-              "url": "/templates/pediatrics/hero.webp?v=20261219",
+              "imageUrl": "/templates/pediatrics/hero.webp?v=20261219",
               "alt": "Pediatrician examining a child in clinic"
             },
             {
-              "url": "/templates/pediatrics/clinic.webp?v=20261219",
+              "imageUrl": "/templates/pediatrics/clinic.webp?v=20261219",
               "alt": "Pediatrics clinic"
+            },
+            {
+              "imageUrl": "/templates/pediatrics/portrait.webp?v=20261219",
+              "alt": "Pediatrician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/pediatrics/hero.webp?v=20261219",
+            "alt": "Pediatrician examining a child in clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -7713,7 +8145,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -7737,21 +8176,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/pediatrics/portrait.webp?v=20261219",
           "imageAlt": "Pediatrician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/pediatrics/portrait.webp?v=20261219",
-              "alt": "Pediatrician in a clinical portrait"
-            },
-            {
-              "url": "/templates/pediatrics/hero.webp?v=20261219",
+              "imageUrl": "/templates/pediatrics/hero.webp?v=20261219",
               "alt": "Pediatrician examining a child in clinic"
             },
             {
-              "url": "/templates/pediatrics/clinic.webp?v=20261219",
+              "imageUrl": "/templates/pediatrics/clinic.webp?v=20261219",
               "alt": "Pediatrics clinic"
+            },
+            {
+              "imageUrl": "/templates/pediatrics/portrait.webp?v=20261219",
+              "alt": "Pediatrician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/pediatrics/hero.webp?v=20261219",
+            "alt": "Pediatrician examining a child in clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -8194,7 +8653,14 @@
       "borderRadius": "18px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -8218,21 +8684,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/pediatrics/portrait.webp?v=20261219",
           "imageAlt": "Pediatrician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/pediatrics/portrait.webp?v=20261219",
-              "alt": "Pediatrician in a clinical portrait"
-            },
-            {
-              "url": "/templates/pediatrics/hero.webp?v=20261219",
+              "imageUrl": "/templates/pediatrics/hero.webp?v=20261219",
               "alt": "Pediatrician examining a child in clinic"
             },
             {
-              "url": "/templates/pediatrics/clinic.webp?v=20261219",
+              "imageUrl": "/templates/pediatrics/clinic.webp?v=20261219",
               "alt": "Pediatrics clinic"
+            },
+            {
+              "imageUrl": "/templates/pediatrics/portrait.webp?v=20261219",
+              "alt": "Pediatrician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/pediatrics/hero.webp?v=20261219",
+            "alt": "Pediatrician examining a child in clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -8675,7 +9161,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -8699,21 +9192,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/gynecology/portrait.webp?v=20261219",
           "imageAlt": "Gynecologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/gynecology/portrait.webp?v=20261219",
-              "alt": "Gynecologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/gynecology/hero.webp?v=20261219",
+              "imageUrl": "/templates/gynecology/hero.webp?v=20261219",
               "alt": "Obstetric ultrasound scans in a women’s health clinic"
             },
             {
-              "url": "/templates/gynecology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/gynecology/clinic.webp?v=20261219",
               "alt": "Gynecology clinic"
+            },
+            {
+              "imageUrl": "/templates/gynecology/portrait.webp?v=20261219",
+              "alt": "Gynecologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/gynecology/hero.webp?v=20261219",
+            "alt": "Obstetric ultrasound scans in a women’s health clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -9156,7 +9669,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -9180,21 +9700,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/gynecology/portrait.webp?v=20261219",
           "imageAlt": "Gynecologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/gynecology/portrait.webp?v=20261219",
-              "alt": "Gynecologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/gynecology/hero.webp?v=20261219",
+              "imageUrl": "/templates/gynecology/hero.webp?v=20261219",
               "alt": "Obstetric ultrasound scans in a women’s health clinic"
             },
             {
-              "url": "/templates/gynecology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/gynecology/clinic.webp?v=20261219",
               "alt": "Gynecology clinic"
+            },
+            {
+              "imageUrl": "/templates/gynecology/portrait.webp?v=20261219",
+              "alt": "Gynecologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/gynecology/hero.webp?v=20261219",
+            "alt": "Obstetric ultrasound scans in a women’s health clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -9637,7 +10177,14 @@
       "borderRadius": "12px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -9661,21 +10208,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/gynecology/portrait.webp?v=20261219",
           "imageAlt": "Gynecologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/gynecology/portrait.webp?v=20261219",
-              "alt": "Gynecologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/gynecology/hero.webp?v=20261219",
+              "imageUrl": "/templates/gynecology/hero.webp?v=20261219",
               "alt": "Obstetric ultrasound scans in a women’s health clinic"
             },
             {
-              "url": "/templates/gynecology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/gynecology/clinic.webp?v=20261219",
               "alt": "Gynecology clinic"
+            },
+            {
+              "imageUrl": "/templates/gynecology/portrait.webp?v=20261219",
+              "alt": "Gynecologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/gynecology/hero.webp?v=20261219",
+            "alt": "Obstetric ultrasound scans in a women’s health clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -10118,7 +10685,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -10142,21 +10716,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/gynecology/portrait.webp?v=20261219",
           "imageAlt": "Gynecologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/gynecology/portrait.webp?v=20261219",
-              "alt": "Gynecologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/gynecology/hero.webp?v=20261219",
+              "imageUrl": "/templates/gynecology/hero.webp?v=20261219",
               "alt": "Obstetric ultrasound scans in a women’s health clinic"
             },
             {
-              "url": "/templates/gynecology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/gynecology/clinic.webp?v=20261219",
               "alt": "Gynecology clinic"
+            },
+            {
+              "imageUrl": "/templates/gynecology/portrait.webp?v=20261219",
+              "alt": "Gynecologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/gynecology/hero.webp?v=20261219",
+            "alt": "Obstetric ultrasound scans in a women’s health clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -10599,7 +11193,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -10623,21 +11224,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/gynecology/portrait.webp?v=20261219",
           "imageAlt": "Gynecologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/gynecology/portrait.webp?v=20261219",
-              "alt": "Gynecologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/gynecology/hero.webp?v=20261219",
+              "imageUrl": "/templates/gynecology/hero.webp?v=20261219",
               "alt": "Obstetric ultrasound scans in a women’s health clinic"
             },
             {
-              "url": "/templates/gynecology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/gynecology/clinic.webp?v=20261219",
               "alt": "Gynecology clinic"
+            },
+            {
+              "imageUrl": "/templates/gynecology/portrait.webp?v=20261219",
+              "alt": "Gynecologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/gynecology/hero.webp?v=20261219",
+            "alt": "Obstetric ultrasound scans in a women’s health clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -11080,7 +11701,14 @@
       "borderRadius": "12px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -11104,21 +11732,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/gynecology/portrait.webp?v=20261219",
           "imageAlt": "Gynecologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/gynecology/portrait.webp?v=20261219",
-              "alt": "Gynecologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/gynecology/hero.webp?v=20261219",
+              "imageUrl": "/templates/gynecology/hero.webp?v=20261219",
               "alt": "Obstetric ultrasound scans in a women’s health clinic"
             },
             {
-              "url": "/templates/gynecology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/gynecology/clinic.webp?v=20261219",
               "alt": "Gynecology clinic"
+            },
+            {
+              "imageUrl": "/templates/gynecology/portrait.webp?v=20261219",
+              "alt": "Gynecologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/gynecology/hero.webp?v=20261219",
+            "alt": "Obstetric ultrasound scans in a women’s health clinic",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -11561,7 +12209,14 @@
       "borderRadius": "8px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -11585,21 +12240,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/orthopedic/portrait.webp?v=20261219",
           "imageAlt": "Orthopedic clinician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/orthopedic/portrait.webp?v=20261219",
-              "alt": "Orthopedic clinician in a clinical portrait"
-            },
-            {
-              "url": "/templates/orthopedic/hero.webp?v=20261219",
+              "imageUrl": "/templates/orthopedic/hero.webp?v=20261219",
               "alt": "Orthopedic review of a knee X-ray"
             },
             {
-              "url": "/templates/orthopedic/clinic.webp?v=20261219",
+              "imageUrl": "/templates/orthopedic/clinic.webp?v=20261219",
               "alt": "Orthopedics clinic"
+            },
+            {
+              "imageUrl": "/templates/orthopedic/portrait.webp?v=20261219",
+              "alt": "Orthopedic clinician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/orthopedic/hero.webp?v=20261219",
+            "alt": "Orthopedic review of a knee X-ray",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -12042,7 +12717,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -12066,21 +12748,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/orthopedic/portrait.webp?v=20261219",
           "imageAlt": "Orthopedic clinician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/orthopedic/portrait.webp?v=20261219",
-              "alt": "Orthopedic clinician in a clinical portrait"
-            },
-            {
-              "url": "/templates/orthopedic/hero.webp?v=20261219",
+              "imageUrl": "/templates/orthopedic/hero.webp?v=20261219",
               "alt": "Orthopedic review of a knee X-ray"
             },
             {
-              "url": "/templates/orthopedic/clinic.webp?v=20261219",
+              "imageUrl": "/templates/orthopedic/clinic.webp?v=20261219",
               "alt": "Orthopedics clinic"
+            },
+            {
+              "imageUrl": "/templates/orthopedic/portrait.webp?v=20261219",
+              "alt": "Orthopedic clinician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/orthopedic/hero.webp?v=20261219",
+            "alt": "Orthopedic review of a knee X-ray",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -12523,7 +13225,14 @@
       "borderRadius": "12px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -12547,21 +13256,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/orthopedic/portrait.webp?v=20261219",
           "imageAlt": "Orthopedic clinician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/orthopedic/portrait.webp?v=20261219",
-              "alt": "Orthopedic clinician in a clinical portrait"
-            },
-            {
-              "url": "/templates/orthopedic/hero.webp?v=20261219",
+              "imageUrl": "/templates/orthopedic/hero.webp?v=20261219",
               "alt": "Orthopedic review of a knee X-ray"
             },
             {
-              "url": "/templates/orthopedic/clinic.webp?v=20261219",
+              "imageUrl": "/templates/orthopedic/clinic.webp?v=20261219",
               "alt": "Orthopedics clinic"
+            },
+            {
+              "imageUrl": "/templates/orthopedic/portrait.webp?v=20261219",
+              "alt": "Orthopedic clinician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/orthopedic/hero.webp?v=20261219",
+            "alt": "Orthopedic review of a knee X-ray",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -13004,7 +13733,14 @@
       "borderRadius": "8px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -13028,21 +13764,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/orthopedic/portrait.webp?v=20261219",
           "imageAlt": "Orthopedic clinician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/orthopedic/portrait.webp?v=20261219",
-              "alt": "Orthopedic clinician in a clinical portrait"
-            },
-            {
-              "url": "/templates/orthopedic/hero.webp?v=20261219",
+              "imageUrl": "/templates/orthopedic/hero.webp?v=20261219",
               "alt": "Orthopedic review of a knee X-ray"
             },
             {
-              "url": "/templates/orthopedic/clinic.webp?v=20261219",
+              "imageUrl": "/templates/orthopedic/clinic.webp?v=20261219",
               "alt": "Orthopedics clinic"
+            },
+            {
+              "imageUrl": "/templates/orthopedic/portrait.webp?v=20261219",
+              "alt": "Orthopedic clinician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/orthopedic/hero.webp?v=20261219",
+            "alt": "Orthopedic review of a knee X-ray",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -13485,7 +14241,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -13509,21 +14272,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/orthopedic/portrait.webp?v=20261219",
           "imageAlt": "Orthopedic clinician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/orthopedic/portrait.webp?v=20261219",
-              "alt": "Orthopedic clinician in a clinical portrait"
-            },
-            {
-              "url": "/templates/orthopedic/hero.webp?v=20261219",
+              "imageUrl": "/templates/orthopedic/hero.webp?v=20261219",
               "alt": "Orthopedic review of a knee X-ray"
             },
             {
-              "url": "/templates/orthopedic/clinic.webp?v=20261219",
+              "imageUrl": "/templates/orthopedic/clinic.webp?v=20261219",
               "alt": "Orthopedics clinic"
+            },
+            {
+              "imageUrl": "/templates/orthopedic/portrait.webp?v=20261219",
+              "alt": "Orthopedic clinician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/orthopedic/hero.webp?v=20261219",
+            "alt": "Orthopedic review of a knee X-ray",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -13966,7 +14749,14 @@
       "borderRadius": "12px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -13990,21 +14780,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/orthopedic/portrait.webp?v=20261219",
           "imageAlt": "Orthopedic clinician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/orthopedic/portrait.webp?v=20261219",
-              "alt": "Orthopedic clinician in a clinical portrait"
-            },
-            {
-              "url": "/templates/orthopedic/hero.webp?v=20261219",
+              "imageUrl": "/templates/orthopedic/hero.webp?v=20261219",
               "alt": "Orthopedic review of a knee X-ray"
             },
             {
-              "url": "/templates/orthopedic/clinic.webp?v=20261219",
+              "imageUrl": "/templates/orthopedic/clinic.webp?v=20261219",
               "alt": "Orthopedics clinic"
+            },
+            {
+              "imageUrl": "/templates/orthopedic/portrait.webp?v=20261219",
+              "alt": "Orthopedic clinician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/orthopedic/hero.webp?v=20261219",
+            "alt": "Orthopedic review of a knee X-ray",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -14447,7 +15257,14 @@
       "borderRadius": "12px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -14471,21 +15288,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/medicine/portrait.webp?v=20261219",
           "imageAlt": "Internal medicine physician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/medicine/portrait.webp?v=20261219",
-              "alt": "Internal medicine physician in a clinical portrait"
-            },
-            {
-              "url": "/templates/medicine/hero.webp?v=20261219",
+              "imageUrl": "/templates/medicine/hero.webp?v=20261219",
               "alt": "Internal medicine consultation"
             },
             {
-              "url": "/templates/medicine/clinic.webp?v=20261219",
+              "imageUrl": "/templates/medicine/clinic.webp?v=20261219",
               "alt": "Internal Medicine clinic"
+            },
+            {
+              "imageUrl": "/templates/medicine/portrait.webp?v=20261219",
+              "alt": "Internal medicine physician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/medicine/hero.webp?v=20261219",
+            "alt": "Internal medicine consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -14928,7 +15765,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -14952,21 +15796,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/medicine/portrait.webp?v=20261219",
           "imageAlt": "Internal medicine physician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/medicine/portrait.webp?v=20261219",
-              "alt": "Internal medicine physician in a clinical portrait"
-            },
-            {
-              "url": "/templates/medicine/hero.webp?v=20261219",
+              "imageUrl": "/templates/medicine/hero.webp?v=20261219",
               "alt": "Internal medicine consultation"
             },
             {
-              "url": "/templates/medicine/clinic.webp?v=20261219",
+              "imageUrl": "/templates/medicine/clinic.webp?v=20261219",
               "alt": "Internal Medicine clinic"
+            },
+            {
+              "imageUrl": "/templates/medicine/portrait.webp?v=20261219",
+              "alt": "Internal medicine physician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/medicine/hero.webp?v=20261219",
+            "alt": "Internal medicine consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -15409,7 +16273,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -15433,21 +16304,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/medicine/portrait.webp?v=20261219",
           "imageAlt": "Internal medicine physician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/medicine/portrait.webp?v=20261219",
-              "alt": "Internal medicine physician in a clinical portrait"
-            },
-            {
-              "url": "/templates/medicine/hero.webp?v=20261219",
+              "imageUrl": "/templates/medicine/hero.webp?v=20261219",
               "alt": "Internal medicine consultation"
             },
             {
-              "url": "/templates/medicine/clinic.webp?v=20261219",
+              "imageUrl": "/templates/medicine/clinic.webp?v=20261219",
               "alt": "Internal Medicine clinic"
+            },
+            {
+              "imageUrl": "/templates/medicine/portrait.webp?v=20261219",
+              "alt": "Internal medicine physician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/medicine/hero.webp?v=20261219",
+            "alt": "Internal medicine consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -15890,7 +16781,14 @@
       "borderRadius": "12px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -15914,21 +16812,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/medicine/portrait.webp?v=20261219",
           "imageAlt": "Internal medicine physician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/medicine/portrait.webp?v=20261219",
-              "alt": "Internal medicine physician in a clinical portrait"
-            },
-            {
-              "url": "/templates/medicine/hero.webp?v=20261219",
+              "imageUrl": "/templates/medicine/hero.webp?v=20261219",
               "alt": "Internal medicine consultation"
             },
             {
-              "url": "/templates/medicine/clinic.webp?v=20261219",
+              "imageUrl": "/templates/medicine/clinic.webp?v=20261219",
               "alt": "Internal Medicine clinic"
+            },
+            {
+              "imageUrl": "/templates/medicine/portrait.webp?v=20261219",
+              "alt": "Internal medicine physician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/medicine/hero.webp?v=20261219",
+            "alt": "Internal medicine consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -16371,7 +17289,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -16395,21 +17320,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/medicine/portrait.webp?v=20261219",
           "imageAlt": "Internal medicine physician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/medicine/portrait.webp?v=20261219",
-              "alt": "Internal medicine physician in a clinical portrait"
-            },
-            {
-              "url": "/templates/medicine/hero.webp?v=20261219",
+              "imageUrl": "/templates/medicine/hero.webp?v=20261219",
               "alt": "Internal medicine consultation"
             },
             {
-              "url": "/templates/medicine/clinic.webp?v=20261219",
+              "imageUrl": "/templates/medicine/clinic.webp?v=20261219",
               "alt": "Internal Medicine clinic"
+            },
+            {
+              "imageUrl": "/templates/medicine/portrait.webp?v=20261219",
+              "alt": "Internal medicine physician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/medicine/hero.webp?v=20261219",
+            "alt": "Internal medicine consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -16852,7 +17797,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -16876,21 +17828,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/medicine/portrait.webp?v=20261219",
           "imageAlt": "Internal medicine physician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/medicine/portrait.webp?v=20261219",
-              "alt": "Internal medicine physician in a clinical portrait"
-            },
-            {
-              "url": "/templates/medicine/hero.webp?v=20261219",
+              "imageUrl": "/templates/medicine/hero.webp?v=20261219",
               "alt": "Internal medicine consultation"
             },
             {
-              "url": "/templates/medicine/clinic.webp?v=20261219",
+              "imageUrl": "/templates/medicine/clinic.webp?v=20261219",
               "alt": "Internal Medicine clinic"
+            },
+            {
+              "imageUrl": "/templates/medicine/portrait.webp?v=20261219",
+              "alt": "Internal medicine physician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/medicine/hero.webp?v=20261219",
+            "alt": "Internal medicine consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -17333,7 +18305,14 @@
       "borderRadius": "12px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -17357,21 +18336,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/general/portrait.webp?v=20261219",
           "imageAlt": "Family physician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/general/portrait.webp?v=20261219",
-              "alt": "Family physician in a clinical portrait"
-            },
-            {
-              "url": "/templates/general/hero.webp?v=20261219",
+              "imageUrl": "/templates/general/hero.webp?v=20261219",
               "alt": "General practice consultation"
             },
             {
-              "url": "/templates/general/clinic.webp?v=20261219",
+              "imageUrl": "/templates/general/clinic.webp?v=20261219",
               "alt": "General Practice clinic"
+            },
+            {
+              "imageUrl": "/templates/general/portrait.webp?v=20261219",
+              "alt": "Family physician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/general/hero.webp?v=20261219",
+            "alt": "General practice consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -17814,7 +18813,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -17838,21 +18844,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/general/portrait.webp?v=20261219",
           "imageAlt": "Family physician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/general/portrait.webp?v=20261219",
-              "alt": "Family physician in a clinical portrait"
-            },
-            {
-              "url": "/templates/general/hero.webp?v=20261219",
+              "imageUrl": "/templates/general/hero.webp?v=20261219",
               "alt": "General practice consultation"
             },
             {
-              "url": "/templates/general/clinic.webp?v=20261219",
+              "imageUrl": "/templates/general/clinic.webp?v=20261219",
               "alt": "General Practice clinic"
+            },
+            {
+              "imageUrl": "/templates/general/portrait.webp?v=20261219",
+              "alt": "Family physician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/general/hero.webp?v=20261219",
+            "alt": "General practice consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -18295,7 +19321,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -18319,21 +19352,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/general/portrait.webp?v=20261219",
           "imageAlt": "Family physician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/general/portrait.webp?v=20261219",
-              "alt": "Family physician in a clinical portrait"
-            },
-            {
-              "url": "/templates/general/hero.webp?v=20261219",
+              "imageUrl": "/templates/general/hero.webp?v=20261219",
               "alt": "General practice consultation"
             },
             {
-              "url": "/templates/general/clinic.webp?v=20261219",
+              "imageUrl": "/templates/general/clinic.webp?v=20261219",
               "alt": "General Practice clinic"
+            },
+            {
+              "imageUrl": "/templates/general/portrait.webp?v=20261219",
+              "alt": "Family physician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/general/hero.webp?v=20261219",
+            "alt": "General practice consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -18776,7 +19829,14 @@
       "borderRadius": "12px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -18800,21 +19860,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/general/portrait.webp?v=20261219",
           "imageAlt": "Family physician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/general/portrait.webp?v=20261219",
-              "alt": "Family physician in a clinical portrait"
-            },
-            {
-              "url": "/templates/general/hero.webp?v=20261219",
+              "imageUrl": "/templates/general/hero.webp?v=20261219",
               "alt": "General practice consultation"
             },
             {
-              "url": "/templates/general/clinic.webp?v=20261219",
+              "imageUrl": "/templates/general/clinic.webp?v=20261219",
               "alt": "General Practice clinic"
+            },
+            {
+              "imageUrl": "/templates/general/portrait.webp?v=20261219",
+              "alt": "Family physician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/general/hero.webp?v=20261219",
+            "alt": "General practice consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -19257,7 +20337,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -19281,21 +20368,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/general/portrait.webp?v=20261219",
           "imageAlt": "Family physician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/general/portrait.webp?v=20261219",
-              "alt": "Family physician in a clinical portrait"
-            },
-            {
-              "url": "/templates/general/hero.webp?v=20261219",
+              "imageUrl": "/templates/general/hero.webp?v=20261219",
               "alt": "General practice consultation"
             },
             {
-              "url": "/templates/general/clinic.webp?v=20261219",
+              "imageUrl": "/templates/general/clinic.webp?v=20261219",
               "alt": "General Practice clinic"
+            },
+            {
+              "imageUrl": "/templates/general/portrait.webp?v=20261219",
+              "alt": "Family physician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/general/hero.webp?v=20261219",
+            "alt": "General practice consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -19738,7 +20845,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -19762,21 +20876,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/general/portrait.webp?v=20261219",
           "imageAlt": "Family physician in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/general/portrait.webp?v=20261219",
-              "alt": "Family physician in a clinical portrait"
-            },
-            {
-              "url": "/templates/general/hero.webp?v=20261219",
+              "imageUrl": "/templates/general/hero.webp?v=20261219",
               "alt": "General practice consultation"
             },
             {
-              "url": "/templates/general/clinic.webp?v=20261219",
+              "imageUrl": "/templates/general/clinic.webp?v=20261219",
               "alt": "General Practice clinic"
+            },
+            {
+              "imageUrl": "/templates/general/portrait.webp?v=20261219",
+              "alt": "Family physician in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/general/hero.webp?v=20261219",
+            "alt": "General practice consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -20219,7 +21353,14 @@
       "borderRadius": "16px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -20243,21 +21384,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/dental/portrait.webp?v=20261219",
           "imageAlt": "Dentist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/dental/portrait.webp?v=20261219",
-              "alt": "Dentist in a clinical portrait"
-            },
-            {
-              "url": "/templates/dental/hero.webp?v=20261219",
+              "imageUrl": "/templates/dental/hero.webp?v=20261219",
               "alt": "Dental clinic consultation"
             },
             {
-              "url": "/templates/dental/clinic.webp?v=20261219",
+              "imageUrl": "/templates/dental/clinic.webp?v=20261219",
               "alt": "Dentistry clinic"
+            },
+            {
+              "imageUrl": "/templates/dental/portrait.webp?v=20261219",
+              "alt": "Dentist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/dental/hero.webp?v=20261219",
+            "alt": "Dental clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -20700,7 +21861,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -20724,21 +21892,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/dental/portrait.webp?v=20261219",
           "imageAlt": "Dentist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/dental/portrait.webp?v=20261219",
-              "alt": "Dentist in a clinical portrait"
-            },
-            {
-              "url": "/templates/dental/hero.webp?v=20261219",
+              "imageUrl": "/templates/dental/hero.webp?v=20261219",
               "alt": "Dental clinic consultation"
             },
             {
-              "url": "/templates/dental/clinic.webp?v=20261219",
+              "imageUrl": "/templates/dental/clinic.webp?v=20261219",
               "alt": "Dentistry clinic"
+            },
+            {
+              "imageUrl": "/templates/dental/portrait.webp?v=20261219",
+              "alt": "Dentist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/dental/hero.webp?v=20261219",
+            "alt": "Dental clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -21181,7 +22369,14 @@
       "borderRadius": "8px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -21205,21 +22400,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/dental/portrait.webp?v=20261219",
           "imageAlt": "Dentist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/dental/portrait.webp?v=20261219",
-              "alt": "Dentist in a clinical portrait"
-            },
-            {
-              "url": "/templates/dental/hero.webp?v=20261219",
+              "imageUrl": "/templates/dental/hero.webp?v=20261219",
               "alt": "Dental clinic consultation"
             },
             {
-              "url": "/templates/dental/clinic.webp?v=20261219",
+              "imageUrl": "/templates/dental/clinic.webp?v=20261219",
               "alt": "Dentistry clinic"
+            },
+            {
+              "imageUrl": "/templates/dental/portrait.webp?v=20261219",
+              "alt": "Dentist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/dental/hero.webp?v=20261219",
+            "alt": "Dental clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -21662,7 +22877,14 @@
       "borderRadius": "16px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -21686,21 +22908,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/dental/portrait.webp?v=20261219",
           "imageAlt": "Dentist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/dental/portrait.webp?v=20261219",
-              "alt": "Dentist in a clinical portrait"
-            },
-            {
-              "url": "/templates/dental/hero.webp?v=20261219",
+              "imageUrl": "/templates/dental/hero.webp?v=20261219",
               "alt": "Dental clinic consultation"
             },
             {
-              "url": "/templates/dental/clinic.webp?v=20261219",
+              "imageUrl": "/templates/dental/clinic.webp?v=20261219",
               "alt": "Dentistry clinic"
+            },
+            {
+              "imageUrl": "/templates/dental/portrait.webp?v=20261219",
+              "alt": "Dentist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/dental/hero.webp?v=20261219",
+            "alt": "Dental clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -22143,7 +23385,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -22167,21 +23416,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/dental/portrait.webp?v=20261219",
           "imageAlt": "Dentist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/dental/portrait.webp?v=20261219",
-              "alt": "Dentist in a clinical portrait"
-            },
-            {
-              "url": "/templates/dental/hero.webp?v=20261219",
+              "imageUrl": "/templates/dental/hero.webp?v=20261219",
               "alt": "Dental clinic consultation"
             },
             {
-              "url": "/templates/dental/clinic.webp?v=20261219",
+              "imageUrl": "/templates/dental/clinic.webp?v=20261219",
               "alt": "Dentistry clinic"
+            },
+            {
+              "imageUrl": "/templates/dental/portrait.webp?v=20261219",
+              "alt": "Dentist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/dental/hero.webp?v=20261219",
+            "alt": "Dental clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -22624,7 +23893,14 @@
       "borderRadius": "8px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -22648,21 +23924,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/dental/portrait.webp?v=20261219",
           "imageAlt": "Dentist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/dental/portrait.webp?v=20261219",
-              "alt": "Dentist in a clinical portrait"
-            },
-            {
-              "url": "/templates/dental/hero.webp?v=20261219",
+              "imageUrl": "/templates/dental/hero.webp?v=20261219",
               "alt": "Dental clinic consultation"
             },
             {
-              "url": "/templates/dental/clinic.webp?v=20261219",
+              "imageUrl": "/templates/dental/clinic.webp?v=20261219",
               "alt": "Dentistry clinic"
+            },
+            {
+              "imageUrl": "/templates/dental/portrait.webp?v=20261219",
+              "alt": "Dentist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/dental/hero.webp?v=20261219",
+            "alt": "Dental clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -23105,7 +24401,14 @@
       "borderRadius": "8px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -23129,21 +24432,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/surgery/portrait.webp?v=20261219",
           "imageAlt": "Surgeon in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/surgery/portrait.webp?v=20261219",
-              "alt": "Surgeon in a clinical portrait"
-            },
-            {
-              "url": "/templates/surgery/hero.webp?v=20261219",
+              "imageUrl": "/templates/surgery/hero.webp?v=20261219",
               "alt": "Surgical consultation"
             },
             {
-              "url": "/templates/surgery/clinic.webp?v=20261219",
+              "imageUrl": "/templates/surgery/clinic.webp?v=20261219",
               "alt": "Surgery clinic"
+            },
+            {
+              "imageUrl": "/templates/surgery/portrait.webp?v=20261219",
+              "alt": "Surgeon in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/surgery/hero.webp?v=20261219",
+            "alt": "Surgical consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -23586,7 +24909,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -23610,21 +24940,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/surgery/portrait.webp?v=20261219",
           "imageAlt": "Surgeon in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/surgery/portrait.webp?v=20261219",
-              "alt": "Surgeon in a clinical portrait"
-            },
-            {
-              "url": "/templates/surgery/hero.webp?v=20261219",
+              "imageUrl": "/templates/surgery/hero.webp?v=20261219",
               "alt": "Surgical consultation"
             },
             {
-              "url": "/templates/surgery/clinic.webp?v=20261219",
+              "imageUrl": "/templates/surgery/clinic.webp?v=20261219",
               "alt": "Surgery clinic"
+            },
+            {
+              "imageUrl": "/templates/surgery/portrait.webp?v=20261219",
+              "alt": "Surgeon in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/surgery/hero.webp?v=20261219",
+            "alt": "Surgical consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -24067,7 +25417,14 @@
       "borderRadius": "10px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -24091,21 +25448,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/surgery/portrait.webp?v=20261219",
           "imageAlt": "Surgeon in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/surgery/portrait.webp?v=20261219",
-              "alt": "Surgeon in a clinical portrait"
-            },
-            {
-              "url": "/templates/surgery/hero.webp?v=20261219",
+              "imageUrl": "/templates/surgery/hero.webp?v=20261219",
               "alt": "Surgical consultation"
             },
             {
-              "url": "/templates/surgery/clinic.webp?v=20261219",
+              "imageUrl": "/templates/surgery/clinic.webp?v=20261219",
               "alt": "Surgery clinic"
+            },
+            {
+              "imageUrl": "/templates/surgery/portrait.webp?v=20261219",
+              "alt": "Surgeon in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/surgery/hero.webp?v=20261219",
+            "alt": "Surgical consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -24548,7 +25925,14 @@
       "borderRadius": "8px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -24572,21 +25956,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/surgery/portrait.webp?v=20261219",
           "imageAlt": "Surgeon in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/surgery/portrait.webp?v=20261219",
-              "alt": "Surgeon in a clinical portrait"
-            },
-            {
-              "url": "/templates/surgery/hero.webp?v=20261219",
+              "imageUrl": "/templates/surgery/hero.webp?v=20261219",
               "alt": "Surgical consultation"
             },
             {
-              "url": "/templates/surgery/clinic.webp?v=20261219",
+              "imageUrl": "/templates/surgery/clinic.webp?v=20261219",
               "alt": "Surgery clinic"
+            },
+            {
+              "imageUrl": "/templates/surgery/portrait.webp?v=20261219",
+              "alt": "Surgeon in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/surgery/hero.webp?v=20261219",
+            "alt": "Surgical consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -25029,7 +26433,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -25053,21 +26464,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/surgery/portrait.webp?v=20261219",
           "imageAlt": "Surgeon in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/surgery/portrait.webp?v=20261219",
-              "alt": "Surgeon in a clinical portrait"
-            },
-            {
-              "url": "/templates/surgery/hero.webp?v=20261219",
+              "imageUrl": "/templates/surgery/hero.webp?v=20261219",
               "alt": "Surgical consultation"
             },
             {
-              "url": "/templates/surgery/clinic.webp?v=20261219",
+              "imageUrl": "/templates/surgery/clinic.webp?v=20261219",
               "alt": "Surgery clinic"
+            },
+            {
+              "imageUrl": "/templates/surgery/portrait.webp?v=20261219",
+              "alt": "Surgeon in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/surgery/hero.webp?v=20261219",
+            "alt": "Surgical consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -25510,7 +26941,14 @@
       "borderRadius": "10px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -25534,21 +26972,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/surgery/portrait.webp?v=20261219",
           "imageAlt": "Surgeon in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/surgery/portrait.webp?v=20261219",
-              "alt": "Surgeon in a clinical portrait"
-            },
-            {
-              "url": "/templates/surgery/hero.webp?v=20261219",
+              "imageUrl": "/templates/surgery/hero.webp?v=20261219",
               "alt": "Surgical consultation"
             },
             {
-              "url": "/templates/surgery/clinic.webp?v=20261219",
+              "imageUrl": "/templates/surgery/clinic.webp?v=20261219",
               "alt": "Surgery clinic"
+            },
+            {
+              "imageUrl": "/templates/surgery/portrait.webp?v=20261219",
+              "alt": "Surgeon in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/surgery/hero.webp?v=20261219",
+            "alt": "Surgical consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -25991,7 +27449,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -26015,21 +27480,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/ophthalmology/portrait.webp?v=20261219",
           "imageAlt": "Ophthalmologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/ophthalmology/portrait.webp?v=20261219",
-              "alt": "Ophthalmologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/ophthalmology/hero.webp?v=20261219",
+              "imageUrl": "/templates/ophthalmology/hero.webp?v=20261219",
               "alt": "Eye clinic consultation"
             },
             {
-              "url": "/templates/ophthalmology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/ophthalmology/clinic.webp?v=20261219",
               "alt": "Ophthalmology clinic"
+            },
+            {
+              "imageUrl": "/templates/ophthalmology/portrait.webp?v=20261219",
+              "alt": "Ophthalmologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/ophthalmology/hero.webp?v=20261219",
+            "alt": "Eye clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -26472,7 +27957,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -26496,21 +27988,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/ophthalmology/portrait.webp?v=20261219",
           "imageAlt": "Ophthalmologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/ophthalmology/portrait.webp?v=20261219",
-              "alt": "Ophthalmologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/ophthalmology/hero.webp?v=20261219",
+              "imageUrl": "/templates/ophthalmology/hero.webp?v=20261219",
               "alt": "Eye clinic consultation"
             },
             {
-              "url": "/templates/ophthalmology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/ophthalmology/clinic.webp?v=20261219",
               "alt": "Ophthalmology clinic"
+            },
+            {
+              "imageUrl": "/templates/ophthalmology/portrait.webp?v=20261219",
+              "alt": "Ophthalmologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/ophthalmology/hero.webp?v=20261219",
+            "alt": "Eye clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -26953,7 +28465,14 @@
       "borderRadius": "16px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -26977,21 +28496,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/ophthalmology/portrait.webp?v=20261219",
           "imageAlt": "Ophthalmologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/ophthalmology/portrait.webp?v=20261219",
-              "alt": "Ophthalmologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/ophthalmology/hero.webp?v=20261219",
+              "imageUrl": "/templates/ophthalmology/hero.webp?v=20261219",
               "alt": "Eye clinic consultation"
             },
             {
-              "url": "/templates/ophthalmology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/ophthalmology/clinic.webp?v=20261219",
               "alt": "Ophthalmology clinic"
+            },
+            {
+              "imageUrl": "/templates/ophthalmology/portrait.webp?v=20261219",
+              "alt": "Ophthalmologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/ophthalmology/hero.webp?v=20261219",
+            "alt": "Eye clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -27434,7 +28973,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -27458,21 +29004,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/ophthalmology/portrait.webp?v=20261219",
           "imageAlt": "Ophthalmologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/ophthalmology/portrait.webp?v=20261219",
-              "alt": "Ophthalmologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/ophthalmology/hero.webp?v=20261219",
+              "imageUrl": "/templates/ophthalmology/hero.webp?v=20261219",
               "alt": "Eye clinic consultation"
             },
             {
-              "url": "/templates/ophthalmology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/ophthalmology/clinic.webp?v=20261219",
               "alt": "Ophthalmology clinic"
+            },
+            {
+              "imageUrl": "/templates/ophthalmology/portrait.webp?v=20261219",
+              "alt": "Ophthalmologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/ophthalmology/hero.webp?v=20261219",
+            "alt": "Eye clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -27915,7 +29481,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -27939,21 +29512,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/ophthalmology/portrait.webp?v=20261219",
           "imageAlt": "Ophthalmologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/ophthalmology/portrait.webp?v=20261219",
-              "alt": "Ophthalmologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/ophthalmology/hero.webp?v=20261219",
+              "imageUrl": "/templates/ophthalmology/hero.webp?v=20261219",
               "alt": "Eye clinic consultation"
             },
             {
-              "url": "/templates/ophthalmology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/ophthalmology/clinic.webp?v=20261219",
               "alt": "Ophthalmology clinic"
+            },
+            {
+              "imageUrl": "/templates/ophthalmology/portrait.webp?v=20261219",
+              "alt": "Ophthalmologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/ophthalmology/hero.webp?v=20261219",
+            "alt": "Eye clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -28396,7 +29989,14 @@
       "borderRadius": "16px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -28420,21 +30020,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/ophthalmology/portrait.webp?v=20261219",
           "imageAlt": "Ophthalmologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/ophthalmology/portrait.webp?v=20261219",
-              "alt": "Ophthalmologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/ophthalmology/hero.webp?v=20261219",
+              "imageUrl": "/templates/ophthalmology/hero.webp?v=20261219",
               "alt": "Eye clinic consultation"
             },
             {
-              "url": "/templates/ophthalmology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/ophthalmology/clinic.webp?v=20261219",
               "alt": "Ophthalmology clinic"
+            },
+            {
+              "imageUrl": "/templates/ophthalmology/portrait.webp?v=20261219",
+              "alt": "Ophthalmologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/ophthalmology/hero.webp?v=20261219",
+            "alt": "Eye clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -28877,7 +30497,14 @@
       "borderRadius": "20px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -28901,21 +30528,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/psychiatry/portrait.webp?v=20261219",
           "imageAlt": "Psychiatrist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/psychiatry/portrait.webp?v=20261219",
-              "alt": "Psychiatrist in a clinical portrait"
-            },
-            {
-              "url": "/templates/psychiatry/hero.webp?v=20261219",
+              "imageUrl": "/templates/psychiatry/hero.webp?v=20261219",
               "alt": "Calm psychiatric consultation room"
             },
             {
-              "url": "/templates/psychiatry/clinic.webp?v=20261219",
+              "imageUrl": "/templates/psychiatry/clinic.webp?v=20261219",
               "alt": "Psychiatry clinic"
+            },
+            {
+              "imageUrl": "/templates/psychiatry/portrait.webp?v=20261219",
+              "alt": "Psychiatrist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/psychiatry/hero.webp?v=20261219",
+            "alt": "Calm psychiatric consultation room",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -29358,7 +31005,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -29382,21 +31036,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/psychiatry/portrait.webp?v=20261219",
           "imageAlt": "Psychiatrist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/psychiatry/portrait.webp?v=20261219",
-              "alt": "Psychiatrist in a clinical portrait"
-            },
-            {
-              "url": "/templates/psychiatry/hero.webp?v=20261219",
+              "imageUrl": "/templates/psychiatry/hero.webp?v=20261219",
               "alt": "Calm psychiatric consultation room"
             },
             {
-              "url": "/templates/psychiatry/clinic.webp?v=20261219",
+              "imageUrl": "/templates/psychiatry/clinic.webp?v=20261219",
               "alt": "Psychiatry clinic"
+            },
+            {
+              "imageUrl": "/templates/psychiatry/portrait.webp?v=20261219",
+              "alt": "Psychiatrist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/psychiatry/hero.webp?v=20261219",
+            "alt": "Calm psychiatric consultation room",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -29839,7 +31513,14 @@
       "borderRadius": "16px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -29863,21 +31544,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/psychiatry/portrait.webp?v=20261219",
           "imageAlt": "Psychiatrist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/psychiatry/portrait.webp?v=20261219",
-              "alt": "Psychiatrist in a clinical portrait"
-            },
-            {
-              "url": "/templates/psychiatry/hero.webp?v=20261219",
+              "imageUrl": "/templates/psychiatry/hero.webp?v=20261219",
               "alt": "Calm psychiatric consultation room"
             },
             {
-              "url": "/templates/psychiatry/clinic.webp?v=20261219",
+              "imageUrl": "/templates/psychiatry/clinic.webp?v=20261219",
               "alt": "Psychiatry clinic"
+            },
+            {
+              "imageUrl": "/templates/psychiatry/portrait.webp?v=20261219",
+              "alt": "Psychiatrist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/psychiatry/hero.webp?v=20261219",
+            "alt": "Calm psychiatric consultation room",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -30320,7 +32021,14 @@
       "borderRadius": "20px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -30344,21 +32052,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/psychiatry/portrait.webp?v=20261219",
           "imageAlt": "Psychiatrist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/psychiatry/portrait.webp?v=20261219",
-              "alt": "Psychiatrist in a clinical portrait"
-            },
-            {
-              "url": "/templates/psychiatry/hero.webp?v=20261219",
+              "imageUrl": "/templates/psychiatry/hero.webp?v=20261219",
               "alt": "Calm psychiatric consultation room"
             },
             {
-              "url": "/templates/psychiatry/clinic.webp?v=20261219",
+              "imageUrl": "/templates/psychiatry/clinic.webp?v=20261219",
               "alt": "Psychiatry clinic"
+            },
+            {
+              "imageUrl": "/templates/psychiatry/portrait.webp?v=20261219",
+              "alt": "Psychiatrist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/psychiatry/hero.webp?v=20261219",
+            "alt": "Calm psychiatric consultation room",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -30801,7 +32529,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -30825,21 +32560,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/psychiatry/portrait.webp?v=20261219",
           "imageAlt": "Psychiatrist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/psychiatry/portrait.webp?v=20261219",
-              "alt": "Psychiatrist in a clinical portrait"
-            },
-            {
-              "url": "/templates/psychiatry/hero.webp?v=20261219",
+              "imageUrl": "/templates/psychiatry/hero.webp?v=20261219",
               "alt": "Calm psychiatric consultation room"
             },
             {
-              "url": "/templates/psychiatry/clinic.webp?v=20261219",
+              "imageUrl": "/templates/psychiatry/clinic.webp?v=20261219",
               "alt": "Psychiatry clinic"
+            },
+            {
+              "imageUrl": "/templates/psychiatry/portrait.webp?v=20261219",
+              "alt": "Psychiatrist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/psychiatry/hero.webp?v=20261219",
+            "alt": "Calm psychiatric consultation room",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -31282,7 +33037,14 @@
       "borderRadius": "16px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -31306,21 +33068,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/psychiatry/portrait.webp?v=20261219",
           "imageAlt": "Psychiatrist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/psychiatry/portrait.webp?v=20261219",
-              "alt": "Psychiatrist in a clinical portrait"
-            },
-            {
-              "url": "/templates/psychiatry/hero.webp?v=20261219",
+              "imageUrl": "/templates/psychiatry/hero.webp?v=20261219",
               "alt": "Calm psychiatric consultation room"
             },
             {
-              "url": "/templates/psychiatry/clinic.webp?v=20261219",
+              "imageUrl": "/templates/psychiatry/clinic.webp?v=20261219",
               "alt": "Psychiatry clinic"
+            },
+            {
+              "imageUrl": "/templates/psychiatry/portrait.webp?v=20261219",
+              "alt": "Psychiatrist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/psychiatry/hero.webp?v=20261219",
+            "alt": "Calm psychiatric consultation room",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -31763,7 +33545,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -31787,21 +33576,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/ent/portrait.webp?v=20261219",
           "imageAlt": "ENT specialist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/ent/portrait.webp?v=20261219",
-              "alt": "ENT specialist in a clinical portrait"
-            },
-            {
-              "url": "/templates/ent/hero.webp?v=20261219",
+              "imageUrl": "/templates/ent/hero.webp?v=20261219",
               "alt": "ENT clinic consultation"
             },
             {
-              "url": "/templates/ent/clinic.webp?v=20261219",
+              "imageUrl": "/templates/ent/clinic.webp?v=20261219",
               "alt": "ENT clinic"
+            },
+            {
+              "imageUrl": "/templates/ent/portrait.webp?v=20261219",
+              "alt": "ENT specialist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/ent/hero.webp?v=20261219",
+            "alt": "ENT clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -32244,7 +34053,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -32268,21 +34084,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/ent/portrait.webp?v=20261219",
           "imageAlt": "ENT specialist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/ent/portrait.webp?v=20261219",
-              "alt": "ENT specialist in a clinical portrait"
-            },
-            {
-              "url": "/templates/ent/hero.webp?v=20261219",
+              "imageUrl": "/templates/ent/hero.webp?v=20261219",
               "alt": "ENT clinic consultation"
             },
             {
-              "url": "/templates/ent/clinic.webp?v=20261219",
+              "imageUrl": "/templates/ent/clinic.webp?v=20261219",
               "alt": "ENT clinic"
+            },
+            {
+              "imageUrl": "/templates/ent/portrait.webp?v=20261219",
+              "alt": "ENT specialist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/ent/hero.webp?v=20261219",
+            "alt": "ENT clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -32725,7 +34561,14 @@
       "borderRadius": "10px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -32749,21 +34592,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/ent/portrait.webp?v=20261219",
           "imageAlt": "ENT specialist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/ent/portrait.webp?v=20261219",
-              "alt": "ENT specialist in a clinical portrait"
-            },
-            {
-              "url": "/templates/ent/hero.webp?v=20261219",
+              "imageUrl": "/templates/ent/hero.webp?v=20261219",
               "alt": "ENT clinic consultation"
             },
             {
-              "url": "/templates/ent/clinic.webp?v=20261219",
+              "imageUrl": "/templates/ent/clinic.webp?v=20261219",
               "alt": "ENT clinic"
+            },
+            {
+              "imageUrl": "/templates/ent/portrait.webp?v=20261219",
+              "alt": "ENT specialist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/ent/hero.webp?v=20261219",
+            "alt": "ENT clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -33206,7 +35069,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -33230,21 +35100,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/ent/portrait.webp?v=20261219",
           "imageAlt": "ENT specialist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/ent/portrait.webp?v=20261219",
-              "alt": "ENT specialist in a clinical portrait"
-            },
-            {
-              "url": "/templates/ent/hero.webp?v=20261219",
+              "imageUrl": "/templates/ent/hero.webp?v=20261219",
               "alt": "ENT clinic consultation"
             },
             {
-              "url": "/templates/ent/clinic.webp?v=20261219",
+              "imageUrl": "/templates/ent/clinic.webp?v=20261219",
               "alt": "ENT clinic"
+            },
+            {
+              "imageUrl": "/templates/ent/portrait.webp?v=20261219",
+              "alt": "ENT specialist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/ent/hero.webp?v=20261219",
+            "alt": "ENT clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -33687,7 +35577,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -33711,21 +35608,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/ent/portrait.webp?v=20261219",
           "imageAlt": "ENT specialist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/ent/portrait.webp?v=20261219",
-              "alt": "ENT specialist in a clinical portrait"
-            },
-            {
-              "url": "/templates/ent/hero.webp?v=20261219",
+              "imageUrl": "/templates/ent/hero.webp?v=20261219",
               "alt": "ENT clinic consultation"
             },
             {
-              "url": "/templates/ent/clinic.webp?v=20261219",
+              "imageUrl": "/templates/ent/clinic.webp?v=20261219",
               "alt": "ENT clinic"
+            },
+            {
+              "imageUrl": "/templates/ent/portrait.webp?v=20261219",
+              "alt": "ENT specialist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/ent/hero.webp?v=20261219",
+            "alt": "ENT clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -34168,7 +36085,14 @@
       "borderRadius": "10px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -34192,21 +36116,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/ent/portrait.webp?v=20261219",
           "imageAlt": "ENT specialist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/ent/portrait.webp?v=20261219",
-              "alt": "ENT specialist in a clinical portrait"
-            },
-            {
-              "url": "/templates/ent/hero.webp?v=20261219",
+              "imageUrl": "/templates/ent/hero.webp?v=20261219",
               "alt": "ENT clinic consultation"
             },
             {
-              "url": "/templates/ent/clinic.webp?v=20261219",
+              "imageUrl": "/templates/ent/clinic.webp?v=20261219",
               "alt": "ENT clinic"
+            },
+            {
+              "imageUrl": "/templates/ent/portrait.webp?v=20261219",
+              "alt": "ENT specialist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/ent/hero.webp?v=20261219",
+            "alt": "ENT clinic consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -34649,7 +36593,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-dm-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "split-hero"
+      "layoutStyle": "split-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -34673,21 +36624,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/neurology/portrait.webp?v=20261219",
           "imageAlt": "Neurologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/neurology/portrait.webp?v=20261219",
-              "alt": "Neurologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/neurology/hero.webp?v=20261219",
+              "imageUrl": "/templates/neurology/hero.webp?v=20261219",
               "alt": "Neurology consultation"
             },
             {
-              "url": "/templates/neurology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/neurology/clinic.webp?v=20261219",
               "alt": "Neurology clinic"
+            },
+            {
+              "imageUrl": "/templates/neurology/portrait.webp?v=20261219",
+              "alt": "Neurologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/neurology/hero.webp?v=20261219",
+            "alt": "Neurology consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -35130,7 +37101,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-source-serif), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-source-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "editorial"
+      "layoutStyle": "editorial",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "normal",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -35154,21 +37132,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/neurology/portrait.webp?v=20261219",
           "imageAlt": "Neurologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/neurology/portrait.webp?v=20261219",
-              "alt": "Neurologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/neurology/hero.webp?v=20261219",
+              "imageUrl": "/templates/neurology/hero.webp?v=20261219",
               "alt": "Neurology consultation"
             },
             {
-              "url": "/templates/neurology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/neurology/clinic.webp?v=20261219",
               "alt": "Neurology clinic"
+            },
+            {
+              "imageUrl": "/templates/neurology/portrait.webp?v=20261219",
+              "alt": "Neurologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/neurology/hero.webp?v=20261219",
+            "alt": "Neurology consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -35611,7 +37609,14 @@
       "borderRadius": "10px",
       "fontHeading": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-outfit), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "centered-hero"
+      "layoutStyle": "centered-hero",
+      "revealAnimation": {
+        "style": "zoom",
+        "duration": "normal",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -35635,21 +37640,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/neurology/portrait.webp?v=20261219",
           "imageAlt": "Neurologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/neurology/portrait.webp?v=20261219",
-              "alt": "Neurologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/neurology/hero.webp?v=20261219",
+              "imageUrl": "/templates/neurology/hero.webp?v=20261219",
               "alt": "Neurology consultation"
             },
             {
-              "url": "/templates/neurology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/neurology/clinic.webp?v=20261219",
               "alt": "Neurology clinic"
+            },
+            {
+              "imageUrl": "/templates/neurology/portrait.webp?v=20261219",
+              "alt": "Neurologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/neurology/hero.webp?v=20261219",
+            "alt": "Neurology consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -36092,7 +38117,14 @@
       "borderRadius": "14px",
       "fontHeading": "var(--font-fraunces), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-nunito-sans), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "overlay-hero"
+      "layoutStyle": "overlay-hero",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "slow",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -36116,21 +38148,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/neurology/portrait.webp?v=20261219",
           "imageAlt": "Neurologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "banner",
+          "slides": [
             {
-              "url": "/templates/neurology/portrait.webp?v=20261219",
-              "alt": "Neurologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/neurology/hero.webp?v=20261219",
+              "imageUrl": "/templates/neurology/hero.webp?v=20261219",
               "alt": "Neurology consultation"
             },
             {
-              "url": "/templates/neurology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/neurology/clinic.webp?v=20261219",
               "alt": "Neurology clinic"
+            },
+            {
+              "imageUrl": "/templates/neurology/portrait.webp?v=20261219",
+              "alt": "Neurologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/neurology/hero.webp?v=20261219",
+            "alt": "Neurology consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -36573,7 +38625,14 @@
       "borderRadius": "6px",
       "fontHeading": "var(--font-libre-baskerville), \"Hind Siliguri\", serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "minimal"
+      "layoutStyle": "minimal",
+      "revealAnimation": {
+        "style": "fade",
+        "duration": "fast",
+        "stagger": false,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -36597,21 +38656,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/neurology/portrait.webp?v=20261219",
           "imageAlt": "Neurologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/neurology/portrait.webp?v=20261219",
-              "alt": "Neurologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/neurology/hero.webp?v=20261219",
+              "imageUrl": "/templates/neurology/hero.webp?v=20261219",
               "alt": "Neurology consultation"
             },
             {
-              "url": "/templates/neurology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/neurology/clinic.webp?v=20261219",
               "alt": "Neurology clinic"
+            },
+            {
+              "imageUrl": "/templates/neurology/portrait.webp?v=20261219",
+              "alt": "Neurologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/neurology/hero.webp?v=20261219",
+            "alt": "Neurology consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {
@@ -37054,7 +39133,14 @@
       "borderRadius": "10px",
       "fontHeading": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
       "fontBody": "var(--font-ibm-plex), \"Hind Siliguri\", sans-serif",
-      "layoutStyle": "bold-bands"
+      "layoutStyle": "bold-bands",
+      "revealAnimation": {
+        "style": "fade-up",
+        "duration": "fast",
+        "stagger": true,
+        "once": true,
+        "easing": "ease-out"
+      }
     },
     "defaultSections": [
       {
@@ -37078,21 +39164,41 @@
           "secondaryCtaHref": "/about",
           "imageUrl": "/templates/neurology/portrait.webp?v=20261219",
           "imageAlt": "Neurologist in a clinical portrait",
-          "imageMode": "single",
-          "images": [
+          "display": "portrait",
+          "slides": [
             {
-              "url": "/templates/neurology/portrait.webp?v=20261219",
-              "alt": "Neurologist in a clinical portrait"
-            },
-            {
-              "url": "/templates/neurology/hero.webp?v=20261219",
+              "imageUrl": "/templates/neurology/hero.webp?v=20261219",
               "alt": "Neurology consultation"
             },
             {
-              "url": "/templates/neurology/clinic.webp?v=20261219",
+              "imageUrl": "/templates/neurology/clinic.webp?v=20261219",
               "alt": "Neurology clinic"
+            },
+            {
+              "imageUrl": "/templates/neurology/portrait.webp?v=20261219",
+              "alt": "Neurologist in a clinical portrait"
             }
-          ]
+          ],
+          "banner": {
+            "imageUrl": "/templates/neurology/hero.webp?v=20261219",
+            "alt": "Neurology consultation",
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55,
+            "textPosition": "left"
+          },
+          "carousel": {
+            "autoplay": true,
+            "interval": 5,
+            "transition": "fade",
+            "showArrows": true,
+            "showDots": true,
+            "pauseOnHover": true,
+            "loop": true,
+            "height": "large",
+            "overlay": "brand",
+            "overlayOpacity": 55
+          }
         }
       },
       {

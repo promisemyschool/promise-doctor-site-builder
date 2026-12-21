@@ -7,35 +7,6 @@ import type {
 } from './types';
 import { defaultTheme, mergeTheme } from './theme';
 
-const SECTION_ALIASES: Record<string, SectionType> = {
-  hero: 'hero',
-  about: 'doctor-profile',
-  'doctor-profile': 'doctor-profile',
-  credentials: 'qualifications',
-  qualifications: 'qualifications',
-  experience: 'experience',
-  specialties: 'specialties',
-  services: 'services',
-  'hospital-affiliations': 'hospital-affiliations',
-  chambers: 'chambers',
-  appointments: 'appointment-booking',
-  'appointment-booking': 'appointment-booking',
-  testimonials: 'testimonials',
-  blog: 'blog-posts',
-  'blog-posts': 'blog-posts',
-  faq: 'faq',
-  gallery: 'gallery',
-  videos: 'videos',
-  video: 'videos',
-  'patient-guides': 'patient-guides',
-  guides: 'patient-guides',
-  education: 'patient-guides',
-  'social-platforms': 'social-platforms',
-  social: 'social-platforms',
-  contact: 'contact',
-  cta: 'cta',
-};
-
 const HERO_TO_LAYOUT: Record<string, LayoutStyle> = {
   'split-left-copy': 'split-hero',
   'full-bleed-centered': 'centered-hero',
@@ -62,9 +33,8 @@ export function isLayoutStyle(value: unknown): value is LayoutStyle {
   return typeof value === 'string' && LAYOUT_STYLES.has(value as LayoutStyle);
 }
 
-export function normalizeSectionType(type: string): SectionType | null {
-  return SECTION_ALIASES[type] || null;
-}
+export { normalizeSectionType } from './section-type';
+import { normalizeSectionType } from './section-type';
 
 export function normalizeTheme(raw: unknown): ThemeConfig {
   if (!raw || typeof raw !== 'object') return { ...defaultTheme };
@@ -79,6 +49,9 @@ export function normalizeTheme(raw: unknown): ThemeConfig {
   const layout = (t.layout as Record<string, unknown> | undefined) || {};
 
   return mergeTheme({
+    loadAnimation: t.loadAnimation as ThemeConfig['loadAnimation'],
+    revealAnimation: t.revealAnimation as ThemeConfig['revealAnimation'],
+    chrome: t.chrome as ThemeConfig['chrome'],
     primaryColor: colors.primary,
     secondaryColor: colors.secondary || colors.primary,
     accentColor: colors.accent,

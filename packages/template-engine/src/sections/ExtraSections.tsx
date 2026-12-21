@@ -5,7 +5,7 @@ import {
 } from '../validators';
 import { youtubeEmbedSrc, youtubeThumbSrc } from '../youtube';
 import { withLang } from '../href';
-import { normalizeLocale, ui, type SiteLocale } from '../i18n';
+import { normalizeLocale, pickText, ui, type SiteLocale } from '../i18n';
 import type { LinkComponent } from '../types';
 import { EmptyHint, SectionHeading, SectionShell } from './shared';
 
@@ -62,7 +62,7 @@ export function VideosSection({
       {d.channelUrl ? (
         <p style={{ marginTop: '1.1rem' }}>
           <a href={d.channelUrl} target="_blank" rel="noreferrer">
-            {copy.viewChannel}
+            {pickText(d.channelLabel, copy.viewChannel)}
           </a>
         </p>
       ) : null}
@@ -106,11 +106,11 @@ export function PatientGuidesSection({
               <p>{item.excerpt}</p>
               {Link ? (
                 <Link href={href} className="ds-guide-link">
-                  {copy.readGuide} →
+                  {pickText(d.readLabel, copy.readGuide)} →
                 </Link>
               ) : (
                 <a className="ds-guide-link" href={href}>
-                  {copy.readGuide} →
+                  {pickText(d.readLabel, copy.readGuide)} →
                 </a>
               )}
             </article>

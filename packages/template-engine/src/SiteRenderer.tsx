@@ -6,6 +6,9 @@ import type {
   SiteRenderModel,
 } from './types';
 import { themeToCssVars } from './theme';
+import { isRevealStyle, resolveReveal } from './reveal';
+import { parseSectionStyle, sectionBlockAttrs } from './section-style';
+import type { RevealAnimation } from './types';
 import { SectionRenderer } from './sections';
 import { MobileBar, SiteFooter, SiteHeader } from './SiteChrome';
 import { SiteEffects, WhatsAppWidget } from './SiteEffects';
@@ -87,6 +90,42 @@ function sectionsForPage(
     .filter((s): s is SectionConfig => !!s);
 }
 
+/** Wraps every non-hero section: per-section style options and scroll reveal. */
+function SectionBlock({
+  section,
+  reveal,
+  index,
+  children,
+}: {
+  section: SectionConfig;
+  reveal: RevealAnimation;
+  index: number;
+  children: React.ReactNode;
+}) {
+  // The hero has its own layout, load animation and carousel transitions.
+  if (section.type === 'hero') return <>{children}</>;
+  const { attrs, imageUrl, anchorId } = sectionBlockAttrs(section.data?.style);
+  const own = parseSectionStyle(section.data?.style).animation;
+  const style = own !== 'inherit' && isRevealStyle(own) ? own : reveal.style;
+  const animated = style !== 'none';
+  return (
+    <div
+      id={anchorId || undefined}
+      className={animated ? 'ds-block ds-reveal' : 'ds-block'}
+      data-reveal={animated ? style : undefined}
+      data-alt={index % 2 === 1 ? 'true' : undefined}
+      style={
+        imageUrl
+          ? ({ ['--ds-block-image' as string]: `url(${JSON.stringify(imageUrl)})` } as React.CSSProperties)
+          : undefined
+      }
+      {...attrs}
+    >
+      {children}
+    </div>
+  );
+}
+
 function contactPhone(model: SiteRenderModel): string {
   if (model.contactPhone) return model.contactPhone;
   const contact = model.sections.find((s) => s.type === 'contact');
@@ -144,6 +183,7 @@ export function SiteRenderer({
       : sectionsForPage(localized.sections, page);
   const cssVars = themeToCssVars(localized.theme);
   const phone = contactPhone(localized);
+  const reveal = resolveReveal(localized.theme.revealAnimation);
   const framed: SiteRenderModel = {
     ...localized,
     locale,
@@ -158,11 +198,15 @@ export function SiteRenderer({
       data-specialty={specialtyMediaKey(localized.specialtyName)}
       data-layout={localized.layoutStyle || 'split-hero'}
       data-load-animation={localized.theme.loadAnimation || 'none'}
+      data-reveal-duration={reveal.duration}
+      data-reveal-easing={reveal.easing || 'ease-out'}
     >
       <SiteEffects
         websiteId={localized.websiteId}
         loadAnimation={localized.theme.loadAnimation}
         replay={Boolean(localized.isPreview)}
+        reveal={reveal}
+        isPreview={Boolean(localized.isPreview)}
       />
       <SiteHeader model={framed} />
       <ScrollToSection id={standardSectionId(model.currentPath || '/')} />
@@ -209,9 +253,10 @@ export function SiteRenderer({
             {page?.content ? <div className="ds-custom-copy">{page.content}</div> : null}
           </article>
         ) : (
-          sections.map((section) => (
+          sections.map((section, index) => (
+            <SectionBlock key={section.id} section={section} reveal={reveal} index={index}>
             <SectionRenderer
-              key={section.id}
+              isPreview={localized.isPreview}
               type={section.type}
               data={section.data}
               layoutStyle={localized.layoutStyle}
@@ -225,6 +270,7 @@ export function SiteRenderer({
               mapsEnabled={localized.mapsEnabled !== false}
               mapsApiKey={localized.mapsApiKey}
             />
+            </SectionBlock>
           ))
         )}
       </main>

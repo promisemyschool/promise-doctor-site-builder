@@ -1,5 +1,6 @@
 import type {
   LayoutStyle,
+  RevealAnimation,
   TemplateDefinition,
   ThemeConfig,
 } from '../types';
@@ -456,6 +457,41 @@ const layouts: LayoutStyle[] = [
   'bold-bands',
 ];
 
+/**
+ * What each layout ships with: which hero display it opens on and how content appears on
+ * scroll. Doctors can change both in the builder; these are only the starting point.
+ * Bold-bands avoids slide reveals because its bands run edge to edge.
+ */
+export const LAYOUT_DEFAULTS: Record<
+  LayoutStyle,
+  { heroDisplay: 'portrait' | 'banner'; reveal: RevealAnimation }
+> = {
+  'split-hero': {
+    heroDisplay: 'portrait',
+    reveal: { style: 'fade-up', duration: 'normal', stagger: true, once: true, easing: 'ease-out' },
+  },
+  editorial: {
+    heroDisplay: 'portrait',
+    reveal: { style: 'fade', duration: 'normal', stagger: false, once: true, easing: 'ease-out' },
+  },
+  'centered-hero': {
+    heroDisplay: 'portrait',
+    reveal: { style: 'zoom', duration: 'normal', stagger: true, once: true, easing: 'ease-out' },
+  },
+  'overlay-hero': {
+    heroDisplay: 'banner',
+    reveal: { style: 'fade-up', duration: 'slow', stagger: true, once: true, easing: 'ease-out' },
+  },
+  minimal: {
+    heroDisplay: 'portrait',
+    reveal: { style: 'fade', duration: 'fast', stagger: false, once: true, easing: 'ease-out' },
+  },
+  'bold-bands': {
+    heroDisplay: 'portrait',
+    reveal: { style: 'fade-up', duration: 'fast', stagger: true, once: true, easing: 'ease-out' },
+  },
+};
+
 const layoutFonts: Record<
   LayoutStyle,
   { heading: string; body: string }
@@ -600,12 +636,33 @@ function buildSections(
         secondaryCtaHref: '/about',
         imageUrl: media.portrait,
         imageAlt: media.portraitAlt,
-        imageMode: 'single',
-        images: [
-          { url: media.portrait, alt: media.portraitAlt },
-          { url: media.hero, alt: media.heroAlt },
-          { url: media.clinic, alt: `${meta.label} clinic` },
+        display: LAYOUT_DEFAULTS[layoutHint].heroDisplay,
+        // Used when the doctor switches the hero to Carousel.
+        slides: [
+          { imageUrl: media.hero, alt: media.heroAlt },
+          { imageUrl: media.clinic, alt: `${meta.label} clinic` },
+          { imageUrl: media.portrait, alt: media.portraitAlt },
         ],
+        banner: {
+          imageUrl: media.hero,
+          alt: media.heroAlt,
+          height: 'large',
+          overlay: 'brand',
+          overlayOpacity: 55,
+          textPosition: 'left',
+        },
+        carousel: {
+          autoplay: true,
+          interval: 5,
+          transition: 'fade',
+          showArrows: true,
+          showDots: true,
+          pauseOnHover: true,
+          loop: true,
+          height: 'large',
+          overlay: 'brand',
+          overlayOpacity: 55,
+        },
       },
       0,
     ),
@@ -906,6 +963,7 @@ function createTemplate(
       fontHeading: fonts.heading,
       fontBody: fonts.body,
       layoutStyle,
+      revealAnimation: LAYOUT_DEFAULTS[layoutStyle].reveal,
       borderRadius:
         layoutStyle === 'editorial' || layoutStyle === 'minimal'
           ? '6px'

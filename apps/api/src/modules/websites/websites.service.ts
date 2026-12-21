@@ -9,6 +9,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
+import {
+  normalizeSectionType,
+  validateSectionData,
+  validateTheme,
+} from '@doctorsite/template-engine/server';
 import { randomBytes } from 'crypto';
 import { DataSource, Not, Repository } from 'typeorm';
 import { Website } from './entities/website.entity';
@@ -511,6 +516,7 @@ export class WebsitesService {
 
   async updateTheme(user: AuthUser, id: string, dto: UpdateThemeDto) {
     const { website } = await this.getOwnedWebsite(id, user);
+    this.assertValid(validateTheme(dto.theme), 'Invalid theme');
     website.theme = dto.theme;
     website.draftConfig = { ...(website.draftConfig ?? {}), theme: dto.theme };
     const saved = await this.websitesRepo.save(website);
@@ -816,9 +822,22 @@ export class WebsitesService {
     }
   }
 
+  /** Rejects the request with the first few problems instead of storing bad data. */
+  private assertValid(
+    result: { ok: boolean; errors: string[] },
+    message: string,
+  ) {
+    if (result.ok) return;
+    throw new BadRequestException({
+      message: `${message}: ${result.errors.slice(0, 5).join('; ')}`,
+      errors: result.errors,
+    });
+  }
+
   async updateSections(user: AuthUser, id: string, dto: UpdateSectionsDto) {
     const { website } = await this.getOwnedWebsite(id, user);
     await this.ensureMissingSections(website);
+    const pending: WebsiteSection[] = [];
     for (const item of dto.sections) {
       let section =
         item.id && isUuid(item.id)
@@ -844,9 +863,23 @@ export class WebsitesService {
       if (!section) continue;
       if (item.enabled !== undefined) section.enabled = item.enabled;
       if (item.sortOrder !== undefined) section.sortOrder = item.sortOrder;
-      if (item.data !== undefined) section.data = item.data;
-      await this.sectionsRepo.save(section);
+      if (item.data !== undefined) {
+        // A new section must have a known type; existing ones keep whatever they were stored as.
+        if (!section.id && !normalizeSectionType(section.type)) {
+          throw new BadRequestException(`Unknown section type "${section.type}"`);
+        }
+        if (normalizeSectionType(section.type)) {
+          this.assertValid(
+            validateSectionData(section.type, item.data),
+            'Invalid section data',
+          );
+        }
+        section.data = item.data;
+      }
+      pending.push(section);
     }
+    // Everything checked out: only now write, so a bad section can't leave the rest half-saved.
+    for (const section of pending) await this.sectionsRepo.save(section);
     await this.invalidateSiteCache(id);
     return this.sectionsRepo.find({
       where: { websiteId: id },

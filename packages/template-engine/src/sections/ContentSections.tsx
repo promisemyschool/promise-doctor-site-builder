@@ -19,8 +19,9 @@ import {
   SectionHeading,
   SectionShell,
 } from './shared';
-import { normalizeLocale, ui, type SiteLocale } from '../i18n';
+import { normalizeLocale, pickText, ui, type SiteLocale } from '../i18n';
 import { withLang } from '../href';
+import { isSafeMediaUrl } from '../media';
 import { chamberMapEmbedSrc, chamberMapLink, chamberMapQuery } from '../maps';
 
 export function DoctorProfileSection({
@@ -73,7 +74,7 @@ export function DoctorProfileSection({
               margin: 0,
             }}
           >
-            {copy.aboutTheDoctor}
+            {pickText(d.aboutLabel, copy.aboutTheDoctor)}
           </p>
           <h2
             style={{
@@ -102,7 +103,7 @@ export function DoctorProfileSection({
           </p>
           {d.languages?.length ? (
             <p style={{ marginTop: '1rem', color: 'var(--ds-muted)' }}>
-              {copy.languages}: {d.languages.join(', ')}
+              {pickText(d.languagesLabel, copy.languages)}: {d.languages.join(', ')}
             </p>
           ) : null}
           {d.highlights?.length ? (
@@ -393,7 +394,7 @@ export function ChambersSection({
               ) : null}
               {item.phone ? (
                 <a className="ds-soft" href={`tel:${item.phone.replace(/[^\d+]/g, '')}`}>
-                  {copy.callForSerial}: {item.phone}
+                  {pickText(d.phoneLabel, copy.callForSerial)}: {item.phone}
                 </a>
               ) : null}
               {embed ? (
@@ -407,7 +408,7 @@ export function ChambersSection({
                   />
                   {link ? (
                     <a href={link} target="_blank" rel="noreferrer">
-                      {copy.directions}
+                      {pickText(d.directionsLabel, copy.directions)}
                     </a>
                   ) : null}
                 </div>
@@ -653,8 +654,24 @@ export function GallerySection({ data }: { data: unknown }) {
 
 export function CtaSection({ data }: { data: unknown }) {
   const d = ctaSchema.parse(data ?? {});
+  const bgUrl =
+    d.ctaStyle === 'image' && isSafeMediaUrl(d.backgroundImageUrl)
+      ? d.backgroundImageUrl
+      : '';
   return (
-    <SectionShell id="cta" tone="band">
+    <SectionShell
+      id="cta"
+      tone={d.ctaStyle === 'card' ? 'surface' : 'band'}
+      style={
+        bgUrl
+          ? {
+              backgroundImage: `linear-gradient(color-mix(in srgb, var(--ds-secondary) 70%, transparent), color-mix(in srgb, var(--ds-secondary) 70%, transparent)), url(${JSON.stringify(bgUrl)})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }
+          : undefined
+      }
+    >
       <div
         style={{
           display: 'flex',

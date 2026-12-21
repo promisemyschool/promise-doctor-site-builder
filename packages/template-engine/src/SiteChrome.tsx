@@ -2,24 +2,39 @@
 
 import { useEffect, useState } from 'react';
 import type { SiteRenderModel } from './types';
-import { normalizeLocale, ui } from './i18n';
-import { homeHref, languageHref, navHref } from './href';
+import { normalizeLocale, pickText, ui, UI_COPY } from './i18n';
+import { homeHref, languageHref, navHref, safeUserHref } from './href';
 import { platformUrl } from './security';
 
-function navLabel(href: string, fallback: string, locale: 'en' | 'bn') {
-  const copy = ui(locale);
-  if (href === '/' || href === '') return copy.home;
-  if (href === '/about') return copy.about;
-  if (href === '/services') return copy.services;
-  if (href === '/contact' || href === '/chambers') return copy.clinics;
-  if (href === '/education') return copy.education;
-  return fallback;
+type NavKey = 'home' | 'about' | 'services' | 'clinics' | 'education';
+
+function navKey(href: string): NavKey | null {
+  if (href === '/' || href === '') return 'home';
+  if (href === '/about') return 'about';
+  if (href === '/services') return 'services';
+  if (href === '/contact' || href === '/chambers') return 'clinics';
+  if (href === '/education') return 'education';
+  return null;
+}
+
+/**
+ * The doctor's own page title wins. Untouched titles (empty, or still the
+ * English default) get the built-in word for the visitor's language.
+ */
+function navLabel(href: string, label: string, locale: 'en' | 'bn') {
+  const key = navKey(href);
+  const own = (label || '').trim();
+  if (!key) return own || href;
+  const defaults: string[] = [UI_COPY.en[key], UI_COPY.bn[key]];
+  if (own && !defaults.includes(own)) return own;
+  return ui(locale)[key];
 }
 
 export function SiteHeader({ model }: { model: SiteRenderModel }) {
   const locale = normalizeLocale(model.locale);
   const copy = ui(locale);
   const [open, setOpen] = useState(false);
+  const chrome = model.theme?.chrome ?? {};
   const nav = model.nav?.length
     ? model.nav
     : model.pages.map((p) => ({
@@ -82,9 +97,17 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
               {copy.languageEn}
             </a>
           </div>
-          <a href={navHref('/appointment', locale, linkContext)} className="ds-btn">
-            {copy.book}
-          </a>
+          {chrome.showHeaderCta !== false ? (
+            <a
+              href={
+                safeUserHref(chrome.headerCtaHref) ||
+                navHref('/appointment', locale, linkContext)
+              }
+              className="ds-btn"
+            >
+              {pickText(chrome.headerCtaLabel, copy.book)}
+            </a>
+          ) : null}
           <button
             type="button"
             className="ds-toggle"
@@ -103,6 +126,22 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
   );
 }
 
+function socialLinks(sections: SiteRenderModel['sections']) {
+  const items = sections.find((s) => s.type === 'social-platforms' && s.enabled)?.data
+    ?.items;
+  if (!Array.isArray(items)) return [];
+  return items
+    .map((raw) => {
+      const item = raw as { platform?: string; url?: string; label?: string };
+      const url = typeof item.url === 'string' ? item.url.trim() : '';
+      return {
+        url,
+        label: (item.label || item.platform || url).toString(),
+      };
+    })
+    .filter((link) => /^https?:\/\//i.test(link.url));
+}
+
 export function SiteFooter({
   model,
   phone,
@@ -112,14 +151,27 @@ export function SiteFooter({
 }) {
   const locale = normalizeLocale(model.locale);
   const copy = ui(locale);
+  const chrome = model.theme?.chrome ?? {};
+  const social = chrome.showFooterSocial
+    ? socialLinks(model.sections)
+    : [];
   return (
     <footer className="ds-footer">
       <div className="ds-wrap ds-split">
         <div>
           <strong>{model.doctorName || model.name}</strong>
           <p style={{ margin: '0.35rem 0 0', color: 'var(--ds-muted)' }}>
-            {model.professionalTitle || model.specialtyName}
+            {pickText(chrome.footerText, model.professionalTitle || model.specialtyName || '')}
           </p>
+          {social.length ? (
+            <p className="ds-footer-social" style={{ margin: '0.6rem 0 0', display: 'flex', flexWrap: 'wrap', gap: '0.9rem' }}>
+              {social.map((link) => (
+                <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ds-primary)' }}>
+                  {link.label}
+                </a>
+              ))}
+            </p>
+          ) : null}
         </div>
         {phone ? (
           <a className="ds-more" href={`tel:${phone.replace(/[^\d+]/g, '')}`}>
@@ -147,7 +199,7 @@ export function SiteFooter({
             color: 'var(--ds-muted)',
           }}
         >
-          {copy.medicalDisclaimer}
+          {pickText(chrome.footerDisclaimer, copy.medicalDisclaimer)}
         </p>
       </div>
     </footer>

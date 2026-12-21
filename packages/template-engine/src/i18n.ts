@@ -10,6 +10,11 @@ export const UI_COPY = {
     book: 'Request appointment',
     call: 'Call for serial',
     viewClinics: 'View clinics',
+    heroCarousel: 'Featured highlights',
+    previousSlide: 'Previous slide',
+    nextSlide: 'Next slide',
+    pauseSlides: 'Pause slideshow',
+    playSlides: 'Play slideshow',
     languageBn: 'বাংলা',
     languageEn: 'EN',
     menu: 'Menu',
@@ -79,6 +84,11 @@ export const UI_COPY = {
     book: 'অ্যাপয়েন্টমেন্ট নিন',
     call: 'সিরিয়ালের জন্য কল',
     viewClinics: 'চেম্বার দেখুন',
+    heroCarousel: 'বিশেষ হাইলাইট',
+    previousSlide: 'আগের স্লাইড',
+    nextSlide: 'পরের স্লাইড',
+    pauseSlides: 'স্লাইডশো থামান',
+    playSlides: 'স্লাইডশো চালু করুন',
     languageBn: 'বাংলা',
     languageEn: 'EN',
     menu: 'মেনু',
@@ -146,4 +156,10 @@ export function normalizeLocale(value?: string | null): SiteLocale {
 
 export function ui(locale: SiteLocale) {
   return UI_COPY[locale];
+}
+
+/** A doctor-written label wins; an empty one falls back to the built-in, translated copy. */
+export function pickText(value: unknown, fallback: string): string {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return text || fallback;
 }

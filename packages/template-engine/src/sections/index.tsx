@@ -41,6 +41,7 @@ export function SectionRenderer({
   demoSlug,
   mapsEnabled,
   mapsApiKey,
+  isPreview,
 }: {
   type: SectionType | string;
   data: unknown;
@@ -54,6 +55,7 @@ export function SectionRenderer({
   demoSlug?: string | null;
   mapsEnabled?: boolean;
   mapsApiKey?: string | null;
+  isPreview?: boolean;
 }) {
   const mapped = normalizeSectionType(String(type));
   if (!mapped) return null;
@@ -68,6 +70,7 @@ export function SectionRenderer({
           specialty={specialty}
           locale={locale}
           demoSlug={demoSlug}
+          isPreview={isPreview}
         />
       );
     case 'doctor-profile':

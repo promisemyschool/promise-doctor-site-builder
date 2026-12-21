@@ -14,11 +14,15 @@ import {
   mergeTheme,
   normalizeLocale,
   normalizeTheme,
+  resolveReveal,
+  isLocalizedText,
+  setLocalized,
   type SectionConfig,
   type SiteRenderModel,
   type ThemeConfig,
 } from '@doctorsite/template-engine';
 import { apiFetch } from '@/lib/api';
+import { errorMessage, useFeedback } from '@/components/feedback';
 import {
   listTemplatesClient,
   listWebsitesClient,
@@ -197,7 +201,9 @@ function sectionsForPage(sections: SectionConfig[], page: BuilderPage | null) {
 
 export default function WebsiteBuilderPage() {
   const qc = useQueryClient();
+  const feedback = useFeedback();
   const searchParams = useSearchParams();
+  const requestedPageId = searchParams.get('page');
   const previewLocale = normalizeLocale(searchParams.get('lang'));
   const [sections, setSections] = useState<SectionConfig[]>([]);
   const [pages, setPages] = useState<BuilderPage[]>([]);
@@ -218,6 +224,7 @@ export default function WebsiteBuilderPage() {
   const [dragId, setDragId] = useState<string | null>(null);
   const [pageError, setPageError] = useState('');
   const [siteName, setSiteName] = useState('');
+  const [chromeLang, setChromeLang] = useState<'en' | 'bn'>('en');
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [viewport, setViewport] = useState<Viewport>('desktop');
@@ -257,12 +264,22 @@ export default function WebsiteBuilderPage() {
           pages?: Record<string, unknown>[];
         }
       >(`/websites/${websiteId}`);
+      // Independent requests: run together instead of one after another.
+      const [secRes, pgRes, mediaRes, chamberRes] = await Promise.allSettled([
+        apiFetch<unknown[]>(`/websites/${websiteId}/sections`),
+        apiFetch<Record<string, unknown>[]>(`/websites/${websiteId}/pages`),
+        apiFetch<MediaItem[]>(`/websites/${websiteId}/media`),
+        apiFetch<BuilderChamber[]>('/chambers'),
+      ]);
+      const loadWarnings: string[] = [];
+      const reason = (r: PromiseRejectedResult) =>
+        r.reason instanceof Error ? r.reason.message : 'request failed';
+
       let sectionList = mapWebsiteSections(website.sections);
-      try {
-        const sec = await apiFetch<unknown[]>(`/websites/${websiteId}/sections`);
-        sectionList = mapWebsiteSections(sec);
-      } catch {
-        /* keep website.sections */
+      if (secRes.status === 'fulfilled') {
+        sectionList = mapWebsiteSections(secRes.value);
+      } else {
+        loadWarnings.push(`Sections could not be refreshed (${reason(secRes)}); showing the last saved copy.`);
       }
       if (!sectionList.length && website.templateId) {
         sectionList = getTemplate(website.templateId)?.defaultSections || [];
@@ -276,34 +293,26 @@ export default function WebsiteBuilderPage() {
             asPage(page as Record<string, unknown>, index),
           )
         : [];
-      try {
-        const pg = await apiFetch<Record<string, unknown>[]>(
-          `/websites/${websiteId}/pages`,
-        );
-        pageList = pg.map((page, index) =>
+      if (pgRes.status === 'fulfilled') {
+        pageList = pgRes.value.map((page, index) =>
           asPage(page as Record<string, unknown>, index),
         );
-      } catch {
-        /* keep website.pages */
+      } else {
+        loadWarnings.push(`Pages could not be refreshed (${reason(pgRes)}).`);
       }
       let media: MediaItem[] = [];
-      try {
-        media = await apiFetch<MediaItem[]>(`/websites/${websiteId}/media`);
-      } catch {
-        media = [];
-      }
+      if (mediaRes.status === 'fulfilled') media = mediaRes.value;
+      else loadWarnings.push(`Your image library could not be loaded (${reason(mediaRes)}).`);
       let chamberList: BuilderChamber[] = [];
-      try {
-        chamberList = await apiFetch<BuilderChamber[]>('/chambers');
-      } catch {
-        chamberList = [];
-      }
+      if (chamberRes.status === 'fulfilled') chamberList = chamberRes.value;
+      else loadWarnings.push(`Your chambers could not be loaded (${reason(chamberRes)}); the booking bar may be empty.`);
       return {
         website,
         sections: sectionList,
         pages: pageList,
         media,
         chambers: chamberList,
+        loadWarnings,
       };
     },
   });
@@ -335,10 +344,14 @@ export default function WebsiteBuilderPage() {
       faviconUrl: detailQuery.data.website.settings?.faviconUrl || '',
     });
     setChambers(detailQuery.data.chambers || []);
-    setSelectedPageId(nextPages[0]?.id || null);
+    setSelectedPageId(
+      nextPages.find((p) => p.id === requestedPageId)?.id ||
+        nextPages[0]?.id ||
+        null,
+    );
     setSelectedId(nextSections[0]?.id || null);
     setDirty(false);
-  }, [detailQuery.data]);
+  }, [detailQuery.data, requestedPageId]);
 
   const selectedPage = pages.find((page) => page.id === selectedPageId) || pages[0] || null;
   const customPage = isCustomPage(selectedPage);
@@ -535,7 +548,9 @@ export default function WebsiteBuilderPage() {
     onSuccess: () => {
       setDirty(false);
       qc.invalidateQueries({ queryKey: ['website', websiteId] });
+      feedback.success('Draft saved.');
     },
+    onError: (e) => feedback.error(`Could not save: ${errorMessage(e)}`),
   });
 
   const createPageMutation = useMutation({
@@ -568,6 +583,7 @@ export default function WebsiteBuilderPage() {
       setNewPageTitle('');
       setNewPageSlug('');
       setPageError('');
+      feedback.success('Page added.');
     },
     onError: (error) => {
       setPageError(error instanceof Error ? error.message : 'Could not create page');
@@ -588,7 +604,9 @@ export default function WebsiteBuilderPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['websites'] });
       qc.invalidateQueries({ queryKey: ['website', websiteId] });
+      feedback.success('Your site is published.');
     },
+    onError: (e) => feedback.error(`Could not publish: ${errorMessage(e)}`),
   });
 
   const applyTemplateMutation = useMutation({
@@ -604,8 +622,37 @@ export default function WebsiteBuilderPage() {
       setDirty(false);
       qc.invalidateQueries({ queryKey: ['website', websiteId] });
       qc.invalidateQueries({ queryKey: ['websites'] });
+      feedback.success('Template applied.');
     },
+    onError: (e) => feedback.error(`Could not apply template: ${errorMessage(e)}`),
   });
+
+  // Warn before losing unsaved edits: tab close/refresh and in-app links.
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const anchor = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname) return;
+      if (!window.confirm('You have unsaved changes in the builder. Leave without saving?')) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      document.removeEventListener('click', onClick, true);
+    };
+  }, [dirty]);
 
   function reorderVisibleSections(fromId: string, toId: string) {
     if (fromId === toId) return;
@@ -652,7 +699,12 @@ export default function WebsiteBuilderPage() {
   }
 
   if (websitesQuery.isLoading || detailQuery.isLoading) {
-    return <LoadingBlock rows={5} />;
+    return (
+      <div className="space-y-4">
+        <p className="text-sm text-slate-600">Loading your website…</p>
+        <LoadingBlock rows={5} />
+      </div>
+    );
   }
 
   if (!websiteId) {
@@ -729,6 +781,14 @@ export default function WebsiteBuilderPage() {
           )}
         </div>
       </div>
+
+      {detailQuery.data?.loadWarnings?.length ? (
+        <div className="border-b border-amber-100 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+          {detailQuery.data.loadWarnings.map((w) => (
+            <p key={w}>{w}</p>
+          ))}
+        </div>
+      ) : null}
 
       {(saveMutation.isError ||
         publishMutation.isError ||
@@ -830,7 +890,7 @@ export default function WebsiteBuilderPage() {
 
         <div className="overflow-auto bg-slate-100 p-4">
           <div
-            className="mx-auto overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all"
+            className="mx-auto overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all [transform:translateZ(0)]"
             style={{ width: widths[viewport], maxWidth: '100%' }}
           >
             <SiteRenderer model={previewModel} />
@@ -1153,6 +1213,155 @@ export default function WebsiteBuilderPage() {
                 <option value="scale">Scale in</option>
               </select>
             </div>
+            <p className="pt-2 text-sm font-medium text-slate-800">Layout and shape</p>
+            <div>
+              <Label className="mb-1 block text-xs">Hero layout style</Label>
+              <select
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                value={theme.layoutStyle || previewModel.layoutStyle}
+                onChange={(e) => {
+                  if (
+                    !window.confirm(
+                      'Changing the layout restyles the hero and section spacing across the whole site. Continue?',
+                    )
+                  )
+                    return;
+                  setTheme((t) => ({ ...t, layoutStyle: e.target.value as ThemeConfig['layoutStyle'] }));
+                  setDirty(true);
+                }}
+              >
+                <option value="split-hero">Split (text + portrait)</option>
+                <option value="centered-hero">Centered</option>
+                <option value="editorial">Editorial</option>
+                <option value="overlay-hero">Overlay (full-width image)</option>
+                <option value="minimal">Minimal</option>
+                <option value="bold-bands">Bold bands</option>
+              </select>
+            </div>
+            <div>
+              <Label className="mb-1 block text-xs">Corner roundness</Label>
+              <select
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                value={theme.borderRadius || previewModel.theme.borderRadius || '16px'}
+                onChange={(e) => {
+                  setTheme((t) => ({ ...t, borderRadius: e.target.value }));
+                  setDirty(true);
+                }}
+              >
+                <option value="0px">Square</option>
+                <option value="6px">Slight</option>
+                <option value="12px">Soft</option>
+                <option value="16px">Rounded</option>
+                <option value="24px">Very rounded</option>
+              </select>
+            </div>
+            <p className="pt-2 text-sm font-medium text-slate-800">Header and footer</p>
+            {(() => {
+              const chrome = theme.chrome ?? previewModel.theme.chrome ?? {};
+              const set = (patch: Partial<NonNullable<ThemeConfig['chrome']>>) => {
+                setTheme((t) => ({ ...t, chrome: { ...(t.chrome ?? previewModel.theme.chrome ?? {}), ...patch } }));
+                setDirty(true);
+              };
+              const chromeText = (v: unknown) =>
+                isLocalizedText(v) ? (chromeLang === 'bn' ? v.bn ?? '' : v.en) : chromeLang === 'bn' ? '' : String(v ?? '');
+              return (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-xs text-slate-600">
+                    Text language
+                    <span className="inline-flex overflow-hidden rounded-md border border-slate-200">
+                      {(['en', 'bn'] as const).map((l) => (
+                        <button key={l} type="button" aria-pressed={chromeLang === l} onClick={() => setChromeLang(l)} className={`px-2 py-0.5 ${chromeLang === l ? 'bg-teal-700 text-white' : 'bg-white'}`}>
+                          {l === 'en' ? 'EN' : 'বাংলা'}
+                        </button>
+                      ))}
+                    </span>
+                  </div>
+                  <label className="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" checked={chrome.showHeaderCta !== false} onChange={(e) => set({ showHeaderCta: e.target.checked })} />
+                    Show header button
+                  </label>
+                  <div>
+                    <Label className="mb-1 block text-xs">Header button text</Label>
+                    <Input value={chromeText(chrome.headerCtaLabel)} placeholder="Request appointment" onChange={(e) => set({ headerCtaLabel: setLocalized(chrome.headerCtaLabel, chromeLang, e.target.value) })} />
+                  </div>
+                  <div>
+                    <Label className="mb-1 block text-xs">Header button link</Label>
+                    <Input value={chrome.headerCtaHref ?? ''} placeholder="#appointment or a full link" onChange={(e) => set({ headerCtaHref: e.target.value })} />
+                  </div>
+                  <div>
+                    <Label className="mb-1 block text-xs">Footer tagline</Label>
+                    <Input value={chromeText(chrome.footerText)} placeholder="Defaults to the doctor's title" onChange={(e) => set({ footerText: setLocalized(chrome.footerText, chromeLang, e.target.value) })} />
+                  </div>
+                  <div>
+                    <Label className="mb-1 block text-xs">Footer disclaimer</Label>
+                    <Textarea rows={3} value={chromeText(chrome.footerDisclaimer)} placeholder="Empty uses the standard medical disclaimer" onChange={(e) => set({ footerDisclaimer: setLocalized(chrome.footerDisclaimer, chromeLang, e.target.value) })} />
+                  </div>
+                  <label className="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" checked={Boolean(chrome.showFooterSocial)} onChange={(e) => set({ showFooterSocial: e.target.checked })} />
+                    Show social links in the footer
+                  </label>
+                  <p className="text-xs text-slate-500">
+                    Menu names come from each page&apos;s title. &ldquo;Powered by Doctor Pages&rdquo; is set by the platform.
+                  </p>
+                </div>
+              );
+            })()}
+            <p className="pt-2 text-sm font-medium text-slate-800">Scroll animation</p>
+            {(() => {
+              const current = resolveReveal(
+                theme.revealAnimation ?? previewModel.theme.revealAnimation,
+              );
+              const set = (patch: Partial<typeof current>) => {
+                setTheme((t) => ({
+                  ...t,
+                  revealAnimation: { ...resolveReveal(t.revealAnimation ?? previewModel.theme.revealAnimation), ...patch },
+                }));
+                setDirty(true);
+              };
+              return (
+                <div className="space-y-2">
+                  <select
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                    value={current.style}
+                    onChange={(e) => set({ style: e.target.value as typeof current.style })}
+                  >
+                    <option value="none">None</option>
+                    <option value="fade">Fade in</option>
+                    <option value="fade-up">Fade up</option>
+                    <option value="fade-down">Fade down</option>
+                    <option value="slide-left">Slide from right</option>
+                    <option value="slide-right">Slide from left</option>
+                    <option value="zoom">Zoom in</option>
+                    <option value="blur">Blur in</option>
+                  </select>
+                  <select
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                    value={current.duration}
+                    onChange={(e) => set({ duration: e.target.value as typeof current.duration })}
+                  >
+                    <option value="fast">Fast (0.3s)</option>
+                    <option value="normal">Normal (0.6s)</option>
+                    <option value="slow">Slow (0.9s)</option>
+                  </select>
+                  <select
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                    value={current.easing || 'ease-out'}
+                    onChange={(e) => set({ easing: e.target.value as 'ease-out' | 'spring' })}
+                  >
+                    <option value="ease-out">Smooth</option>
+                    <option value="spring">Springy</option>
+                  </select>
+                  <label className="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" checked={current.stagger} onChange={(e) => set({ stagger: e.target.checked })} />
+                    Cards appear one after another
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" checked={current.once} onChange={(e) => set({ once: e.target.checked })} />
+                    Play once
+                  </label>
+                </div>
+              );
+            })()}
             <p className="pt-2 text-sm font-medium text-slate-800">Fonts</p>
             <div>
               <Label className="mb-1 block text-xs">Heading</Label>
@@ -1253,6 +1462,8 @@ export default function WebsiteBuilderPage() {
           ) : (
             <SectionEditor
               section={selected}
+              layoutStyle={previewModel.layoutStyle}
+              pagePaths={pages.map((page) => page.slug)}
               uploading={uploadMutation.isPending}
               onUpload={uploadImage}
               onChange={(data) => {

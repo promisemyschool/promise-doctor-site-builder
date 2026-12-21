@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { normalizeLocale, ui } from './i18n';
+import type { RevealAnimation } from './types';
 
 function whatsappHref(number: string) {
   const digits = number.replace(/\D/g, '');
@@ -13,11 +14,93 @@ export function SiteEffects({
   websiteId,
   loadAnimation,
   replay,
+  reveal,
+  isPreview,
 }: {
   websiteId: string;
   loadAnimation?: string | null;
   replay?: boolean;
+  reveal?: RevealAnimation;
+  isPreview?: boolean;
 }) {
+  const revealKey = reveal
+    ? `${reveal.style}|${reveal.duration}|${reveal.stagger}|${reveal.once}|${reveal.easing}`
+    : '';
+  const stagger = reveal?.stagger ?? true;
+  const once = reveal?.once ?? true;
+
+  useEffect(() => {
+    const root = document.querySelector('.ds-site-root');
+    if (!(root instanceof HTMLElement)) return;
+    const blocks = Array.from(root.querySelectorAll<HTMLElement>('.ds-reveal'));
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !blocks.length || typeof IntersectionObserver === 'undefined') {
+      root.classList.remove('ds-js');
+      blocks.forEach((el) => el.classList.add('is-revealed'));
+      return;
+    }
+
+    // In the builder the preview scrolls inside its own container.
+    let scroller: HTMLElement | null = null;
+    if (isPreview) {
+      let node = root.parentElement;
+      while (node) {
+        const overflow = getComputedStyle(node).overflowY;
+        if (overflow === 'auto' || overflow === 'scroll') {
+          scroller = node;
+          break;
+        }
+        node = node.parentElement;
+      }
+    }
+
+    const itemSelector =
+      '.ds-grid > *, .ds-gallery-item, .ds-video-grid > *, .ds-guide-grid > *, .ds-social-grid > *';
+    blocks.forEach((block) => {
+      block.classList.remove('is-revealed');
+      const items = stagger ? Array.from(block.querySelectorAll<HTMLElement>(itemSelector)) : [];
+      if (items.length > 1) {
+        block.dataset.split = '';
+        items.forEach((item, i) => {
+          item.setAttribute('data-reveal-item', '');
+          item.style.setProperty('--ds-reveal-delay', `${Math.min(i * 80, 400)}ms`);
+        });
+      } else {
+        delete block.dataset.split;
+      }
+    });
+
+    // Anything already on screen shows at once instead of flashing hidden.
+    const viewport = scroller ? scroller.getBoundingClientRect() : null;
+    const top = viewport ? viewport.top : 0;
+    const bottom = viewport ? viewport.bottom : window.innerHeight;
+    blocks.forEach((block) => {
+      const rect = block.getBoundingClientRect();
+      if (rect.top < bottom && rect.bottom > top) block.classList.add('is-revealed');
+    });
+    root.classList.add('ds-js');
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const el = entry.target as HTMLElement;
+          if (entry.isIntersecting) {
+            el.classList.add('is-revealed');
+            if (once) observer.unobserve(el);
+          } else if (!once) {
+            el.classList.remove('is-revealed');
+          }
+        });
+      },
+      { root: scroller, threshold: 0.15, rootMargin: '0px 0px -10% 0px' },
+    );
+    blocks.forEach((block) => observer.observe(block));
+    return () => {
+      observer.disconnect();
+      root.classList.remove('ds-js');
+    };
+  }, [revealKey, stagger, once, isPreview, websiteId]);
+
   useEffect(() => {
     const root = document.querySelector('.ds-site-root');
     if (!(root instanceof HTMLElement)) return;

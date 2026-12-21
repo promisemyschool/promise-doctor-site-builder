@@ -38,6 +38,13 @@ export const mazharReferenceTemplate: TemplateDefinition = (() => {
       fontBody: 'Source Sans 3',
       borderRadius: '18px',
       layoutStyle: 'split-hero',
+      revealAnimation: {
+        style: 'fade-up',
+        duration: 'normal',
+        stagger: true,
+        once: true,
+        easing: 'ease-out',
+      },
     },
     defaultPages: pages,
     defaultSections: [
@@ -61,11 +68,11 @@ export const mazharReferenceTemplate: TemplateDefinition = (() => {
           secondaryCtaHref: '/about',
           imageUrl: media.portrait,
           imageAlt: 'Dr. Kazi Mazharul Islam',
-          imageMode: 'carousel',
-          images: [
-            { url: media.portrait, alt: 'Dr. Kazi Mazharul Islam' },
-            { url: media.hero, alt: 'Hepatobiliary surgical care' },
-            { url: media.clinic, alt: 'Chamber consultation' },
+          display: 'carousel',
+          slides: [
+            { imageUrl: media.portrait, alt: 'Dr. Kazi Mazharul Islam' },
+            { imageUrl: media.hero, alt: 'Hepatobiliary surgical care' },
+            { imageUrl: media.clinic, alt: 'Chamber consultation' },
           ],
         },
         0,

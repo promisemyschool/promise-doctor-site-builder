@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { appointmentBookingSchema, contactSchema } from '../validators';
-import { normalizeLocale, ui, type SiteLocale } from '../i18n';
+import { normalizeLocale, pickText, ui, type SiteLocale } from '../i18n';
 import { isSafeEmbedUrl } from '../localize';
 import { SectionHeading, SectionShell } from './shared';
 import {
@@ -143,7 +143,7 @@ export function AppointmentBookingSection({
       >
         {chambers.length > 0 ? (
           <label style={{ display: 'grid', gap: '0.35rem' }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.chamber}</span>
+            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.chamberLabel, copy.chamber)}</span>
             <select
               value={chamberId}
               onChange={(e) => setChamberId(e.target.value)}
@@ -164,7 +164,7 @@ export function AppointmentBookingSection({
           </label>
         ) : null}
         <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.fullName}</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.nameLabel, copy.fullName)}</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -172,7 +172,7 @@ export function AppointmentBookingSection({
           />
         </label>
         <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.phone}</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.phoneLabel, copy.phone)}</span>
           <input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -180,7 +180,7 @@ export function AppointmentBookingSection({
           />
         </label>
         <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.date}</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.dateLabel, copy.date)}</span>
           <input
             type="date"
             value={date}
@@ -189,7 +189,7 @@ export function AppointmentBookingSection({
           />
         </label>
         <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.time}</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.timeLabel, copy.time)}</span>
           <select
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
@@ -204,7 +204,7 @@ export function AppointmentBookingSection({
           </select>
         </label>
         <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.notes}</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.notesLabel, copy.notes)}</span>
           <textarea
             rows={3}
             value={notes}
@@ -220,8 +220,8 @@ export function AppointmentBookingSection({
         <ConsentCheckbox
           checked={consent}
           onChange={setConsent}
-          label={copy.consentLabel}
-          linkText={copy.privacyNotice}
+          label={pickText(d.consentLabel, copy.consentLabel)}
+          linkText={pickText(d.privacyLinkText, copy.privacyNotice)}
         />
         <CaptchaWidget onToken={setCaptcha} resetKey={captchaReset} />
         <button
@@ -296,7 +296,7 @@ export function ContactSection({
         body: JSON.stringify({ name, email: email || undefined, phone: phone || undefined, message }),
       });
       if (!res.ok) throw new Error(copy.contactFailed);
-      setStatus(copy.contactThanks);
+      setStatus(pickText(d.successMessage, copy.contactThanks));
       setName('');
       setEmail('');
       setPhone('');
@@ -338,11 +338,11 @@ export function ContactSection({
             <p style={{ margin: 0, color: 'var(--ds-muted)' }}>{d.hours}</p>
           ) : null}
           <form onSubmit={onSubmit} style={{ display: 'grid', gap: '0.6rem', marginTop: '0.5rem' }}>
-            <input placeholder={copy.yourName} value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
-            <input placeholder={copy.email} value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
-            <input placeholder={copy.phone} value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} />
+            <input placeholder={pickText(d.namePlaceholder, copy.yourName)} value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
+            <input placeholder={pickText(d.emailPlaceholder, copy.email)} value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
+            <input placeholder={pickText(d.phonePlaceholder, copy.phone)} value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} />
             <textarea
-              placeholder={copy.message}
+              placeholder={pickText(d.messagePlaceholder, copy.message)}
               rows={4}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -366,8 +366,8 @@ export function ContactSection({
             <ConsentCheckbox
               checked={consent}
               onChange={setConsent}
-              label={copy.consentLabel}
-              linkText={copy.privacyNotice}
+              label={pickText(d.consentLabel, copy.consentLabel)}
+              linkText={pickText(d.privacyLinkText, copy.privacyNotice)}
             />
             <CaptchaWidget onToken={setCaptcha} resetKey={captchaReset} />
             <button
@@ -382,7 +382,7 @@ export function ContactSection({
                 cursor: 'pointer',
               }}
             >
-              {copy.sendMessage}
+              {pickText(d.submitLabel, copy.sendMessage)}
             </button>
             {status ? (
               <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ds-muted)' }}>{status}</p>

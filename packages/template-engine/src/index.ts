@@ -16,3 +16,8 @@ export * from './maps';
 export * from './youtube';
 export * from './ensure-sections';
 export * from './security';
+export * from './reveal';
+export * from './hero-model';
+export * from './section-fields';
+export * from './localized-text';
+export * from './section-style';

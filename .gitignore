@@ -17,3 +17,4 @@ config.bat
 # Local secrets: never commit
 .env
 **/.env
+dist-server
