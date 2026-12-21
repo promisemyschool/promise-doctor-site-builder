@@ -12,7 +12,7 @@
  * ~/.node_modules backdoor folder.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, relative, basename, extname } from 'node:path';
 
@@ -55,15 +55,32 @@ const problems = [];
 const add = (file, line, why, sample = '') =>
   problems.push({ file, line, why, sample: sample.trim().slice(0, 120) });
 
+/** Every file under ROOT except ignored folders (used where git is unavailable, e.g. servers). */
+function walk(dir = ROOT, out = []) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const abs = join(dir, entry.name);
+    const rel = relative(ROOT, abs);
+    if (entry.isDirectory()) {
+      if (!SKIP_DIRS.test(rel + '/') && rel !== 'apps/api/uploads') walk(abs, out);
+    } else if (entry.isFile() && !/^\.env/.test(entry.name)) {
+      out.push(rel);
+    }
+  }
+  return out;
+}
+
 function listFiles() {
-  const git = (args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const git = (args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean);
   try {
     return STAGED
       ? git(['diff', '--cached', '--name-only', '--diff-filter=ACMR'])
       : git(['ls-files', '--cached', '--others', '--exclude-standard']);
   } catch {
-    console.error('scan: could not list files with git');
-    process.exit(2);
+    if (STAGED) {
+      console.error('scan: --staged needs git');
+      process.exit(2);
+    }
+    return walk();
   }
 }
 
