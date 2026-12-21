@@ -5,8 +5,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { InjectQueue } from '@nestjs/bullmq';
-import { Queue } from 'bullmq';
 import { DataSource, In, Not, Repository } from 'typeorm';
 import { Appointment } from './entities/appointment.entity';
 import { AppointmentStatusHistory } from './entities/appointment-status-history.entity';
@@ -16,21 +14,29 @@ import { ChamberSchedule } from '../chambers/entities/chamber-schedule.entity';
 import { Website } from '../websites/entities/website.entity';
 import { TenantContextService } from '../../common/services/tenant-context.service';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
-import { QUEUE_EMAIL } from '../queues/queues.constants';
-import type { EmailJobPayload } from '../queues/email.processor';
+import {
+  AppointmentEvent,
+  NotificationsService,
+} from '../queues/notifications.service';
 import {
   CreatePublicAppointmentDto,
   RescheduleAppointmentDto,
 } from './dto/appointment.dto';
 import { WebsiteStatus } from '../websites/entities/website-status.enum';
 
+const STATUS_EVENTS: Partial<Record<AppointmentStatus, AppointmentEvent>> = {
+  [AppointmentStatus.ACCEPTED]: 'accepted',
+  [AppointmentStatus.REJECTED]: 'rejected',
+  [AppointmentStatus.CANCELLED]: 'cancelled',
+  [AppointmentStatus.RESCHEDULED]: 'rescheduled',
+};
+
 @Injectable()
 export class AppointmentsService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly tenantContext: TenantContextService,
-    @InjectQueue(QUEUE_EMAIL)
-    private readonly emailQueue: Queue<EmailJobPayload>,
+    private readonly notifications: NotificationsService,
     @InjectRepository(Appointment)
     private readonly appointmentsRepo: Repository<Appointment>,
     @InjectRepository(Chamber)
@@ -128,12 +134,11 @@ export class AppointmentsService {
 
     const startTime = this.normalizeTime(dto.startTime);
 
-    return this.dataSource.transaction(async (manager) => {
+    const created = await this.dataSource.transaction(async (manager) => {
       // Lock chamber row to serialize bookings
-      await manager.query(
-        `SELECT id FROM chambers WHERE id = $1 FOR UPDATE`,
-        [dto.chamberId],
-      );
+      await manager.query(`SELECT id FROM chambers WHERE id = $1 FOR UPDATE`, [
+        dto.chamberId,
+      ]);
 
       const chamber = await manager.findOne(Chamber, {
         where: {
@@ -155,10 +160,7 @@ export class AppointmentsService {
         .andWhere('a.scheduled_date = :date', { date: dto.scheduledDate })
         .andWhere('a.start_time = :startTime', { startTime })
         .andWhere('a.status NOT IN (:...excluded)', {
-          excluded: [
-            AppointmentStatus.CANCELLED,
-            AppointmentStatus.REJECTED,
-          ],
+          excluded: [AppointmentStatus.CANCELLED, AppointmentStatus.REJECTED],
         })
         .getOne();
 
@@ -198,17 +200,12 @@ export class AppointmentsService {
         }),
       );
 
-      if (dto.patientEmail) {
-        await this.emailQueue.add('appointment-created', {
-          to: dto.patientEmail,
-          subject: 'Appointment request received',
-          body: `Your appointment request for ${dto.scheduledDate} at ${startTime} has been received.`,
-          meta: { appointmentId: appointment.id },
-        });
-      }
-
       return appointment;
     });
+
+    // Queue after commit so jobs never reference a rolled-back booking.
+    await this.notifications.appointmentEvent(created.id, 'created');
+    return created;
   }
 
   private async transition(
@@ -219,7 +216,7 @@ export class AppointmentsService {
     patch?: Partial<Appointment>,
   ) {
     const ctx = await this.tenantContext.requireDoctorTenant(user);
-    return this.dataSource.transaction(async (manager) => {
+    const updated = await this.dataSource.transaction(async (manager) => {
       const appointment = await manager.findOne(Appointment, {
         where: { id, tenantId: ctx.tenantId },
       });
@@ -242,6 +239,10 @@ export class AppointmentsService {
 
       return appointment;
     });
+
+    const event = STATUS_EVENTS[toStatus];
+    if (event) await this.notifications.appointmentEvent(updated.id, event);
+    return updated;
   }
 
   accept(user: AuthUser, id: string, note?: string) {
@@ -256,11 +257,7 @@ export class AppointmentsService {
     return this.transition(user, id, AppointmentStatus.CANCELLED, note);
   }
 
-  async reschedule(
-    user: AuthUser,
-    id: string,
-    dto: RescheduleAppointmentDto,
-  ) {
+  async reschedule(user: AuthUser, id: string, dto: RescheduleAppointmentDto) {
     const startTime = this.normalizeTime(dto.startTime);
     const ctx = await this.tenantContext.requireDoctorTenant(user);
     const existing = await this.appointmentsRepo.findOne({
@@ -274,16 +271,10 @@ export class AppointmentsService {
       existing.chamber?.appointmentDurationMinutes || 30,
     );
 
-    return this.transition(
-      user,
-      id,
-      AppointmentStatus.RESCHEDULED,
-      dto.note,
-      {
-        scheduledDate: dto.scheduledDate,
-        startTime,
-        endTime,
-      },
-    );
+    return this.transition(user, id, AppointmentStatus.RESCHEDULED, dto.note, {
+      scheduledDate: dto.scheduledDate,
+      startTime,
+      endTime,
+    });
   }
 }

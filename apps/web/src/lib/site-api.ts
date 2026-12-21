@@ -72,6 +72,8 @@ export type WebsiteDetail = WebsiteSummary & {
 export type PublicSiteResolve = {
   website: WebsiteDetail & {
     publishedConfig?: unknown;
+    /** Verified custom domain with active SSL; null when the subdomain is canonical. */
+    primaryHost?: string | null;
   };
   doctor?: {
     fullName?: string | null;

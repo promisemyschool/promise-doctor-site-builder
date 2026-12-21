@@ -60,6 +60,15 @@ export const UI_COPY = {
     contactThanks: 'Thank you. Your message has been received.',
     contactError: 'Could not send your message. Please try again.',
     contactFailed: 'Could not send message',
+    consentLabel:
+      'I agree that my details are shared with this doctor to handle my request, as described in the',
+    privacyNotice: 'privacy notice',
+    consentRequired: 'Please confirm you agree to share your details.',
+    captchaRequired: 'Please complete the security check.',
+    medicalDisclaimer:
+      'Information on this website is general and is not a substitute for a medical consultation. In an emergency, call 999 or go to the nearest hospital.',
+    privacy: 'Privacy',
+    terms: 'Terms',
   },
   bn: {
     home: 'হোম',
@@ -119,6 +128,15 @@ export const UI_COPY = {
     contactThanks: 'ধন্যবাদ। আপনার বার্তা গ্রহণ করা হয়েছে।',
     contactError: 'বার্তা পাঠানো যায়নি। আবার চেষ্টা করুন।',
     contactFailed: 'বার্তা পাঠানো যায়নি',
+    consentLabel:
+      'আমার অনুরোধ পরিচালনার জন্য আমার তথ্য এই চিকিৎসকের সাথে শেয়ার করতে আমি সম্মত, যেমনটি বর্ণিত আছে',
+    privacyNotice: 'গোপনীয়তা নোটিশে',
+    consentRequired: 'আপনার তথ্য শেয়ার করতে সম্মতি নিশ্চিত করুন।',
+    captchaRequired: 'নিরাপত্তা যাচাই সম্পন্ন করুন।',
+    medicalDisclaimer:
+      'এই ওয়েবসাইটের তথ্য সাধারণ এবং চিকিৎসকের পরামর্শের বিকল্প নয়। জরুরি অবস্থায় ৯৯৯-এ কল করুন বা নিকটস্থ হাসপাতালে যান।',
+    privacy: 'গোপনীয়তা',
+    terms: 'শর্তাবলি',
   },
 } as const;
 

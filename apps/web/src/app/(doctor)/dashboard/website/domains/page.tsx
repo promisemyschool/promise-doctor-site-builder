@@ -19,13 +19,23 @@ type Domain = {
   status: string;
   isPrimary: boolean;
   verificationToken?: string | null;
+  sslStatus?: 'NONE' | 'PENDING' | 'ACTIVE';
+  sslLastError?: string | null;
 };
+
+const SERVER_IP = process.env.NEXT_PUBLIC_PUBLIC_SERVER_IP || '193.187.129.235';
+
+function sslLabel(d: Domain) {
+  if (d.status !== 'VERIFIED') return null;
+  if (d.sslStatus === 'ACTIVE') return 'HTTPS active';
+  if (d.sslLastError) return 'HTTPS certificate failed, retrying';
+  return 'HTTPS certificate being issued (usually under 5 minutes)';
+}
 
 export default function DomainsPage() {
   const qc = useQueryClient();
   const [subdomain, setSubdomain] = useState('');
   const [customDomain, setCustomDomain] = useState('');
-  const [verifyToken, setVerifyToken] = useState('');
   const [hostSuffix, setHostSuffix] = useState('doctorpages.site');
 
   useEffect(() => {
@@ -67,8 +77,7 @@ export default function DomainsPage() {
           type: 'CUSTOM',
         }),
       }),
-    onSuccess: (domain) => {
-      setVerifyToken(domain.verificationToken || '');
+    onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['website-domains', website?.id] });
     },
   });
@@ -77,9 +86,6 @@ export default function DomainsPage() {
     mutationFn: (domain: Domain) =>
       apiFetch(`/websites/${website!.id}/domains/${domain.id}/verify`, {
         method: 'POST',
-        body: JSON.stringify({
-          token: verifyToken || domain.verificationToken,
-        }),
       }),
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: ['website-domains', website?.id] }),
@@ -109,8 +115,9 @@ export default function DomainsPage() {
           Domains
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Update the platform subdomain or connect a custom domain. Custom
-          domains stay pending until the verification token matches.
+          Update the platform subdomain or connect a custom domain. A custom
+          domain goes live once its DNS records check out; HTTPS is then set
+          up automatically.
         </p>
       </div>
 
@@ -133,6 +140,7 @@ export default function DomainsPage() {
                 <li key={d.id}>
                   {d.hostname} · {d.status}
                   {d.isPrimary ? ' · primary' : ''}
+                  {sslLabel(d) ? ` · ${sslLabel(d)}` : ''}
                 </li>
               ))}
             </ul>
@@ -193,42 +201,63 @@ export default function DomainsPage() {
           >
             Add domain
           </Button>
-          {saveCustom.data?.verificationToken ? (
-            <p className="text-sm text-slate-700">
-              Verification token:{' '}
-              <code className="rounded bg-slate-100 px-1">
-                {saveCustom.data.verificationToken}
-              </code>
-            </p>
-          ) : null}
-
           {custom.map((d) => (
             <div
               key={d.id}
-              className="space-y-2 rounded-lg border border-slate-100 p-3"
+              className="space-y-3 rounded-lg border border-slate-200 p-4"
             >
               <p className="text-sm font-medium">
                 {d.hostname} · {d.status}
+                {sslLabel(d) ? (
+                  <span className="ml-2 text-xs font-normal text-slate-500">
+                    {sslLabel(d)}
+                  </span>
+                ) : null}
               </p>
-              {d.verificationToken ? (
-                <p className="text-xs text-slate-500">
-                  Token: {d.verificationToken}
-                </p>
+              {d.status !== 'VERIFIED' && d.verificationToken ? (
+                <>
+                  <p className="text-sm text-slate-600">
+                    At your domain registrar (or DNS provider), add these two
+                    records, then press Verify. DNS changes can take up to an
+                    hour to show up.
+                  </p>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="text-slate-500">
+                        <tr>
+                          <th className="py-1 pr-3">Type</th>
+                          <th className="py-1 pr-3">Name / Host</th>
+                          <th className="py-1">Value</th>
+                        </tr>
+                      </thead>
+                      <tbody className="font-mono text-slate-800">
+                        <tr>
+                          <td className="py-1 pr-3">TXT</td>
+                          <td className="py-1 pr-3">_doctorpages.{d.hostname}</td>
+                          <td className="py-1 break-all">{d.verificationToken}</td>
+                        </tr>
+                        <tr>
+                          <td className="py-1 pr-3">A</td>
+                          <td className="py-1 pr-3">{d.hostname}</td>
+                          <td className="py-1">{SERVER_IP}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    For a www address you can use a CNAME to {hostSuffix}{' '}
+                    instead of the A record. Some providers want only the part
+                    before your domain in the Name field (for example{' '}
+                    <code>_doctorpages.www</code>).
+                  </p>
+                  <Button
+                    disabled={verifyMutation.isPending}
+                    onClick={() => verifyMutation.mutate(d)}
+                  >
+                    {verifyMutation.isPending ? 'Checking DNS…' : 'Verify domain'}
+                  </Button>
+                </>
               ) : null}
-              <Input
-                placeholder="Paste verification token"
-                value={verifyToken}
-                onChange={(e) => setVerifyToken(e.target.value)}
-              />
-              <Button
-                disabled={
-                  verifyMutation.isPending ||
-                  (!verifyToken && !d.verificationToken)
-                }
-                onClick={() => verifyMutation.mutate(d)}
-              >
-                Verify domain
-              </Button>
             </div>
           ))}
           {saveCustom.isError || verifyMutation.isError ? (

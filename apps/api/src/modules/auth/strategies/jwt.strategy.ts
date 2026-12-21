@@ -9,7 +9,7 @@ import { User } from '../../users/entities/user.entity';
 
 interface JwtPayload {
   sub: string;
-  email: string;
+  email: string | null;
 }
 
 @Injectable()

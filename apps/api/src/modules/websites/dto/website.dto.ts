@@ -294,12 +294,6 @@ export class CreateDomainDto {
   type?: 'SUBDOMAIN' | 'CUSTOM';
 }
 
-export class VerifyDomainDto {
-  @ApiProperty()
-  @IsString()
-  token!: string;
-}
-
 export class SetPrimaryDomainDto {
   @ApiProperty()
   @IsUUID()

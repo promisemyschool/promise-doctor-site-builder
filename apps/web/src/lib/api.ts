@@ -51,7 +51,9 @@ export async function apiFetch<T>(
 
   const isAuthHandshake =
     path === '/auth/login' ||
-    path === '/auth/register' ||
+    path.startsWith('/auth/register') ||
+    path.startsWith('/auth/otp/') ||
+    path === '/auth/reset-password' ||
     path === '/auth/refresh';
   const token = getAccessToken();
   if (token && !isAuthHandshake) {

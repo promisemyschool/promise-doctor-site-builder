@@ -21,7 +21,8 @@ export default () => ({
     password: process.env.DATABASE_PASSWORD || 'doctorsite',
     name: process.env.DATABASE_NAME || 'doctorsite',
     url: process.env.DATABASE_URL,
-    sslMode: process.env.DB_SSL_MODE || process.env.DATABASE_SSL_MODE || 'disable',
+    sslMode:
+      process.env.DB_SSL_MODE || process.env.DATABASE_SSL_MODE || 'disable',
   },
   redis: {
     host: process.env.REDIS_HOST || '127.0.0.1',
@@ -47,6 +48,31 @@ export default () => ({
     adminEmail: process.env.SEED_ADMIN_EMAIL,
     adminPassword: process.env.SEED_ADMIN_PASSWORD,
     adminName: process.env.SEED_ADMIN_NAME,
+  },
+  mail: {
+    smtpHost: process.env.SMTP_HOST || '',
+    smtpPort: parseInt(process.env.SMTP_PORT || '587', 10),
+    smtpSecure: process.env.SMTP_SECURE === 'true',
+    smtpUser: process.env.SMTP_USER || '',
+    smtpPassword: process.env.SMTP_PASSWORD || '',
+    from: process.env.SMTP_FROM || 'Doctor Pages <noreply@doctorpages.site>',
+  },
+  captcha: {
+    turnstileSecret: process.env.TURNSTILE_SECRET_KEY || '',
+  },
+  ssl: {
+    provisionerToken: process.env.SSL_PROVISIONER_TOKEN || '',
+    serverIps: (process.env.PUBLIC_SERVER_IPS || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  },
+  sms: {
+    sendUrl:
+      process.env.TELNET_SMS_SEND_URL ||
+      'https://api.sms.telnet.com.bd/api/send-sms',
+    apiToken: process.env.TELNET_SMS_API_TOKEN || '',
+    cli: process.env.TELNET_SMS_CLI || '',
   },
   bkash: {
     baseUrl:

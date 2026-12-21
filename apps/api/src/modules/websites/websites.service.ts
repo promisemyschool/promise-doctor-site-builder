@@ -1,3 +1,4 @@
+import { promises as dns } from 'dns';
 import {
   BadRequestException,
   ConflictException,
@@ -9,7 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { randomBytes } from 'crypto';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, Not, Repository } from 'typeorm';
 import { Website } from './entities/website.entity';
 import { WebsiteDomain } from './entities/website-domain.entity';
 import { WebsitePage } from './entities/website-page.entity';
@@ -18,10 +19,7 @@ import { WebsiteNavigation } from './entities/website-navigation.entity';
 import { WebsiteRevision } from './entities/website-revision.entity';
 import { WebsiteSettings } from './entities/website-settings.entity';
 import { Template } from '../templates/entities/template.entity';
-import {
-  decryptSecret,
-  encryptSecret,
-} from '../../common/crypto/secret-box';
+import { decryptSecret, encryptSecret } from '../../common/crypto/secret-box';
 import {
   DomainStatus,
   DomainType,
@@ -42,7 +40,6 @@ import {
   UpdateSettingsDto,
   UpdateThemeDto,
   UpdateWebsiteDto,
-  VerifyDomainDto,
 } from './dto/website.dto';
 import { RedisService } from '../../redis/redis.service';
 import { BillingService } from '../billing/billing.service';
@@ -68,7 +65,8 @@ const EXTRA_SECTION_FALLBACKS: Array<{
       channelUrl: 'https://www.youtube.com/',
       items: [
         {
-          title: 'Gallbladder stones: delaying surgery can lead to pancreatitis',
+          title:
+            'Gallbladder stones: delaying surgery can lead to pancreatitis',
           youtubeUrl: 'https://www.youtube.com/watch?v=VMUdhjy8jmw',
           category: 'Guide',
           duration: '3:05',
@@ -93,7 +91,8 @@ const EXTRA_SECTION_FALLBACKS: Array<{
         {
           title: 'Understanding warning signs',
           category: 'Guide',
-          excerpt: 'What patients usually notice first, and when a consultation is useful.',
+          excerpt:
+            'What patients usually notice first, and when a consultation is useful.',
           slug: 'warning-signs',
           content:
             'This guide explains common warning signs, what to bring to a consultation, and which symptoms need urgent care. It is educational and does not replace a clinical assessment.',
@@ -124,10 +123,26 @@ const EXTRA_SECTION_FALLBACKS: Array<{
       title: 'Connect Online',
       description: 'Find updates, information, and direct platform access.',
       items: [
-        { platform: 'Facebook', url: 'https://www.facebook.com/', label: 'Facebook' },
-        { platform: 'YouTube', url: 'https://www.youtube.com/', label: 'YouTube' },
-        { platform: 'Instagram', url: 'https://www.instagram.com/', label: 'Instagram' },
-        { platform: 'LinkedIn', url: 'https://www.linkedin.com/', label: 'LinkedIn' },
+        {
+          platform: 'Facebook',
+          url: 'https://www.facebook.com/',
+          label: 'Facebook',
+        },
+        {
+          platform: 'YouTube',
+          url: 'https://www.youtube.com/',
+          label: 'YouTube',
+        },
+        {
+          platform: 'Instagram',
+          url: 'https://www.instagram.com/',
+          label: 'Instagram',
+        },
+        {
+          platform: 'LinkedIn',
+          url: 'https://www.linkedin.com/',
+          label: 'LinkedIn',
+        },
       ],
     },
   },
@@ -305,7 +320,9 @@ export class WebsitesService {
       .slice(0, 40);
     let candidate = base || 'clinic';
     let i = 0;
-    while (await this.websitesRepo.findOne({ where: { subdomain: candidate } })) {
+    while (
+      await this.websitesRepo.findOne({ where: { subdomain: candidate } })
+    ) {
       i += 1;
       candidate = `${base}-${i}`;
     }
@@ -323,9 +340,7 @@ export class WebsitesService {
       const p = pages[i];
       const rawSlug = String(p.slug || `page-${i}`);
       const slug = rawSlug === '/' ? 'home' : rawSlug.replace(/^\//, '');
-      const path = String(
-        p.path || (slug === 'home' ? '/' : `/${slug}`),
-      );
+      const path = String(p.path || (slug === 'home' ? '/' : `/${slug}`));
       const page = await manager.save(
         manager.create(WebsitePage, {
           websiteId,
@@ -360,7 +375,7 @@ export class WebsitesService {
       await manager.save(
         manager.create(WebsiteSection, {
           websiteId,
-          pageId: pageSlug ? pageIdBySlug.get(pageSlug) ?? null : null,
+          pageId: pageSlug ? (pageIdBySlug.get(pageSlug) ?? null) : null,
           type: String(s.type || 'content'),
           sectionKey: String(s.sectionKey || `section-${i}`),
           enabled: s.enabled !== false,
@@ -384,7 +399,10 @@ export class WebsitesService {
     let mapsApiKey = '';
     if (settings.mapsApiKeyEnc) {
       try {
-        mapsApiKey = decryptSecret(settings.mapsApiKeyEnc, this.encryptionSecret());
+        mapsApiKey = decryptSecret(
+          settings.mapsApiKeyEnc,
+          this.encryptionSecret(),
+        );
       } catch {
         mapsApiKey = '';
       }
@@ -452,7 +470,7 @@ export class WebsitesService {
 
     // Apply template look without wiping doctor content entities
     const theme = {
-      ...((template.theme as Record<string, unknown>) || {}),
+      ...(template.theme || {}),
       layoutStyle:
         (template.theme as { layoutStyle?: string } | null)?.layoutStyle ||
         'split-hero',
@@ -522,7 +540,8 @@ export class WebsitesService {
     }
     if (dto.phone !== undefined) settings.phone = dto.phone || null;
     if (dto.email !== undefined) settings.email = dto.email || null;
-    if (dto.showBranding !== undefined) settings.showBranding = dto.showBranding;
+    if (dto.showBranding !== undefined)
+      settings.showBranding = dto.showBranding;
     if (dto.locale !== undefined) settings.locale = dto.locale;
     if (dto.bilingualEnabled !== undefined) {
       settings.bilingualEnabled = dto.bilingualEnabled;
@@ -685,7 +704,8 @@ export class WebsitesService {
       where: { id: pageId, websiteId: id },
     });
     if (!page) throw new NotFoundException('Page not found');
-    if (page.isHome) throw new BadRequestException('The home page cannot be deleted');
+    if (page.isHome)
+      throw new BadRequestException('The home page cannot be deleted');
     await this.navRepo.delete({ websiteId: id, pageId });
     await this.pagesRepo.softRemove(page);
     await this.invalidateSiteCache(id);
@@ -721,7 +741,8 @@ export class WebsitesService {
     const pending = [
       ...defaults,
       ...EXTRA_SECTION_FALLBACKS.filter(
-        (item) => !defaults.some((entry) => String(entry.type || '') === item.type),
+        (item) =>
+          !defaults.some((entry) => String(entry.type || '') === item.type),
       ),
     ];
     for (const item of pending) {
@@ -753,22 +774,22 @@ export class WebsitesService {
       const items = section.data?.items;
       if (Array.isArray(items) && items.length > 0) continue;
       const source =
-        defaults.find((item) => String(item.type || '') === fallback.type)?.data ||
-        fallback.data;
+        defaults.find((item) => String(item.type || '') === fallback.type)
+          ?.data || fallback.data;
       section.data = {
         ...fallback.data,
-        ...(typeof source === 'object' && source ? (source as Record<string, unknown>) : {}),
+        ...(typeof source === 'object' && source
+          ? (source as Record<string, unknown>)
+          : {}),
         items: Array.isArray((source as Record<string, unknown>)?.items)
-          ? ((source as Record<string, unknown>).items as unknown[])
-          : (fallback.data.items as unknown[]),
+          ? (source as Record<string, unknown>).items
+          : fallback.data.items,
       };
       await this.sectionsRepo.save(section);
     }
-    const qualifications = current.find(
-      (section) => section.type === 'qualifications',
-    ) || existing.find(
-      (section) => section.type === 'qualifications',
-    );
+    const qualifications =
+      current.find((section) => section.type === 'qualifications') ||
+      existing.find((section) => section.type === 'qualifications');
     if (qualifications) {
       const data = { ...(qualifications.data || {}) };
       let changed = false;
@@ -777,9 +798,12 @@ export class WebsitesService {
         changed = true;
       }
       if (!Array.isArray(data.achievements) || data.achievements.length === 0) {
-        const fallback = defaults.find((item) => item.type === 'qualifications');
-        const achievements = (fallback?.data as Record<string, unknown> | undefined)
-          ?.achievements;
+        const fallback = defaults.find(
+          (item) => item.type === 'qualifications',
+        );
+        const achievements = (
+          fallback?.data as Record<string, unknown> | undefined
+        )?.achievements;
         if (Array.isArray(achievements) && achievements.length) {
           data.achievements = achievements;
           changed = true;
@@ -962,7 +986,8 @@ export class WebsitesService {
         websiteId: website.id,
         tenantId: ctx.tenantId,
         hostname,
-        type: dto.type === 'SUBDOMAIN' ? DomainType.SUBDOMAIN : DomainType.CUSTOM,
+        type:
+          dto.type === 'SUBDOMAIN' ? DomainType.SUBDOMAIN : DomainType.CUSTOM,
         status: DomainStatus.PENDING,
         isPrimary: false,
         verificationToken: token,
@@ -979,33 +1004,124 @@ export class WebsitesService {
     return domain;
   }
 
-  async verifyDomain(
-    user: AuthUser,
-    id: string,
-    domainId: string,
-    dto: VerifyDomainDto,
-  ) {
+  /**
+   * Real ownership check: the doctor must publish a TXT record
+   * `_doctorpages.<hostname>` containing the token, and the hostname must
+   * point at our server (A/AAAA to PUBLIC_SERVER_IPS, or CNAME to the
+   * platform domain) so the SSL certificate can be issued.
+   */
+  async verifyDomain(user: AuthUser, id: string, domainId: string) {
     await this.getOwnedWebsite(id, user);
     const domain = await this.domainsRepo.findOne({
       where: { id: domainId, websiteId: id },
     });
     if (!domain) throw new NotFoundException('Domain not found');
+    if (domain.status === DomainStatus.VERIFIED) return domain;
+    if (!domain.verificationToken) {
+      throw new BadRequestException('Domain has no verification token');
+    }
 
-    if (
-      !domain.verificationToken ||
-      dto.token !== domain.verificationToken
-    ) {
+    const txtName = `_doctorpages.${domain.hostname}`;
+    let txt: string[] = [];
+    try {
+      txt = (await dns.resolveTxt(txtName)).map((parts) => parts.join(''));
+    } catch {
+      txt = [];
+    }
+    if (!txt.some((v) => v.trim() === domain.verificationToken)) {
       domain.status = DomainStatus.FAILED;
       await this.domainsRepo.save(domain);
-      throw new BadRequestException('Verification token mismatch');
+      throw new BadRequestException(
+        `TXT record not found yet. Add a TXT record named ${txtName} with value ${domain.verificationToken}. DNS changes can take up to an hour.`,
+      );
+    }
+
+    const pointing = await this.hostnamePointsToUs(domain.hostname);
+    if (!pointing.ok) {
+      domain.status = DomainStatus.FAILED;
+      await this.domainsRepo.save(domain);
+      throw new BadRequestException(pointing.message);
     }
 
     domain.status = DomainStatus.VERIFIED;
     domain.verifiedAt = new Date();
     domain.sslStatus = SslStatus.PENDING;
+    domain.sslLastError = null;
     await this.domainsRepo.save(domain);
     await this.invalidateSiteCache(id);
     return domain;
+  }
+
+  private async hostnamePointsToUs(
+    hostname: string,
+  ): Promise<{ ok: boolean; message: string }> {
+    const serverIps = this.config.get<string[]>('ssl.serverIps') ?? [];
+    const platformDomain = (
+      this.config.get<string>('platform.domain') || ''
+    ).toLowerCase();
+    try {
+      const cnames = await dns.resolveCname(hostname);
+      if (
+        cnames.some((c) => {
+          const v = c.toLowerCase().replace(/\.$/, '');
+          return v === platformDomain || v.endsWith(`.${platformDomain}`);
+        })
+      ) {
+        return { ok: true, message: '' };
+      }
+    } catch {
+      // no CNAME: fall through to A/AAAA
+    }
+    if (serverIps.length === 0) return { ok: true, message: '' };
+    const addrs: string[] = [];
+    for (const fn of [dns.resolve4, dns.resolve6]) {
+      try {
+        addrs.push(...(await fn(hostname)));
+      } catch {
+        // ignore
+      }
+    }
+    if (addrs.some((a) => serverIps.includes(a))) {
+      return { ok: true, message: '' };
+    }
+    return {
+      ok: false,
+      message: `${hostname} does not point to Doctor Pages yet. Add an A record to ${serverIps[0]} (or a CNAME to ${platformDomain}).`,
+    };
+  }
+
+  /** Hosts the SSL provisioner should issue or remove certificates for. */
+  async sslWorkList() {
+    const pending = await this.domainsRepo.find({
+      where: {
+        status: DomainStatus.VERIFIED,
+        sslStatus: Not(SslStatus.ACTIVE),
+      },
+      select: { id: true, hostname: true, type: true },
+      take: 50,
+    });
+    const removed = await this.domainsRepo.find({
+      where: { status: DomainStatus.REMOVED },
+      select: { id: true, hostname: true },
+      take: 200,
+    });
+    return {
+      pending: pending.map((d) => ({ hostname: d.hostname, type: d.type })),
+      removed: removed.map((d) => d.hostname),
+    };
+  }
+
+  async sslReport(hostname: string, ok: boolean, error?: string) {
+    const domain = await this.domainsRepo.findOne({
+      where: { hostname: hostname.toLowerCase() },
+    });
+    if (!domain) throw new NotFoundException('Domain not found');
+    domain.sslStatus = ok ? SslStatus.ACTIVE : SslStatus.PENDING;
+    domain.sslLastError = ok ? null : (error ?? 'unknown error').slice(0, 2000);
+    domain.sslCheckedAt = new Date();
+    await this.domainsRepo.save(domain);
+    await this.invalidateSiteCache(domain.websiteId);
+    return { success: true };
   }
 
   async setPrimaryDomain(user: AuthUser, id: string, domainId: string) {
@@ -1018,10 +1134,7 @@ export class WebsitesService {
       throw new BadRequestException('Only verified domains can be primary');
     }
 
-    await this.domainsRepo.update(
-      { websiteId: id },
-      { isPrimary: false },
-    );
+    await this.domainsRepo.update({ websiteId: id }, { isPrimary: false });
     domain.isPrimary = true;
     return this.domainsRepo.save(domain);
   }

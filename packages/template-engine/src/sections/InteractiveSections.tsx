@@ -5,6 +5,13 @@ import { appointmentBookingSchema, contactSchema } from '../validators';
 import { normalizeLocale, ui, type SiteLocale } from '../i18n';
 import { isSafeEmbedUrl } from '../localize';
 import { SectionHeading, SectionShell } from './shared';
+import {
+  CaptchaWidget,
+  ConsentCheckbox,
+  captchaHeaders,
+  resolveBrowserApiUrl,
+  turnstileSiteKey,
+} from '../security';
 
 export type BookingChamber = { id: string; name: string };
 
@@ -32,19 +39,23 @@ export function AppointmentBookingSection({
   const [notes, setNotes] = useState('');
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [captcha, setCaptcha] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const api = resolveBrowserApiUrl(apiUrl);
 
   useEffect(() => {
     if (chambers[0]?.id && !chamberId) setChamberId(chambers[0].id);
   }, [chambers, chamberId]);
 
   useEffect(() => {
-    if (!websiteId || !apiUrl || !chamberId || !date) {
+    if (!websiteId || !api || !chamberId || !date) {
       setSlots([]);
       return;
     }
     let cancelled = false;
     fetch(
-      `${apiUrl}/public/sites/${websiteId}/slots?chamberId=${encodeURIComponent(chamberId)}&date=${encodeURIComponent(date)}`,
+      `${api}/public/sites/${websiteId}/slots?chamberId=${encodeURIComponent(chamberId)}&date=${encodeURIComponent(date)}`,
     )
       .then((r) => (r.ok ? r.json() : { slots: [] }))
       .then((body) => {
@@ -59,11 +70,11 @@ export function AppointmentBookingSection({
     return () => {
       cancelled = true;
     };
-  }, [websiteId, apiUrl, chamberId, date]);
+  }, [websiteId, api, chamberId, date]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!websiteId || !apiUrl) {
+    if (!websiteId || !api) {
       setStatus(copy.bookingUnavailable);
       return;
     }
@@ -71,12 +82,20 @@ export function AppointmentBookingSection({
       setStatus(copy.bookingIncomplete);
       return;
     }
+    if (!consent) {
+      setStatus(copy.consentRequired);
+      return;
+    }
+    if (turnstileSiteKey() && !captcha) {
+      setStatus(copy.captchaRequired);
+      return;
+    }
     setBusy(true);
     setStatus(null);
     try {
-      const res = await fetch(`${apiUrl}/public/sites/${websiteId}/appointments`, {
+      const res = await fetch(`${api}/public/sites/${websiteId}/appointments`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...captchaHeaders(captcha) },
         body: JSON.stringify({
           chamberId,
           patientName: name,
@@ -102,6 +121,7 @@ export function AppointmentBookingSection({
       setStatus((err as Error).message);
     } finally {
       setBusy(false);
+      setCaptchaReset((n) => n + 1);
     }
   }
 
@@ -197,6 +217,13 @@ export function AppointmentBookingSection({
             }}
           />
         </label>
+        <ConsentCheckbox
+          checked={consent}
+          onChange={setConsent}
+          label={copy.consentLabel}
+          linkText={copy.privacyNotice}
+        />
+        <CaptchaWidget onToken={setCaptcha} resetKey={captchaReset} />
         <button
           type="submit"
           disabled={busy}
@@ -241,17 +268,31 @@ export function ContactSection({
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<string | null>(null);
+  const [website, setWebsite] = useState(''); // honeypot
+  const [consent, setConsent] = useState(false);
+  const [captcha, setCaptcha] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const api = resolveBrowserApiUrl(apiUrl);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!websiteId || !apiUrl) {
+    if (!websiteId || !api) {
       setStatus(copy.contactUnavailable);
       return;
     }
+    if (website) return; // bot filled the hidden field
+    if (!consent) {
+      setStatus(copy.consentRequired);
+      return;
+    }
+    if (turnstileSiteKey() && !captcha) {
+      setStatus(copy.captchaRequired);
+      return;
+    }
     try {
-      const res = await fetch(`${apiUrl}/public/sites/${websiteId}/contact`, {
+      const res = await fetch(`${api}/public/sites/${websiteId}/contact`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...captchaHeaders(captcha) },
         body: JSON.stringify({ name, email: email || undefined, phone: phone || undefined, message }),
       });
       if (!res.ok) throw new Error(copy.contactFailed);
@@ -262,6 +303,8 @@ export function ContactSection({
       setMessage('');
     } catch {
       setStatus(copy.contactError);
+    } finally {
+      setCaptchaReset((n) => n + 1);
     }
   }
 
@@ -310,6 +353,23 @@ export function ContactSection({
                 font: 'inherit',
               }}
             />
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, opacity: 0 }}
+            />
+            <ConsentCheckbox
+              checked={consent}
+              onChange={setConsent}
+              label={copy.consentLabel}
+              linkText={copy.privacyNotice}
+            />
+            <CaptchaWidget onToken={setCaptcha} resetKey={captchaReset} />
             <button
               type="submit"
               style={{

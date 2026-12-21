@@ -15,3 +15,4 @@ export { SiteEffects, WhatsAppWidget } from './SiteEffects';
 export * from './maps';
 export * from './youtube';
 export * from './ensure-sections';
+export * from './security';

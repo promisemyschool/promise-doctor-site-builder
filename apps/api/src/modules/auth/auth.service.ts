@@ -9,7 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'crypto';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, IsNull, Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity';
 import { Role } from '../roles/entities/role.entity';
 import { UserRole } from '../roles/entities/user-role.entity';
@@ -22,6 +22,17 @@ import { Doctor, VerificationStatus } from '../doctors/entities/doctor.entity';
 import { DoctorVerification } from '../doctors/entities/doctor-verification.entity';
 import { Specialty } from '../specialties/entities/specialty.entity';
 import { RefreshToken } from './entities/refresh-token.entity';
+import { AuthToken, AuthTokenType } from './entities/auth-token.entity';
+import { NotificationsService } from '../queues/notifications.service';
+import { OtpService } from './otp.service';
+import type { OtpChannel, OtpPurpose } from './entities/otp-code.entity';
+import { normalizeBdMobile } from '../../common/utils/phone';
+import type {
+  OtpLoginDto,
+  OtpRequestDto,
+  OtpTargetDto,
+  ResetPasswordDto,
+} from './dto/password.dto';
 import { AuditLog } from '../audit/entities/audit-log.entity';
 import { RegisterDoctorDto } from './dto/register-doctor.dto';
 import { LoginDto } from './dto/login.dto';
@@ -37,16 +48,231 @@ export class AuthService {
     private readonly usersRepo: Repository<User>,
     @InjectRepository(RefreshToken)
     private readonly refreshTokenRepo: Repository<RefreshToken>,
+    @InjectRepository(AuthToken)
+    private readonly authTokenRepo: Repository<AuthToken>,
+    private readonly notifications: NotificationsService,
+    private readonly otp: OtpService,
   ) {}
 
-  async registerDoctor(dto: RegisterDoctorDto, ip?: string) {
-    const existing = await this.usersRepo.findOne({
-      where: { email: dto.email.toLowerCase() },
-      withDeleted: true,
-    });
-    if (existing) {
-      throw new ConflictException('Email already registered');
+  /** Canonical destination for an OTP target, or a 400. */
+  private otpDestination(dto: OtpTargetDto): {
+    channel: OtpChannel;
+    destination: string;
+  } {
+    if (dto.channel === 'sms') {
+      const phone = normalizeBdMobile(dto.phone);
+      if (!phone) {
+        throw new BadRequestException(
+          'Enter a valid Bangladesh mobile number (01XXXXXXXXX).',
+        );
+      }
+      return { channel: 'sms', destination: phone };
     }
+    const email = (dto.email || '').toLowerCase().trim();
+    if (!email) throw new BadRequestException('Enter your email address.');
+    return { channel: 'email', destination: email };
+  }
+
+  private findUserByDestination(channel: OtpChannel, destination: string) {
+    return this.usersRepo.findOne({
+      where:
+        channel === 'sms' ? { phone: destination } : { email: destination },
+      relations: {
+        userRoles: { role: { rolePermissions: { permission: true } } },
+      },
+    });
+  }
+
+  async requestOtp(dto: OtpRequestDto) {
+    const { channel, destination } = this.otpDestination(dto);
+    const purpose: OtpPurpose = dto.purpose;
+    if (purpose === 'register') {
+      if (channel !== 'sms') {
+        throw new BadRequestException(
+          'Registration is verified by SMS to your mobile number.',
+        );
+      }
+      const taken = await this.usersRepo.findOne({
+        where: { phone: destination },
+        withDeleted: true,
+      });
+      if (taken) {
+        throw new ConflictException(
+          'This mobile number already has an account. Sign in instead.',
+        );
+      }
+      return this.otp.send(channel, destination, purpose);
+    }
+    const user = await this.findUserByDestination(channel, destination);
+    if (!user || !user.isActive) {
+      throw new BadRequestException(
+        channel === 'sms'
+          ? 'No account uses this mobile number. Check it or create an account.'
+          : 'No account uses this email. Try your mobile number instead.',
+      );
+    }
+    return this.otp.send(channel, destination, purpose);
+  }
+
+  async loginWithOtp(dto: OtpLoginDto, ip?: string) {
+    const { channel, destination } = this.otpDestination(dto);
+    await this.otp.verify(destination, 'login', dto.code);
+    const user = await this.findUserByDestination(channel, destination);
+    if (!user || !user.isActive) {
+      throw new UnauthorizedException('Account not available');
+    }
+    if (channel === 'sms' && !user.phoneVerifiedAt) {
+      user.phoneVerifiedAt = new Date();
+      await this.usersRepo.save(user);
+    } else if (channel === 'email' && !user.emailVerifiedAt) {
+      user.emailVerifiedAt = new Date();
+      await this.usersRepo.save(user);
+    }
+    return this.completeLogin(user, ip, `auth.login_otp_${channel}`);
+  }
+
+  private webUrl() {
+    return (
+      this.config.get<string>('api.webUrl') || 'http://localhost:3000'
+    ).replace(/\/$/, '');
+  }
+
+  /** Creates a single-use token, invalidating earlier unused ones of that type. */
+  private async createAuthToken(
+    userId: string,
+    type: AuthTokenType,
+    ttlMs: number,
+  ): Promise<string> {
+    await this.authTokenRepo.update(
+      { userId, type, usedAt: IsNull() },
+      { usedAt: new Date() },
+    );
+    const raw = randomBytes(32).toString('base64url');
+    await this.authTokenRepo.save(
+      this.authTokenRepo.create({
+        userId,
+        type,
+        tokenHash: this.hashToken(raw),
+        expiresAt: new Date(Date.now() + ttlMs),
+        usedAt: null,
+      }),
+    );
+    return raw;
+  }
+
+  private async consumeAuthToken(raw: string, type: AuthTokenType) {
+    const token = await this.authTokenRepo.findOne({
+      where: { tokenHash: this.hashToken(raw), type },
+      relations: { user: true },
+    });
+    if (
+      !token ||
+      token.usedAt ||
+      token.expiresAt.getTime() < Date.now() ||
+      !token.user?.isActive
+    ) {
+      throw new BadRequestException(
+        'This link is invalid or has expired. Please request a new one.',
+      );
+    }
+    token.usedAt = new Date();
+    await this.authTokenRepo.save(token);
+    return token.user;
+  }
+
+  async sendVerificationEmail(user: {
+    id: string;
+    email: string;
+    fullName: string;
+  }) {
+    const raw = await this.createAuthToken(
+      user.id,
+      AuthTokenType.EMAIL_VERIFY,
+      48 * 60 * 60 * 1000,
+    );
+    const link = `${this.webUrl()}/verify-email?token=${raw}`;
+    await this.notifications.sendEmail(
+      {
+        to: user.email,
+        subject: 'Verify your Doctor Pages email',
+        body: `Hello ${user.fullName},\n\nPlease confirm your email address by opening this link (valid for 48 hours):\n${link}\n\nIf you did not create a Doctor Pages account, you can ignore this email.`,
+      },
+      'auth-verify-email',
+    );
+  }
+
+  async resendVerification(authUser: AuthUser) {
+    const user = await this.usersRepo.findOne({ where: { id: authUser.id } });
+    if (!user) throw new UnauthorizedException();
+    if (!user.email) {
+      throw new BadRequestException('Add an email address first.');
+    }
+    if (user.emailVerifiedAt) return { success: true, alreadyVerified: true };
+    await this.sendVerificationEmail({
+      id: user.id,
+      email: user.email,
+      fullName: user.fullName,
+    });
+    return { success: true };
+  }
+
+  async verifyEmail(raw: string) {
+    const user = await this.consumeAuthToken(raw, AuthTokenType.EMAIL_VERIFY);
+    if (!user.emailVerifiedAt) {
+      user.emailVerifiedAt = new Date();
+      await this.usersRepo.save(user);
+    }
+    return { success: true };
+  }
+
+  async resetPassword(dto: ResetPasswordDto, ip?: string) {
+    const { channel, destination } = this.otpDestination(dto);
+    await this.otp.verify(destination, 'reset', dto.code);
+    const user = await this.findUserByDestination(channel, destination);
+    if (!user || !user.isActive) {
+      throw new BadRequestException('Account not available');
+    }
+    user.passwordHash = await bcrypt.hash(dto.password, 12);
+    if (channel === 'sms') user.phoneVerifiedAt ??= new Date();
+    else user.emailVerifiedAt ??= new Date();
+    await this.usersRepo.save(user);
+    // Sign out every existing session.
+    await this.refreshTokenRepo.update(
+      { userId: user.id, revokedAt: IsNull() },
+      { revokedAt: new Date() },
+    );
+    await this.dataSource.getRepository(AuditLog).save({
+      actorUserId: user.id,
+      tenantId: null,
+      action: `auth.password_reset_${channel}`,
+      resource: 'user',
+      resourceId: user.id,
+      metadata: null,
+      ip: ip ?? null,
+    });
+    return { success: true };
+  }
+
+  async registerDoctor(dto: RegisterDoctorDto, ip?: string) {
+    const phone = normalizeBdMobile(dto.phone);
+    if (!phone) {
+      throw new BadRequestException(
+        'Enter a valid Bangladesh mobile number (01XXXXXXXXX).',
+      );
+    }
+    const email = dto.email ? dto.email.toLowerCase().trim() : null;
+    if (await this.usersRepo.findOne({ where: { phone }, withDeleted: true })) {
+      throw new ConflictException(
+        'This mobile number already has an account. Sign in instead.',
+      );
+    }
+    if (
+      email &&
+      (await this.usersRepo.findOne({ where: { email }, withDeleted: true }))
+    ) {
+      throw new ConflictException('This email is already registered.');
+    }
+    await this.otp.verify(phone, 'register', dto.otpCode);
 
     const passwordHash = await bcrypt.hash(dto.password, 12);
     const slugBase = this.slugify(dto.clinicName);
@@ -70,10 +296,11 @@ export class AuthService {
 
       const user = await manager.save(
         manager.create(User, {
-          email: dto.email.toLowerCase(),
+          email,
           passwordHash,
           fullName: dto.fullName,
-          phone: dto.phone ?? null,
+          phone,
+          phoneVerifiedAt: new Date(),
           isActive: true,
         }),
       );
@@ -130,7 +357,7 @@ export class AuthService {
           action: 'doctor.register',
           resource: 'doctor',
           resourceId: doctor.id,
-          metadata: { email: user.email, specialtyId: specialty.id },
+          metadata: { phone, email, specialtyId: specialty.id },
           ip: ip ?? null,
         }),
       );
@@ -139,6 +366,13 @@ export class AuthService {
     });
 
     const tokens = await this.issueTokens(result.user);
+    if (result.user.email) {
+      await this.sendVerificationEmail({
+        id: result.user.id,
+        email: result.user.email,
+        fullName: result.user.fullName,
+      });
+    }
 
     return {
       user: this.sanitizeUser(result.user),
@@ -157,38 +391,38 @@ export class AuthService {
   }
 
   async login(dto: LoginDto, ip?: string) {
+    const raw = dto.identifier.trim();
+    const phone = raw.includes('@') ? null : normalizeBdMobile(raw);
     const user = await this.usersRepo.findOne({
-      where: { email: dto.email.toLowerCase() },
+      where: phone ? { phone } : { email: raw.toLowerCase() },
       relations: {
-        userRoles: {
-          role: {
-            rolePermissions: {
-              permission: true,
-            },
-          },
-        },
+        userRoles: { role: { rolePermissions: { permission: true } } },
       },
     });
-
     if (!user || !user.isActive) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('Wrong mobile number, email or password');
     }
-
     const passwordValid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!passwordValid) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('Wrong mobile number, email or password');
     }
+    return this.completeLogin(user, ip, 'auth.login');
+  }
 
+  private async completeLogin(
+    user: User,
+    ip: string | undefined,
+    action: string,
+  ) {
     await this.dataSource.getRepository(AuditLog).save({
       actorUserId: user.id,
       tenantId: null,
-      action: 'auth.login',
+      action,
       resource: 'user',
       resourceId: user.id,
       metadata: null,
       ip: ip ?? null,
     });
-
     const tokens = await this.issueTokens(user);
     return {
       user: {
@@ -319,6 +553,8 @@ export class AuthService {
       fullName: user.fullName,
       phone: user.phone,
       isActive: user.isActive,
+      emailVerified: user.email ? !!user.emailVerifiedAt : null,
+      phoneVerified: !!user.phoneVerifiedAt,
       createdAt: user.createdAt,
     };
   }

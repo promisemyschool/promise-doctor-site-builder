@@ -31,10 +31,12 @@ Sign in at `/login`. New doctors can create an account at `/register`.
 | Admin portal | https://doctorpages.site/admin | Super admin |
 | Template demos | https://doctorpages.site/site-demo/cardiology-01 | Public, no login |
 | Draft preview | https://doctorpages.site/preview/{websiteId} | Logged-in site owner |
-| Demo doctor website | https://ayesha-cardiology.doctorpages.site | Public published site |
+| Demo doctor website | https://rahim.doctorpages.site | Public published site |
 | API | https://doctorpages.site/v1 | Bearer token after login |
 | Health | https://doctorpages.site/v1/health | Public |
 | IP fallback | http://193.187.129.235:3000 | Public |
+
+The production demo site moved from `ayesha-cardiology` to `rahim` on 20 December 2026, and `https://ayesha-cardiology.doctorpages.site` now returns 404. The seed sets the subdomain only when it creates the demo website, so re-seeding keeps `rahim` in production. A fresh local database still gets `ayesha-cardiology`, as listed below.
 
 Production uses PostgreSQL and Redis on the Contabo host (`127.0.0.1`). PM2 processes: `doctorsite-api`, `doctorsite-web`.
 
@@ -55,12 +57,12 @@ Production uses PostgreSQL and Redis on the Contabo host (`127.0.0.1`). PM2 proc
 
 ### Seeded accounts
 
-These are demo accounts created by `pnpm db:seed`. Change them before any public production launch.
+`pnpm db:seed` creates these accounts with the passwords you set in `SEED_ADMIN_PASSWORD` and `SEED_DOCTOR_PASSWORD`. Passwords are not kept in this README. In production the seed refuses short or previously published passwords. To change an existing password, run `SET_PASSWORD_EMAIL=… NEW_PASSWORD='…' pnpm --filter @doctorsite/api set-password`.
 
 | Role | Email | Password | Portal |
 |---|---|---|---|
-| Super admin | `admin@doctorsite.app` | `ChangeMeAdmin123!` | Admin portal `/admin` |
-| Demo doctor | `doctor@doctorsite.app` | `DoctorSite123!` | Doctor portal `/dashboard` |
+| Super admin | `admin@doctorsite.app` | from `SEED_ADMIN_PASSWORD` | Admin portal `/admin` |
+| Demo doctor | `doctor@doctorsite.app` | from `SEED_DOCTOR_PASSWORD` | Doctor portal `/dashboard` |
 
 Override the seeded values with `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_DOCTOR_EMAIL`, and `SEED_DOCTOR_PASSWORD`.
 

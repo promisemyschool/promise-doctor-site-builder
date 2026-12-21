@@ -17,6 +17,8 @@ import { Inquiry } from '../inquiries/entities/inquiry.entity';
 import { AuditLog } from '../audit/entities/audit-log.entity';
 import {
   DomainStatus,
+  DomainType,
+  SslStatus,
   WebsiteStatus,
 } from '../websites/entities/website-status.enum';
 import { BlogPostStatus } from '../blog/entities/blog-status.enum';
@@ -96,6 +98,24 @@ export class PublicService {
     return this.websitesRepo.findOne({
       where: { subdomain, status: WebsiteStatus.PUBLISHED },
     });
+  }
+
+  /**
+   * Canonical custom domain for SEO: a verified custom domain with active SSL,
+   * preferring the one marked primary. Null means the platform subdomain is canonical.
+   */
+  private async findPrimaryCustomHost(websiteId: string): Promise<string | null> {
+    const domains = await this.domainsRepo.find({
+      where: {
+        websiteId,
+        type: DomainType.CUSTOM,
+        status: DomainStatus.VERIFIED,
+        sslStatus: SslStatus.ACTIVE,
+      },
+      order: { createdAt: 'ASC' },
+    });
+    const chosen = domains.find((d) => d.isPrimary) ?? domains[0];
+    return chosen ? this.normalizeHost(chosen.hostname) : null;
   }
 
   private normalizeHost(host: string): string {
@@ -223,6 +243,7 @@ export class PublicService {
     const measurementId = await this.analytics.measurementIdForWebsite(
       website.id,
     );
+    const primaryHost = await this.findPrimaryCustomHost(website.id);
 
     return {
       website: {
@@ -236,6 +257,7 @@ export class PublicService {
         theme: website.theme,
         publishedConfig: website.publishedConfig,
         publishedAt: website.publishedAt,
+        primaryHost,
       },
       analytics: {
         measurementId,

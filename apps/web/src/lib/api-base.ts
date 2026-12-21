@@ -9,20 +9,18 @@ function isIpv4(host: string): boolean {
 }
 
 function usesSameOriginApi(host: string): boolean {
-  return (
-    host === 'doctorsite.promiseschool.app' ||
-    host === 'www.doctorsite.promiseschool.app' ||
-    host === 'doctorpages.promiseschool.app' ||
-    host === 'www.doctorpages.promiseschool.app' ||
-    host === 'doctorpages.site' ||
-    host === 'www.doctorpages.site' ||
-    host.endsWith('.doctorpages.site') ||
-    host === 'doctorsite.app' ||
-    host.endsWith('.doctorsite.app')
+  // Every public host (platform domains, doctor subdomains and doctors'
+  // custom domains) is served by our nginx, which proxies /v1 to the API.
+  // Only local development talks to the API port directly.
+  return !(
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.endsWith('.localhost') ||
+    isIpv4(host)
   );
 }
 
-/** Browser and server API base. Same-origin `/v1` is used on the public Doctor Pages hosts. */
+/** Browser and server API base. Same-origin `/v1` is used on every public host. */
 export function getApiBaseUrl(): string {
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;

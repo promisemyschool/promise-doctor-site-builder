@@ -9,6 +9,8 @@ import { Specialty } from '../modules/specialties/entities/specialty.entity';
 import { Doctor } from '../modules/doctors/entities/doctor.entity';
 import { DoctorVerification } from '../modules/doctors/entities/doctor-verification.entity';
 import { RefreshToken } from '../modules/auth/entities/refresh-token.entity';
+import { AuthToken } from '../modules/auth/entities/auth-token.entity';
+import { OtpCode } from '../modules/auth/entities/otp-code.entity';
 import { AuditLog } from '../modules/audit/entities/audit-log.entity';
 import { Template } from '../modules/templates/entities/template.entity';
 import { Website } from '../modules/websites/entities/website.entity';
@@ -48,6 +50,8 @@ export const entities = [
   Doctor,
   DoctorVerification,
   RefreshToken,
+  AuthToken,
+  OtpCode,
   AuditLog,
   Template,
   Website,
@@ -88,6 +92,8 @@ export {
   Doctor,
   DoctorVerification,
   RefreshToken,
+  AuthToken,
+  OtpCode,
   AuditLog,
   Template,
   Website,

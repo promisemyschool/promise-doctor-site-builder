@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import {
   Body,
   Controller,
@@ -27,7 +28,6 @@ import {
   UpdateSettingsDto,
   UpdateThemeDto,
   UpdateWebsiteDto,
-  VerifyDomainDto,
 } from './dto/website.dto';
 
 @ApiTags('websites')
@@ -254,14 +254,14 @@ export class WebsitesController {
 
   @Post('websites/:id/domains/:domainId/verify')
   @Roles('DOCTOR_OWNER')
-  @ApiOperation({ summary: 'Verify domain with token' })
+  @Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
+  @ApiOperation({ summary: 'Verify domain ownership via DNS TXT record' })
   verifyDomain(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,
     @Param('domainId', ParseUUIDPipe) domainId: string,
-    @Body() dto: VerifyDomainDto,
   ) {
-    return this.websitesService.verifyDomain(user, id, domainId, dto);
+    return this.websitesService.verifyDomain(user, id, domainId);
   }
 
   @Post('websites/:id/domains/primary')

@@ -32,6 +32,11 @@ export function MarketingFooter() {
         </div>
         <div className="mt-12 flex flex-wrap justify-between gap-2 border-t border-[var(--color-rule)] pt-6 text-xs" style={{ color: 'var(--color-muted)' }}>
           <span>© 2026 Doctor Pages · Promise Lab</span>
+          <span className="flex gap-4">
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/data-processing">Patient data</Link>
+          </span>
         </div>
       </div>
     </footer>

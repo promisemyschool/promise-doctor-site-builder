@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import {
   SiteRenderer,
   normalizeLocale,
@@ -9,6 +9,7 @@ import {
 } from '@doctorsite/template-engine';
 import { SiteAnalytics } from '@/components/site-analytics';
 import { normalizeHost } from '@/lib/hosts';
+import { canonicalHost, canonicalRedirectHost, canonicalUrl, siteOrigin } from '@/lib/seo';
 import {
   fetchPublicBlogPost,
   resolvePublicSite,
@@ -40,7 +41,7 @@ async function loadSite(host: string, path: string) {
       };
     }
   }
-  return model;
+  return { model, resolved };
 }
 
 export async function generateMetadata({
@@ -50,15 +51,19 @@ export async function generateMetadata({
   const host = normalizeHost(h.get('x-ds-host') || h.get('host'));
   const { slug } = await params;
   const path = pathFromSlug(slug);
-  const model = await loadSite(host, path);
-  if (!model) {
+  const loaded = await loadSite(host, path);
+  if (!loaded) {
     return { title: 'Site not found', robots: { index: false } };
   }
+  const { model, resolved } = loaded;
   return {
+    metadataBase: new URL(siteOrigin(canonicalHost(resolved, host))),
+    alternates: { canonical: canonicalUrl(resolved, host, path) },
     title: model.seo?.title || model.name,
     description: model.seo?.description,
     robots: { index: true, follow: true },
     openGraph: {
+      url: canonicalUrl(resolved, host, path),
       title: model.seo?.title || model.name,
       description: model.seo?.description,
       images: model.seo?.ogImage ? [model.seo.ogImage] : undefined,
@@ -77,6 +82,11 @@ export default async function PublicSitePage({ params, searchParams }: Props) {
   const resolved = await resolvePublicSite(host);
   if (!resolved) {
     notFound();
+  }
+  const redirectHost = canonicalRedirectHost(resolved, host);
+  if (redirectHost) {
+    const qs = lang ? `?lang=${encodeURIComponent(lang)}` : '';
+    permanentRedirect(`${siteOrigin(redirectHost)}${path === '/' ? '/' : path}${qs}`);
   }
   const model = toSiteRenderModel(resolved, path);
   if (path.startsWith('/blog/') && path !== '/blog/') {

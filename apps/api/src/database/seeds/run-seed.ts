@@ -279,6 +279,9 @@ async function run() {
     const adminEmail = process.env.SEED_ADMIN_EMAIL;
     const adminPassword = process.env.SEED_ADMIN_PASSWORD;
     const adminName = process.env.SEED_ADMIN_NAME || 'Platform Admin';
+    if (adminPassword) {
+      assertSafeSeedPassword('SEED_ADMIN_PASSWORD', adminPassword);
+    }
 
     if (adminEmail && adminPassword) {
       let admin = await userRepo.findOne({
@@ -434,13 +437,30 @@ async function run() {
   }
 }
 
+/** Passwords once published in the README; never allowed in production. */
+const LEAKED_PASSWORDS = new Set(['ChangeMeAdmin123!', 'DoctorSite123!']);
+
+function assertSafeSeedPassword(name: string, value: string) {
+  if (process.env.NODE_ENV !== 'production') return;
+  if (LEAKED_PASSWORDS.has(value) || value.length < 12) {
+    throw new Error(
+      `${name} is a published default or shorter than 12 characters; refusing to seed production`,
+    );
+  }
+}
+
 async function seedDemoDoctor(
   queryRunner: ReturnType<typeof AppDataSource.createQueryRunner>,
 ) {
   const email = (
     process.env.SEED_DOCTOR_EMAIL || 'doctor@doctorsite.app'
   ).toLowerCase();
-  const password = process.env.SEED_DOCTOR_PASSWORD || 'DoctorSite123!';
+  const password = process.env.SEED_DOCTOR_PASSWORD;
+  if (!password) {
+    console.warn('SEED_DOCTOR_PASSWORD not set; skipping demo doctor');
+    return;
+  }
+  assertSafeSeedPassword('SEED_DOCTOR_PASSWORD', password);
   const manager = queryRunner.manager;
 
   const specialty = await manager.findOne(Specialty, {

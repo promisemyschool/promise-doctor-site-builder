@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { SiteRenderModel } from './types';
 import { normalizeLocale, ui } from './i18n';
 import { homeHref, languageHref, navHref } from './href';
+import { platformUrl } from './security';
 
 function navLabel(href: string, fallback: string, locale: 'en' | 'bn') {
   const copy = ui(locale);
@@ -126,8 +127,28 @@ export function SiteFooter({
           </a>
         ) : null}
         <small style={{ color: 'var(--ds-muted)' }}>
-          Powered by Doctor Pages · {copy.privacyNote}
+          Powered by Doctor Pages · {copy.privacyNote} ·{' '}
+          <a href={platformUrl('/privacy')} style={{ color: 'inherit' }}>
+            {copy.privacy}
+          </a>{' '}
+          ·{' '}
+          <a href={platformUrl('/terms')} style={{ color: 'inherit' }}>
+            {copy.terms}
+          </a>
         </small>
+      </div>
+      <div className="ds-wrap">
+        <p
+          role="note"
+          style={{
+            margin: '1rem 0 0',
+            fontSize: '0.78rem',
+            lineHeight: 1.5,
+            color: 'var(--ds-muted)',
+          }}
+        >
+          {copy.medicalDisclaimer}
+        </p>
       </div>
     </footer>
   );

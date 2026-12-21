@@ -23,6 +23,38 @@ const ALLOWED: Record<string, string> = {
 };
 
 const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_FILES_PER_SITE = 500;
+
+/**
+ * Detect the real image type from the file's first bytes. The browser-sent
+ * MIME type and file name are not trusted. SVG is deliberately not allowed
+ * (it can carry scripts).
+ */
+function sniffImage(buf: Buffer): { mime: string; ext: string } | null {
+  const b = (i: number) => buf[i];
+  if (buf.length < 12) return null;
+  if (b(0) === 0xff && b(1) === 0xd8 && b(2) === 0xff)
+    return { mime: 'image/jpeg', ext: '.jpg' };
+  if (
+    buf
+      .subarray(0, 8)
+      .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  )
+    return { mime: 'image/png', ext: '.png' };
+  if (
+    buf.toString('ascii', 0, 4) === 'RIFF' &&
+    buf.toString('ascii', 8, 12) === 'WEBP'
+  )
+    return { mime: 'image/webp', ext: '.webp' };
+  if (
+    buf.toString('ascii', 0, 6) === 'GIF87a' ||
+    buf.toString('ascii', 0, 6) === 'GIF89a'
+  )
+    return { mime: 'image/gif', ext: '.gif' };
+  if (b(0) === 0 && b(1) === 0 && b(2) === 1 && b(3) === 0)
+    return { mime: 'image/x-icon', ext: '.ico' };
+  return null;
+}
 
 export type UploadedImageFile = {
   originalname: string;
@@ -50,8 +82,9 @@ export class MediaService {
   }
 
   publicUrl(websiteId: string, filename: string): string {
-    const apiUrl = (this.config.get<string>('api.url') || 'http://localhost:4000')
-      .replace(/\/$/, '');
+    const apiUrl = (
+      this.config.get<string>('api.url') || 'http://localhost:4000'
+    ).replace(/\/$/, '');
     return `${apiUrl}/v1/media/sites/${websiteId}/${filename}`;
   }
 
@@ -84,17 +117,26 @@ export class MediaService {
     if (file.size > MAX_BYTES) {
       throw new BadRequestException('Images must be 5 MB or smaller');
     }
-    const ext =
-      ALLOWED[file.mimetype] ||
-      (file.originalname.toLowerCase().endsWith('.ico') ? '.ico' : '');
-    if (!ext) {
+    const claimedOk =
+      !!ALLOWED[file.mimetype] ||
+      file.originalname.toLowerCase().endsWith('.ico');
+    const sniffed = sniffImage(file.buffer);
+    if (!claimedOk || !sniffed) {
       throw new BadRequestException('Use a JPG, PNG, WebP, GIF, or ICO image');
     }
+    const ext = sniffed.ext;
+    file.mimetype = sniffed.mime;
 
     const { website, ctx } = await this.websitesService.requireOwnedWebsite(
       websiteId,
       user,
     );
+    const count = await this.mediaRepo.count({ where: { websiteId } });
+    if (count >= MAX_FILES_PER_SITE) {
+      throw new BadRequestException(
+        `This site has reached its ${MAX_FILES_PER_SITE}-image limit. Delete unused images first.`,
+      );
+    }
     const filename = `${randomUUID()}${ext}`;
     const dir = this.siteDir(website.id);
     await mkdir(dir, { recursive: true });
