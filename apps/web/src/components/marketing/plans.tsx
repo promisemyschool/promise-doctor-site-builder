@@ -1,71 +1,106 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
-import { APP_NAME, displayPlanName } from '@/lib/brand';
-
-type Plan = {
-  id: string;
-  name: string;
-  priceMonthly: string;
-  features: string[];
-};
+import { ServicePicker } from '@/components/service-picker';
+import {
+  MAINTENANCE_CODE,
+  orderSummary,
+  priceLabel,
+  saveSelection,
+  type Selection,
+  type ServiceOffering,
+} from '@/lib/services';
 
 export function MarketingPlans() {
-  const plansQuery = useQuery({
-    queryKey: ['plans'],
-    queryFn: () => apiFetch<Plan[]>('/plans'),
+  const servicesQuery = useQuery({
+    queryKey: ['service-offerings'],
+    queryFn: () => apiFetch<ServiceOffering[]>('/service-offerings'),
   });
-  const plan = plansQuery.data?.[0];
-  const features = plan?.features?.length
-    ? plan.features
-    : ['All templates', 'Custom domain', 'Unlimited chambers', 'Bilingual content'];
+  const services = servicesQuery.data ?? [];
+  const maintenance = services.find((s) => s.code === MAINTENANCE_CODE);
+  const extras = services.filter((s) => s.code !== MAINTENANCE_CODE);
+
+  const [showExtras, setShowExtras] = useState(false);
+  // null = untouched, which means website maintenance only.
+  const [chosen, setChosen] = useState<Selection | null>(null);
+  const selection: Selection = chosen ?? (maintenance ? { [maintenance.id]: 1 } : {});
+  const summary = orderSummary(services, selection);
 
   return (
     <section id="plans" className="mx-auto w-full max-w-7xl px-4 md:px-6">
-      <div className="band-soft grid gap-12 px-6 py-14 md:px-14 md:py-20 lg:grid-cols-[1fr_1fr] lg:items-center">
+      <div className="band-soft grid gap-12 px-6 py-14 md:px-14 md:py-20 lg:grid-cols-[1fr_1.15fr] lg:items-start">
         <div>
           <div className="eyebrow">Pricing</div>
           <h2 className="display mt-5 text-[clamp(2.2rem,4.4vw,3.4rem)]">
-            One plan. <em>Everything</em> included.
+            Start simple. <em>Add</em> what you need.
           </h2>
           <p className="mt-5 max-w-md text-[16px] leading-relaxed" style={{ color: 'var(--color-ink-soft)' }}>
-            Create and edit your website for free. When you are ready to publish, purchase the plan with bKash. Every
-            Doctor Pages feature comes with it.
+            Create and edit your website for free. Website maintenance keeps it published, with every Doctor Pages
+            feature. Add setup, SEO, social media or video services whenever you like.
           </p>
+          {maintenance?.features.length ? (
+            <ul className="mt-8 grid gap-3 text-[15px] sm:grid-cols-2">
+              {maintenance.features.map((feature) => (
+                <li key={feature} className="flex items-start gap-2.5">
+                  <span aria-hidden>✓</span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
-        <article
-          className="relative overflow-hidden rounded-[22px] p-8 md:p-10"
-          style={{ background: 'var(--color-night)', color: '#e7efe9', boxShadow: 'var(--shadow-lift)' }}
-        >
-          <div className="flex items-center justify-between">
-            <div className="typed-label" style={{ color: '#9fd3c4' }}>
-              {displayPlanName(plan?.name) || APP_NAME}
-            </div>
-            <span className="rounded-full px-3 py-1 text-[11px] font-semibold" style={{ background: 'var(--color-secondary)', color: '#fff' }}>
-              Pay with bKash
-            </span>
-          </div>
-          <div className="mt-6 flex items-baseline gap-2">
-            <span className="display text-[3.4rem]" style={{ color: '#fff' }}>
-              ৳{plan ? Number(plan.priceMonthly).toLocaleString() : '1,499'}
-            </span>
-            <span style={{ color: 'rgba(231,239,233,0.65)' }}>/ month</span>
-          </div>
-          <ul className="mt-8 grid gap-3 text-[15px] sm:grid-cols-2">
-            {features.map((feature) => (
-              <li key={feature} className="flex items-start gap-2.5">
-                <span aria-hidden style={{ color: '#9fd3c4' }}>
-                  ✓
-                </span>
-                {feature}
-              </li>
-            ))}
-          </ul>
-          <Link href="/login?next=/dashboard/billing" className="btn-accent mt-10 w-full justify-center">
-            Sign in to purchase the plan
-          </Link>
+        <article className="rounded-[22px] bg-white p-6 md:p-8" style={{ boxShadow: 'var(--shadow-lift)' }}>
+          {servicesQuery.isLoading ? (
+            <p className="text-sm text-slate-500">Loading prices…</p>
+          ) : !maintenance ? (
+            <p className="text-sm text-slate-600">
+              Prices are unavailable right now. <Link href="/contact" className="underline">Contact us</Link>.
+            </p>
+          ) : (
+            <>
+              <ServicePicker services={[maintenance]} selection={selection} onChange={(next) => setChosen(next)} />
+              <button
+                type="button"
+                className="mt-2 text-sm font-semibold text-teal-700 underline"
+                aria-expanded={showExtras}
+                onClick={() => setShowExtras((v) => !v)}
+              >
+                {showExtras ? 'Hide other services' : '+ Add more services'}
+              </button>
+              {showExtras ? (
+                <div className="mt-2 border-t border-slate-200">
+                  <ServicePicker
+                    services={extras}
+                    selection={selection}
+                    onChange={(next) => setChosen(next)}
+                  />
+                </div>
+              ) : null}
+              <div className="mt-5 border-t border-slate-200 pt-4" aria-live="polite">
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="text-sm text-slate-600">Total today</span>
+                  <span className="display text-[2.6rem] text-slate-900">
+                    {summary.items.length ? priceLabel(summary.total) : '৳0'}
+                  </span>
+                </div>
+                {summary.monthly > 0 ? (
+                  <p className="text-right text-xs text-slate-500">
+                    Includes {priceLabel(summary.monthly)} of monthly services, paid one month at a time.
+                  </p>
+                ) : null}
+              </div>
+              <Link
+                href="/login?next=/dashboard/billing"
+                className="btn-accent mt-6 w-full justify-center"
+                onClick={() => saveSelection(selection)}
+              >
+                Sign in to buy · pay with bKash
+              </Link>
+            </>
+          )}
         </article>
       </div>
     </section>

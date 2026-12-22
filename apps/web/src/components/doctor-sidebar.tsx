@@ -37,7 +37,7 @@ const nav = [
   { href: '/dashboard/patients', label: 'Patients', icon: Users },
   { href: '/dashboard/blog', label: 'Blog', icon: FileText },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
-  { href: '/dashboard/billing', label: 'Billing', icon: CreditCard },
+  { href: '/dashboard/billing', label: 'Services & billing', icon: CreditCard },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings2 },
   { href: '/dashboard/support', label: 'Support', icon: LifeBuoy },
 ];

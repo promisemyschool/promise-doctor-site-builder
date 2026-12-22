@@ -7,7 +7,7 @@ import { buttonClass } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const HELP = [
-  ['Publish your site', 'Choose a template under Website, then Publish in the builder. Publishing needs an active plan.'],
+  ['Publish your site', 'Choose a template under Website, then Publish in the builder. Publishing needs active website maintenance.'],
   ['Change visiting hours', 'Chambers, then Edit. Tick open days and set times. Add holidays in the same form.'],
   ['A patient cannot find a time', 'Check the day is ticked open, is not a holiday, and the daily limit is not reached.'],
   ['Give your assistant access', 'Settings, then Staff accounts.'],

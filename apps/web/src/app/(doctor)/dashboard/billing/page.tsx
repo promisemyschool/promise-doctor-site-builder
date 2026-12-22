@@ -1,15 +1,24 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErrorState, LoadingBlock } from '@/components/empty-state';
-import { displayPlanName } from '@/lib/brand';
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
 import { errorMessage, useFeedback } from '@/components/feedback';
+import { ServicePicker } from '@/components/service-picker';
+import {
+  MAINTENANCE_CODE,
+  clearSelection,
+  loadSelection,
+  orderSummary,
+  priceLabel,
+  type Selection,
+  type ServiceOffering,
+} from '@/lib/services';
 
 type PaymentRow = {
   id: string;
@@ -19,6 +28,7 @@ type PaymentRow = {
   status: string;
   reference: string | null;
   createdAt: string;
+  items: { serviceId: string; name: string; quantity: number }[];
 };
 
 const PAYMENT_STATUS_STYLES: Record<string, string> = {
@@ -28,24 +38,11 @@ const PAYMENT_STATUS_STYLES: Record<string, string> = {
   REFUNDED: 'bg-slate-100 text-slate-600',
 };
 
-/** No staff feature exists yet, so don't advertise it (plan rows in the DB still list it). */
-const HIDDEN_FEATURES = /^staff seats$/i;
-
-type Plan = {
-  id: string;
-  code: string;
-  name: string;
-  priceMonthly: string;
-  priceYearly: string;
-  features: string[];
-};
-
 type SubscriptionResponse = {
   canPublish: boolean;
   subscription: {
     status: string;
     currentPeriodEnd: string;
-    plan?: Plan | null;
   } | null;
 };
 
@@ -63,9 +60,12 @@ function BillingPageContent() {
   const feedback = useFeedback();
   const status = params.get('status');
 
-  const plansQuery = useQuery({
-    queryKey: ['plans'],
-    queryFn: () => apiFetch<Plan[]>('/plans'),
+  // null = untouched
+  const [chosen, setChosen] = useState<Selection | null>(() => loadSelection());
+
+  const servicesQuery = useQuery({
+    queryKey: ['service-offerings'],
+    queryFn: () => apiFetch<ServiceOffering[]>('/service-offerings'),
   });
   const subscriptionQuery = useQuery({
     queryKey: ['billing-subscription'],
@@ -78,30 +78,44 @@ function BillingPageContent() {
   });
 
   const checkoutMutation = useMutation({
-    mutationFn: (planId: string) =>
-      apiFetch<{ paymentUrl: string }>('/billing/checkout', {
+    mutationFn: (order: { items: { serviceId: string; quantity: number }[]; expectedTotal: number }) =>
+      apiFetch<{ paymentUrl: string | null }>('/billing/checkout', {
         method: 'POST',
-        body: JSON.stringify({ planId, interval: 'monthly' }),
+        body: JSON.stringify(order),
       }),
     onSuccess: (data) => {
-      window.location.href = data.paymentUrl;
+      clearSelection();
+      setChosen({});
+      if (data.paymentUrl) {
+        window.location.href = data.paymentUrl;
+        return;
+      }
+      feedback.success('Done. Your free services are confirmed.');
+      qc.invalidateQueries({ queryKey: ['billing-subscription'] });
+      qc.invalidateQueries({ queryKey: ['billing-payments'] });
     },
-    onError: (e) => feedback.error(`Could not start payment: ${errorMessage(e)}`),
-    onSettled: () => qc.invalidateQueries({ queryKey: ['billing-subscription'] }),
+    onError: (e) => {
+      feedback.error(`Could not start payment: ${errorMessage(e)}`);
+      // The usual cause is a price change, so show the current ones.
+      qc.invalidateQueries({ queryKey: ['service-offerings'] });
+    },
   });
 
-  if (plansQuery.isLoading || subscriptionQuery.isLoading) return <LoadingBlock />;
-  if (plansQuery.isError || subscriptionQuery.isError) {
+  if (servicesQuery.isLoading || subscriptionQuery.isLoading) return <LoadingBlock />;
+  if (servicesQuery.isError || subscriptionQuery.isError) {
     return <ErrorState message="Could not load billing details." />;
   }
 
-  const paidPlans = (plansQuery.data || []).filter(
-    (plan) => Number(plan.priceMonthly) > 0,
-  );
+  const services = servicesQuery.data || [];
   const current = subscriptionQuery.data;
   const periodEnd = current?.canPublish && current.subscription?.currentPeriodEnd
     ? new Date(current.subscription.currentPeriodEnd)
     : null;
+  const maintenance = services.find((s) => s.code === MAINTENANCE_CODE);
+  const selection: Selection =
+    chosen ?? (maintenance && !periodEnd ? { [maintenance.id]: 1 } : {});
+  const summary = orderSummary(services, selection);
+  const renewing = !!(periodEnd && maintenance && selection[maintenance.id]);
   const renewedUntil = periodEnd ? new Date(periodEnd) : null;
   renewedUntil?.setMonth(renewedUntil.getMonth() + 1);
 
@@ -109,16 +123,16 @@ function BillingPageContent() {
     <div className="space-y-6">
       <div>
         <h2 className="font-[family-name:var(--font-display)] text-2xl text-slate-900">
-          Plans and billing
+          Services and billing
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Create and edit your website anytime. Publishing requires the active plan purchased with bKash. That plan includes every feature.
+          Buy any service, any time. Website maintenance keeps your website published and includes every website feature.
         </p>
       </div>
 
       {status === 'success' ? (
         <p className="rounded-lg bg-teal-50 px-4 py-3 text-sm text-teal-800">
-          Payment confirmed. You can publish your website now.
+          Payment confirmed. Your services are listed in the payment history below.
         </p>
       ) : null}
       {status === 'failed' ? (
@@ -129,69 +143,67 @@ function BillingPageContent() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Current plan</CardTitle>
+          <CardTitle>Website maintenance</CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-slate-600">
           {current?.canPublish ? (
             <p>
-              {displayPlanName(current.subscription?.plan?.name) || 'Paid plan'} is active until{' '}
+              Active until{' '}
               {current.subscription?.currentPeriodEnd
                 ? formatDate(current.subscription.currentPeriodEnd)
                 : 'the current period ends'}
               .
             </p>
           ) : (
-            <p>No paid plan yet. Purchase a plan to publish your website.</p>
+            <p>Not active. Buy website maintenance to publish your website.</p>
           )}
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-1 max-w-xl">
-        {paidPlans.map((plan) => (
-          <Card key={plan.id}>
-            <CardHeader>
-              <CardTitle>{displayPlanName(plan.name)}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-2xl font-semibold text-slate-900">
-                {formatMoney(plan.priceMonthly)} / month
+      <Card>
+        <CardHeader>
+          <CardTitle>Choose services</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <ServicePicker
+            services={services}
+            selection={selection}
+            onChange={setChosen}
+            disabled={checkoutMutation.isPending}
+          />
+          <div className="border-t border-slate-200 pt-4" aria-live="polite">
+            <p className="flex items-baseline justify-between text-slate-900">
+              <span className="text-sm">Total today</span>
+              <span className="text-2xl font-semibold">
+                {summary.items.length ? priceLabel(summary.total) : '৳0'}
+              </span>
+            </p>
+            {summary.monthly > 0 ? (
+              <p className="text-right text-xs text-slate-500">
+                Includes {priceLabel(summary.monthly)} of monthly services, paid one month at a time.
               </p>
-              <ul className="space-y-1 text-sm text-slate-600">
-                {(plan.features || []).filter((f) => !HIDDEN_FEATURES.test(f.trim())).map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
-              {renewedUntil && periodEnd ? (
-                <p className="text-sm text-slate-600">
-                  Your plan is paid until {formatDate(periodEnd)}. Renewing now adds
-                  one month, so it runs until {formatDate(renewedUntil)}.
-                </p>
-              ) : null}
-              <Button
-                variant={renewedUntil ? 'outline' : undefined}
-                disabled={checkoutMutation.isPending}
-                onClick={() => {
-                  if (
-                    renewedUntil &&
-                    !window.confirm(
-                      `Your plan is already active. Pay ${formatMoney(plan.priceMonthly)} with bKash to extend it until ${formatDate(renewedUntil)}?`,
-                    )
-                  ) {
-                    return;
-                  }
-                  checkoutMutation.mutate(plan.id);
-                }}
-              >
-                {checkoutMutation.isPending
-                  ? 'Starting bKash…'
-                  : renewedUntil
-                    ? 'Renew early with bKash'
-                    : 'Pay with bKash'}
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+            ) : null}
+          </div>
+          {renewing && renewedUntil ? (
+            <p className="text-sm text-slate-600">
+              Maintenance is paid until {formatDate(periodEnd)}. Buying it again extends it to{' '}
+              {formatDate(renewedUntil)}.
+            </p>
+          ) : null}
+          <Button
+            disabled={checkoutMutation.isPending || !summary.items.length}
+            onClick={() =>
+              checkoutMutation.mutate({ items: summary.items, expectedTotal: summary.total })
+            }
+          >
+            {checkoutMutation.isPending
+              ? 'Please wait…'
+              : summary.items.length && summary.total === 0
+                ? 'Get for free'
+                : 'Pay with bKash'}
+          </Button>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -210,6 +222,7 @@ function BillingPageContent() {
                 <thead className="border-b border-slate-100 text-xs uppercase text-slate-500">
                   <tr>
                     <th className="px-5 py-3 font-medium">Date</th>
+                    <th className="px-5 py-3 font-medium">Services</th>
                     <th className="px-5 py-3 font-medium">Amount</th>
                     <th className="px-5 py-3 font-medium">Method</th>
                     <th className="px-5 py-3 font-medium">Reference</th>
@@ -220,6 +233,10 @@ function BillingPageContent() {
                   {paymentsQuery.data.map((p) => (
                     <tr key={p.id}>
                       <td className="px-5 py-3">{formatDateTime(p.createdAt)}</td>
+                      <td className="px-5 py-3">
+                        {p.items.map((i) => (i.quantity > 1 ? `${i.name} × ${i.quantity}` : i.name)).join(', ') ||
+                          'Website plan'}
+                      </td>
                       <td className="px-5 py-3">{formatMoney(p.amount)}</td>
                       <td className="px-5 py-3 capitalize">{p.provider.toLowerCase()}</td>
                       <td className="px-5 py-3 text-slate-500">{p.reference || '—'}</td>

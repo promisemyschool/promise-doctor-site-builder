@@ -78,7 +78,7 @@ Override the seeded values with `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED
 - `/dashboard/services` — services
 - `/dashboard/appointments` — appointments
 - `/dashboard/blog` — blog
-- `/dashboard/billing` — plans and bKash checkout
+- `/dashboard/billing` — buy services with bKash (prices are set in `/admin/services`)
 - `/dashboard/settings` — settings
 
 ### Admin portal pages

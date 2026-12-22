@@ -763,7 +763,7 @@ export default function WebsiteBuilderPage() {
               {publishMutation.isPending ? 'Publishing…' : 'Publish'}
             </Button>
           ) : (
-            <Link href="/dashboard/billing" className={buttonClass('primary', 'sm')}>Purchase a plan to publish</Link>
+            <Link href="/dashboard/billing" className={buttonClass('primary', 'sm')}>Get maintenance to publish</Link>
           )}
         </div>
       </div>

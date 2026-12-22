@@ -49,7 +49,7 @@ const FEATURES = [
   {
     icon: '৳',
     title: 'Pay with bKash, publish instantly',
-    body: 'Build for free. Your site goes live as soon as the plan payment succeeds.',
+    body: 'Build for free. Your site goes live as soon as your maintenance payment succeeds.',
   },
   {
     icon: '◎',
@@ -70,7 +70,7 @@ const SERVICES = [
 const STEPS = [
   { t: 'Sign in', n: 'Create your doctor account. A draft website is ready in seconds.' },
   { t: 'Choose a template', n: 'Pick your specialty and layout, then add chambers, services and your story.' },
-  { t: 'Pay with bKash', n: 'Purchase the plan. Publishing unlocks as soon as payment succeeds.' },
+  { t: 'Pay with bKash', n: 'Buy website maintenance, plus any extra services. Publishing unlocks as soon as payment succeeds.' },
   { t: 'Go live', n: 'Your site is live on its Doctor Pages address. Add a custom domain any time.' },
 ];
 
@@ -81,7 +81,7 @@ const FAQ = [
   },
   {
     q: 'Which features are included?',
-    a: 'One plan includes every feature: all templates, bilingual content, multiple chambers, and custom domains.',
+    a: 'Website maintenance includes every website feature: all templates, bilingual content, multiple chambers, and custom domains.',
   },
   {
     q: 'Do I need technical skills?',

@@ -184,7 +184,7 @@ export default function WebsitePage() {
             ) : (
               <>
                 <span className="font-medium text-slate-800">Draft</span>. Create
-                and edit now; publish after purchasing a plan.
+                and edit now; publish after buying website maintenance.
               </>
             )}
           </p>

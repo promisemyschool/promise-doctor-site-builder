@@ -47,7 +47,7 @@ export default function TermsPage() {
 
       <h2>4. Plans and payment</h2>
       <ul>
-        <li>Paid plans are billed in advance (monthly or yearly) through bKash or another method we offer. Prices are shown in Bangladeshi Taka on the billing page.</li>
+        <li>Services are paid in advance through bKash or another method we offer; monthly services are paid one month at a time. Prices are shown in Bangladeshi Taka on the services and billing page.</li>
         <li>If a payment fails or a plan expires, your site may move to the Free plan&apos;s limits.</li>
         <li>Payments are non-refundable except where the law requires otherwise or we decide to refund at our discretion.</li>
       </ul>

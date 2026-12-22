@@ -234,7 +234,7 @@ export default function DoctorDashboardPage() {
             />
             <ChecklistItem
               done={hasPlan}
-              label="Purchase a plan with bKash to publish"
+              label="Get website maintenance to publish"
               href="/dashboard/billing"
               note={
                 hasPlan && billingQuery.data?.subscription

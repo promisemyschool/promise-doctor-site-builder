@@ -85,7 +85,7 @@ function PlanReminder() {
   if (daysLeft > 7 || daysLeft < 0) return null;
   return (
     <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 md:px-6">
-      Your plan ends on {formatDate(end)} ({daysLeft <= 0 ? 'today' : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}).{' '}
+      Website maintenance ends on {formatDate(end)} ({daysLeft <= 0 ? 'today' : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}).{' '}
       <Link href="/dashboard/billing" className="font-medium underline">
         Renew now
       </Link>{' '}
