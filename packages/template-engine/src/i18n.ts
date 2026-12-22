@@ -15,6 +15,8 @@ export const UI_COPY = {
     nextSlide: 'Next slide',
     pauseSlides: 'Pause slideshow',
     playSlides: 'Play slideshow',
+    playVideo: 'Play video',
+    visitingHours: 'Visiting hours',
     languageBn: 'বাংলা',
     languageEn: 'EN',
     menu: 'Menu',
@@ -99,6 +101,8 @@ export const UI_COPY = {
     nextSlide: 'পরের স্লাইড',
     pauseSlides: 'স্লাইডশো থামান',
     playSlides: 'স্লাইডশো চালু করুন',
+    playVideo: 'ভিডিও চালান',
+    visitingHours: 'সাক্ষাতের সময়',
     languageBn: 'বাংলা',
     languageEn: 'EN',
     menu: 'মেনু',
@@ -182,4 +186,10 @@ export function ui(locale: SiteLocale) {
 export function pickText(value: unknown, fallback: string): string {
   const text = typeof value === 'string' ? value.trim() : '';
   return text || fallback;
+}
+
+/** Arrow labels shared by every section slider. */
+export function sliderLabels(locale: SiteLocale | string | null | undefined) {
+  const copy = ui(normalizeLocale(locale));
+  return { prev: copy.previousSlide, next: copy.nextSlide };
 }

@@ -12,6 +12,7 @@ import {
 } from './sample-data';
 import { getSpecialtyMedia, templatePreviewImage } from '../media';
 import { FONT_OPTIONS } from '../fonts';
+import { withDemoExtras } from './demo-extras';
 import { mazharReferenceTemplate } from './reference-mazhar';
 
 type SpecialtyKey =
@@ -1040,7 +1041,10 @@ export function buildDemoSiteModel(templateSlug: string) {
     locale: 'en',
     theme: template.theme,
     layoutStyle: template.layoutStyle,
-    sections: template.defaultSections,
+    sections:
+      template === mazharReferenceTemplate
+        ? template.defaultSections
+        : withDemoExtras(template.defaultSections),
     pages: template.defaultPages,
     nav: template.defaultPages.map((p) => ({
       label: p.title,

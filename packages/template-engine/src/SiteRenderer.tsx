@@ -1,4 +1,5 @@
 import './site.css';
+import './modern.css';
 import type {
   LinkComponent,
   PageConfig,
@@ -18,6 +19,8 @@ import { findSectionPost } from './section-post';
 import { formatPostDate } from './display';
 import { getSpecialtyMedia, specialtyMediaKey } from './media';
 import { normalizeLocale } from './i18n';
+import { resolveHeroDisplay } from './hero-model';
+import { heroSchema } from './validators';
 import { localizeSiteModel } from './localize';
 
 function DefaultLink({
@@ -90,6 +93,18 @@ function sectionsForPage(
   return page.sectionIds
     .map((id) => map.get(id))
     .filter((s): s is SectionConfig => !!s);
+}
+
+/** True when the portrait hero already shows the photo the profile would repeat. */
+function heroShowsPhoto(sections: SectionConfig[], model: SiteRenderModel): boolean {
+  const hero = sections.find((s) => s.type === 'hero');
+  const profile = sections.find((s) => s.type === 'doctor-profile');
+  if (!hero || !profile?.data?.photoUrl) return false;
+  const d = heroSchema.parse(hero.data ?? {});
+  return (
+    resolveHeroDisplay(d, model.layoutStyle) === 'portrait' &&
+    d.imageUrl === profile.data.photoUrl
+  );
 }
 
 /** Wraps every non-hero section: per-section style options and scroll reveal. */
@@ -183,6 +198,7 @@ export function SiteRenderer({
     isBlogPost || isGuidePost || isCustomPage
       ? []
       : sectionsForPage(localized.sections, page);
+  const hideProfilePhoto = heroShowsPhoto(sections, localized);
   const cssVars = themeToCssVars(localized.theme);
   const phone = contactPhone(localized);
   const reveal = resolveReveal(localized.theme.revealAnimation);
@@ -203,6 +219,7 @@ export function SiteRenderer({
       lang={locale}
       data-specialty={specialtyMediaKey(localized.specialtyName)}
       data-layout={localized.layoutStyle || 'split-hero'}
+      data-design="modern"
       data-load-animation={localized.theme.loadAnimation || 'none'}
       data-reveal-duration={reveal.duration}
       data-reveal-easing={reveal.easing || 'ease-out'}
@@ -261,6 +278,7 @@ export function SiteRenderer({
             <SectionBlock key={section.id} section={section} reveal={reveal} index={index}>
             <SectionRenderer
               isPreview={localized.isPreview}
+              hidePhoto={hideProfilePhoto}
               type={section.type}
               data={section.data}
               layoutStyle={localized.layoutStyle}

@@ -6,6 +6,7 @@ import { normalizeLocale, pickText, ui, UI_COPY } from './i18n';
 import { ctaHref, homeHref, languageHref, navHref, safeUserHref } from './href';
 import { platformUrl } from './security';
 import { isProfileUrl } from './display';
+import { CloseIcon, MenuIcon, PulseIcon } from './icons';
 
 type NavKey = 'home' | 'about' | 'services' | 'clinics' | 'education';
 
@@ -64,7 +65,7 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
             <img src={model.logoUrl} alt="" width={46} height={46} />
           ) : (
             <span className="ds-brand-mark" aria-hidden>
-              ♥
+              <PulseIcon />
             </span>
           )}
           <span>
@@ -118,7 +119,7 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? '✕' : '☰'}
+            {open ? <CloseIcon /> : <MenuIcon />}
           </button>
         </div>
       </div>

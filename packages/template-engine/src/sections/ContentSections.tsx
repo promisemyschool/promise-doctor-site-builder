@@ -19,7 +19,9 @@ import {
   SectionHeading,
   SectionShell,
 } from './shared';
-import { normalizeLocale, pickText, ui, type SiteLocale } from '../i18n';
+import { Slider } from './Slider';
+import { ClockIcon, PulseIcon } from '../icons';
+import { normalizeLocale, pickText, sliderLabels, ui, type SiteLocale } from '../i18n';
 import { withLang } from '../href';
 import { formatPostDate } from '../display';
 import { isSafeMediaUrl } from '../media';
@@ -28,107 +30,47 @@ import { chamberMapEmbedSrc, chamberMapLink, chamberMapQuery } from '../maps';
 export function DoctorProfileSection({
   data,
   locale,
+  hidePhoto = false,
 }: {
   data: unknown;
   locale?: SiteLocale | string | null;
+  /** Set when the hero directly above already shows this same photo. */
+  hidePhoto?: boolean;
 }) {
   const d = doctorProfileSchema.parse(data ?? {});
   const copy = ui(normalizeLocale(locale));
   return (
     <SectionShell id="profile" tone="surface">
-      <div
-        style={{
-          display: 'grid',
-          gap: '2rem',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          alignItems: 'center',
-        }}
-      >
-        <div
-          style={{
-            borderRadius: 'var(--ds-radius)',
-            overflow: 'hidden',
-            aspectRatio: '4 / 5',
-            background: 'color-mix(in srgb, var(--ds-primary) 12%, #fff)',
-            maxWidth: '360px',
-          }}
-        >
-          {d.photoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={d.photoUrl}
-              alt={d.name}
-              loading="lazy"
-              decoding="async"
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          ) : null}
-        </div>
-        <div>
-          <p
-            style={{
-              color: 'var(--ds-primary)',
-              fontWeight: 700,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              fontSize: '0.75rem',
-              margin: 0,
-            }}
-          >
-            {pickText(d.aboutLabel, copy.aboutTheDoctor)}
-          </p>
-          <h2
-            style={{
-              fontFamily: 'var(--ds-heading-font)',
-              fontSize: 'clamp(1.7rem, 2.5vw, 2.3rem)',
-              margin: '0.5rem 0 0',
-            }}
-          >
-            {d.name}
-          </h2>
-          <p style={{ color: 'var(--ds-muted)', margin: '0.35rem 0 0' }}>
+      <div className="ds-profile" data-photo={hidePhoto ? 'none' : undefined}>
+        {hidePhoto ? null : (
+          <div className="ds-profile-photo">
+            {d.photoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={d.photoUrl} alt={d.name} loading="lazy" decoding="async" />
+            ) : null}
+          </div>
+        )}
+        <div className="ds-profile-intro">
+          <p className="ds-kicker">{pickText(d.aboutLabel, copy.aboutTheDoctor)}</p>
+          <h2>{d.name}</h2>
+          <p className="ds-profile-title">
             {d.title}
             {d.yearsExperience
               ? ` · ${d.yearsExperience}+ ${copy.yearsExperience}`
               : ''}
           </p>
-          <p
-            style={{
-              marginTop: '1.1rem',
-              lineHeight: 1.7,
-              color: 'var(--ds-text)',
-              maxWidth: '38rem',
-            }}
-          >
-            {d.bio}
-          </p>
+        </div>
+        <div className="ds-profile-body">
+          <p className="ds-profile-bio">{d.bio}</p>
           {d.languages?.length ? (
-            <p style={{ marginTop: '1rem', color: 'var(--ds-muted)' }}>
+            <p className="ds-profile-langs">
               {pickText(d.languagesLabel, copy.languages)}: {d.languages.join(', ')}
             </p>
           ) : null}
           {d.highlights?.length ? (
-            <ul
-              style={{
-                margin: '1.25rem 0 0',
-                padding: 0,
-                listStyle: 'none',
-                display: 'grid',
-                gap: '0.5rem',
-              }}
-            >
+            <ul className="ds-ticks">
               {d.highlights.map((h) => (
-                <li
-                  key={h}
-                  style={{
-                    display: 'flex',
-                    gap: '0.55rem',
-                    alignItems: 'flex-start',
-                  }}
-                >
-                  <span style={{ color: 'var(--ds-primary)' }}>●</span>
-                  <span>{h}</span>
-                </li>
+                <li key={h}>{h}</li>
               ))}
             </ul>
           ) : null}
@@ -146,54 +88,24 @@ export function QualificationsSection({ data }: { data: unknown }) {
       {d.items.length === 0 && d.achievements.length === 0 ? (
         <EmptyHint label="Education and achievements will appear here." />
       ) : (
-        <div style={{ display: 'grid', gap: '1.25rem' }}>
+        <div className="ds-quals">
           {d.items.length ? (
-            <div style={{ display: 'grid', gap: '0.85rem' }}>
+            <div className="ds-rows">
               {d.items.map((item, i) => (
-                <div
-                  key={`${item.degree}-${i}`}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '1fr auto',
-                    gap: '1rem',
-                    padding: '1rem 1.15rem',
-                    borderRadius: 'var(--ds-radius)',
-                    background: 'var(--ds-surface)',
-                    border:
-                      '1px solid color-mix(in srgb, var(--ds-primary) 10%, transparent)',
-                  }}
-                >
+                <div key={`${item.degree}-${i}`} className="ds-row">
                   <div>
-                    <strong>{item.degree}</strong>
-                    <p style={{ margin: '0.25rem 0 0', color: 'var(--ds-muted)' }}>
-                      {item.institution}
-                    </p>
+                    <h3>{item.degree}</h3>
+                    <p>{item.institution}</p>
                   </div>
-                  <span style={{ color: 'var(--ds-muted)', fontSize: '0.9rem' }}>
-                    {item.year}
-                  </span>
+                  <span className="ds-row-meta">{item.year}</span>
                 </div>
               ))}
             </div>
           ) : null}
           {d.achievements.length ? (
-            <ul
-              style={{
-                margin: 0,
-                padding: 0,
-                listStyle: 'none',
-                display: 'grid',
-                gap: '0.55rem',
-              }}
-            >
+            <ul className="ds-ticks">
               {d.achievements.map((item) => (
-                <li
-                  key={item}
-                  style={{ display: 'flex', gap: '0.55rem', alignItems: 'flex-start' }}
-                >
-                  <span style={{ color: 'var(--ds-primary)' }}>●</span>
-                  <span>{item}</span>
-                </li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
           ) : null}
@@ -208,27 +120,15 @@ export function ExperienceSection({ data }: { data: unknown }) {
   return (
     <SectionShell id="experience" tone="muted">
       <SectionHeading title={d.title} />
-      <div style={{ display: 'grid', gap: '1rem' }}>
+      <div className="ds-rows">
         {d.items.map((item, i) => (
-          <article
-            key={`${item.role}-${i}`}
-            style={{
-              padding: '1.25rem 1.35rem',
-              borderLeft: '3px solid var(--ds-primary)',
-              background: 'var(--ds-surface)',
-              borderRadius: '0 var(--ds-radius) var(--ds-radius) 0',
-            }}
-          >
-            <h3 style={{ margin: 0, fontSize: '1.05rem' }}>{item.role}</h3>
-            <p style={{ margin: '0.25rem 0 0', color: 'var(--ds-muted)' }}>
-              {item.organization}
-              {item.period ? ` · ${item.period}` : ''}
-            </p>
-            {item.description ? (
-              <p style={{ margin: '0.75rem 0 0', lineHeight: 1.6 }}>
-                {item.description}
-              </p>
-            ) : null}
+          <article key={`${item.role}-${i}`} className="ds-row">
+            <div>
+              <h3>{item.role}</h3>
+              <p>{item.organization}</p>
+              {item.description ? <p>{item.description}</p> : null}
+            </div>
+            {item.period ? <span className="ds-row-meta">{item.period}</span> : null}
           </article>
         ))}
       </div>
@@ -236,50 +136,29 @@ export function ExperienceSection({ data }: { data: unknown }) {
   );
 }
 
-export function SpecialtiesSection({ data }: { data: unknown }) {
+export function SpecialtiesSection({
+  data,
+  locale,
+}: {
+  data: unknown;
+  locale?: SiteLocale | string | null;
+}) {
   const d = specialtiesSchema.parse(data ?? {});
   return (
     <SectionShell id="specialties">
-      <SectionHeading title={d.title} />
-      <div
-        style={{
-          display: 'grid',
-          gap: '1rem',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-        }}
+      <Slider
+        kind="focus"
+        label={d.title}
+        labels={sliderLabels(locale)}
+        heading={<SectionHeading title={d.title} />}
       >
         {d.items.map((item, i) => (
-          <div
-            key={`${item.name}-${i}`}
-            style={{
-              padding: '1.35rem',
-              borderRadius: 'var(--ds-radius)',
-              background: 'var(--ds-surface)',
-              border:
-                '1px solid color-mix(in srgb, var(--ds-primary) 12%, transparent)',
-            }}
-          >
-            <h3
-              style={{
-                margin: 0,
-                fontFamily: 'var(--ds-heading-font)',
-                fontSize: '1.15rem',
-              }}
-            >
-              {item.name}
-            </h3>
-            <p
-              style={{
-                margin: '0.55rem 0 0',
-                color: 'var(--ds-muted)',
-                lineHeight: 1.55,
-              }}
-            >
-              {item.description}
-            </p>
+          <div key={`${item.name}-${i}`} className="ds-tile">
+            <h3>{item.name}</h3>
+            <p>{item.description}</p>
           </div>
         ))}
-      </div>
+      </Slider>
     </SectionShell>
   );
 }
@@ -289,32 +168,18 @@ export function ServicesSection({ data }: { data: unknown }) {
   return (
     <SectionShell id="services" tone="surface">
       <SectionHeading title={d.title} />
-      <div className="ds-grid">
+      <div className="ds-grid ds-services">
         {d.items.map((item, i) => (
           <div key={`${item.name}-${i}`} className="ds-card ds-service">
             <div className="ds-icon" aria-hidden>
-              {['♥', '◉', '✚', '▣'][i % 4]}
+              <PulseIcon />
             </div>
             <div>
               <h3>{item.name}</h3>
               <p>{item.description}</p>
-              {item.duration ? (
-                <p
-                  style={{
-                    margin: '0.35rem 0 0',
-                    fontSize: '0.85rem',
-                    color: 'var(--ds-muted)',
-                  }}
-                >
-                  {item.duration}
-                </p>
-              ) : null}
+              {item.duration ? <p className="ds-service-time">{item.duration}</p> : null}
             </div>
-            {item.fee ? (
-              <span style={{ fontWeight: 600, color: 'var(--ds-primary)' }}>
-                {item.fee}
-              </span>
-            ) : null}
+            {item.fee ? <span className="ds-service-fee">{item.fee}</span> : null}
           </div>
         ))}
       </div>
@@ -327,30 +192,14 @@ export function HospitalAffiliationsSection({ data }: { data: unknown }) {
   return (
     <SectionShell id="hospitals">
       <SectionHeading title={d.title} />
-      <div
-        style={{
-          display: 'grid',
-          gap: '1rem',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-        }}
-      >
+      <div className="ds-rows">
         {d.items.map((item, i) => (
-          <div
-            key={`${item.name}-${i}`}
-            style={{
-              padding: '1.25rem',
-              borderRadius: 'var(--ds-radius)',
-              background:
-                'linear-gradient(160deg, color-mix(in srgb, var(--ds-primary) 8%, #fff), var(--ds-surface))',
-            }}
-          >
-            <h3 style={{ margin: 0, fontSize: '1.05rem' }}>{item.name}</h3>
-            <p style={{ margin: '0.35rem 0 0', color: 'var(--ds-muted)' }}>
-              {item.role}
-            </p>
-            <p style={{ margin: '0.2rem 0 0', color: 'var(--ds-muted)' }}>
-              {item.location}
-            </p>
+          <div key={`${item.name}-${i}`} className="ds-row">
+            <div>
+              <h3>{item.name}</h3>
+              <p>{item.role}</p>
+            </div>
+            {item.location ? <span className="ds-row-meta">{item.location}</span> : null}
           </div>
         ))}
       </div>
@@ -386,7 +235,7 @@ export function ChambersSection({
               {item.room ? <p>{item.room}</p> : null}
               {item.schedule ? (
                 <div className="ds-hours">
-                  <span aria-hidden>◷</span>
+                  <ClockIcon />
                   <div>
                     {item.schedule}
                     <small>{copy.bangladeshTime}</small>
@@ -422,46 +271,32 @@ export function ChambersSection({
   );
 }
 
-export function TestimonialsSection({ data }: { data: unknown }) {
+export function TestimonialsSection({
+  data,
+  locale,
+}: {
+  data: unknown;
+  locale?: SiteLocale | string | null;
+}) {
   const d = testimonialsSchema.parse(data ?? {});
   return (
     <SectionShell id="testimonials">
-      <SectionHeading title={d.title} />
-      <div
-        style={{
-          display: 'grid',
-          gap: '1rem',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-        }}
+      <Slider
+        kind="stories"
+        label={d.title}
+        labels={sliderLabels(locale)}
+        heading={<SectionHeading title={d.title} />}
       >
         {d.items.map((item, i) => (
-          <blockquote
-            key={`${item.author}-${i}`}
-            style={{
-              margin: 0,
-              padding: '1.4rem',
-              borderRadius: 'var(--ds-radius)',
-              background: 'var(--ds-surface)',
-              border:
-                '1px solid color-mix(in srgb, var(--ds-primary) 10%, transparent)',
-            }}
-          >
-            <p style={{ margin: 0, lineHeight: 1.65, fontSize: '1.02rem' }}>
-              “{item.quote}”
-            </p>
-            <footer
-              style={{
-                marginTop: '1rem',
-                color: 'var(--ds-muted)',
-                fontSize: '0.9rem',
-              }}
-            >
-              <strong style={{ color: 'var(--ds-text)' }}>{item.author}</strong>
-              {item.role ? ` · ${item.role}` : ''}
+          <blockquote key={`${item.author}-${i}`} className="ds-tile ds-quote">
+            <p>“{item.quote}”</p>
+            <footer>
+              <strong>{item.author}</strong>
+              {item.role ? <span>{item.role}</span> : null}
             </footer>
           </blockquote>
         ))}
-      </div>
+      </Slider>
     </SectionShell>
   );
 }
@@ -486,58 +321,23 @@ export function BlogPostsSection({
   const loc = normalizeLocale(locale);
   return (
     <SectionShell id="blog" tone="muted">
-      <SectionHeading title={d.title} />
-      <div
-        style={{
-          display: 'grid',
-          gap: '1rem',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-        }}
+      <Slider
+        kind="posts"
+        label={d.title}
+        labels={sliderLabels(locale)}
+        heading={<SectionHeading title={d.title} />}
       >
         {d.items.map((item, i) => (
-          <article
-            key={`${item.slug}-${i}`}
-            style={{
-              borderRadius: 'var(--ds-radius)',
-              overflow: 'hidden',
-              background: 'var(--ds-surface)',
-              boxShadow: '0 8px 24px rgba(15, 23, 42, 0.04)',
-            }}
-          >
-            <div
-              style={{
-                aspectRatio: '16 / 9',
-                background: 'color-mix(in srgb, var(--ds-primary) 14%, #fff)',
-              }}
-            >
+          <article key={`${item.slug}-${i}`} className="ds-tile ds-post">
+            <div className="ds-post-cover">
               {item.coverUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={item.coverUrl}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
+                <img src={item.coverUrl} alt="" loading="lazy" decoding="async" />
               ) : null}
             </div>
-            <div style={{ padding: '1.15rem 1.25rem 1.35rem' }}>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: '0.8rem',
-                  color: 'var(--ds-muted)',
-                }}
-              >
-                {formatPostDate(item.publishedAt || '', locale)}
-              </p>
-              <h3
-                style={{
-                  margin: '0.4rem 0 0',
-                  fontFamily: 'var(--ds-heading-font)',
-                  fontSize: '1.15rem',
-                }}
-              >
+            <div className="ds-post-body">
+              <p className="ds-post-date">{formatPostDate(item.publishedAt || '', locale)}</p>
+              <h3>
                 <A
                   href={withLang(`/blog/${item.slug}`, loc, demoSlug)}
                   style={{ textDecoration: 'none', color: 'inherit' }}
@@ -545,19 +345,11 @@ export function BlogPostsSection({
                   {item.title}
                 </A>
               </h3>
-              <p
-                style={{
-                  margin: '0.5rem 0 0',
-                  color: 'var(--ds-muted)',
-                  lineHeight: 1.55,
-                }}
-              >
-                {item.excerpt}
-              </p>
+              <p>{item.excerpt}</p>
             </div>
           </article>
         ))}
-      </div>
+      </Slider>
     </SectionShell>
   );
 }
@@ -567,36 +359,11 @@ export function FaqSection({ data }: { data: unknown }) {
   return (
     <SectionShell id="faq">
       <SectionHeading title={d.title} />
-      <div style={{ display: 'grid', gap: '0.75rem', maxWidth: '48rem' }}>
+      <div className="ds-faq">
         {d.items.map((item, i) => (
-          <details
-            key={`${item.question}-${i}`}
-            style={{
-              padding: '1rem 1.15rem',
-              borderRadius: 'var(--ds-radius)',
-              background: 'var(--ds-surface)',
-              border:
-                '1px solid color-mix(in srgb, var(--ds-primary) 10%, transparent)',
-            }}
-          >
-            <summary
-              style={{
-                cursor: 'pointer',
-                fontWeight: 600,
-                listStyle: 'none',
-              }}
-            >
-              {item.question}
-            </summary>
-            <p
-              style={{
-                margin: '0.75rem 0 0',
-                color: 'var(--ds-muted)',
-                lineHeight: 1.6,
-              }}
-            >
-              {item.answer}
-            </p>
+          <details key={`${item.question}-${i}`}>
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
           </details>
         ))}
       </div>
@@ -604,51 +371,52 @@ export function FaqSection({ data }: { data: unknown }) {
   );
 }
 
-export function GallerySection({ data }: { data: unknown }) {
+export function GallerySection({
+  data,
+  locale,
+}: {
+  data: unknown;
+  locale?: SiteLocale | string | null;
+}) {
   const d = gallerySchema.parse(data ?? {});
   const animation = d.animation || 'fade';
   return (
     <SectionShell id="gallery" tone="surface">
-      <SectionHeading title={d.title} />
-      <div
-        className="ds-gallery"
-        data-animation={animation}
-        style={{
-          display: 'grid',
-          gap: '0.75rem',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-        }}
-      >
-        {d.items.length === 0 ? (
+      {d.items.length === 0 ? (
+        <>
+          <SectionHeading title={d.title} />
           <EmptyHint label="Gallery images will appear here." />
-        ) : (
-          d.items.map((item, i) => (
-            <figure
-              key={`${item.url}-${i}`}
-              className="ds-gallery-item"
-              style={{
-                margin: 0,
-                borderRadius: 'var(--ds-radius)',
-                overflow: 'hidden',
-                aspectRatio: '4 / 3',
-                background: 'color-mix(in srgb, var(--ds-primary) 10%, #fff)',
-                animationDelay: `${Math.min(i, 8) * 90}ms`,
-              }}
-            >
-              {item.url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={item.url}
-                  alt={item.alt || item.caption || ''}
-                  loading="lazy"
-                  decoding="async"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-              ) : null}
-            </figure>
-          ))
-        )}
-      </div>
+        </>
+      ) : (
+        <div className="ds-gallery" data-animation={animation}>
+          <Slider
+            kind="gallery"
+            label={d.title}
+            labels={sliderLabels(locale)}
+            heading={<SectionHeading title={d.title} />}
+          >
+            {d.items.map((item, i) => (
+              <figure key={`${item.url}-${i}`} className="ds-figure">
+                <div
+                  className="ds-gallery-item"
+                  style={{ animationDelay: `${Math.min(i, 8) * 90}ms` }}
+                >
+                  {item.url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={item.url}
+                      alt={item.alt || item.caption || ''}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : null}
+                </div>
+                {item.caption ? <figcaption>{item.caption}</figcaption> : null}
+              </figure>
+            ))}
+          </Slider>
+        </div>
+      )}
     </SectionShell>
   );
 }
@@ -673,28 +441,10 @@ export function CtaSection({ data }: { data: unknown }) {
           : undefined
       }
     >
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '1.25rem',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <div style={{ maxWidth: '36rem' }}>
-          <h2
-            style={{
-              margin: 0,
-              fontFamily: 'var(--ds-heading-font)',
-              fontSize: 'clamp(1.6rem, 2.5vw, 2.2rem)',
-            }}
-          >
-            {d.headline}
-          </h2>
-          <p style={{ margin: '0.65rem 0 0', opacity: 0.9, lineHeight: 1.6 }}>
-            {d.description}
-          </p>
+      <div className="ds-cta">
+        <div>
+          <h2>{d.headline}</h2>
+          <p>{d.description}</p>
         </div>
         <PrimaryButton href={d.buttonHref} inverted>
           {d.buttonLabel}

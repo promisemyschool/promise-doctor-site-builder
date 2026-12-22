@@ -55,7 +55,7 @@ export function SiteEffects({
     }
 
     const itemSelector =
-      '.ds-grid > *, .ds-gallery-item, .ds-video-grid > *, .ds-guide-grid > *, .ds-social-grid > *';
+      '.ds-grid > *, .ds-slide, .ds-social-grid > *';
     blocks.forEach((block) => {
       block.classList.remove('is-revealed');
       const items = stagger ? Array.from(block.querySelectorAll<HTMLElement>(itemSelector)) : [];

@@ -177,30 +177,15 @@ export function AppointmentBookingSection({
       <SectionHeading title={d.title} description={d.description} />
       <form
         onSubmit={onSubmit}
-        style={{
-          display: 'grid',
-          gap: '0.85rem',
-          maxWidth: '32rem',
-          padding: '1.5rem',
-          borderRadius: 'var(--ds-radius)',
-          background: 'color-mix(in srgb, var(--ds-primary) 5%, #fff)',
-          border:
-            '1px solid color-mix(in srgb, var(--ds-primary) 14%, transparent)',
-        }}
+        className="ds-form ds-book-form"
       >
         {chambers.length > 0 ? (
-          <label style={{ display: 'grid', gap: '0.35rem' }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.chamberLabel, copy.chamber)}</span>
+          <label className="ds-field ds-field-wide">
+            <span className="ds-field-label">{pickText(d.chamberLabel, copy.chamber)}</span>
             <select
               value={chamberId}
               onChange={(e) => setChamberId(e.target.value)}
-              style={{
-                height: '42px',
-                borderRadius: '10px',
-                border: '1px solid #dbe3ea',
-                padding: '0 0.8rem',
-                font: 'inherit',
-              }}
+              className="ds-input"
             >
               {chambers.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -209,25 +194,25 @@ export function AppointmentBookingSection({
               ))}
             </select>
             {chamber?.fee ? (
-              <span style={{ fontSize: '0.82rem', color: 'var(--ds-muted)' }}>
+              <span className="ds-field-hint">
                 {copy.consultationFee}: {chamber.fee}
               </span>
             ) : null}
           </label>
         ) : null}
-        <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.nameLabel, copy.fullName)} <span aria-hidden>*</span></span>
+        <label className="ds-field">
+          <span className="ds-field-label">{pickText(d.nameLabel, copy.fullName)} <span aria-hidden>*</span></span>
           <input
             value={name}
             aria-required
             autoComplete="name"
             onChange={(e) => setName(e.target.value)}
             aria-invalid={(tried && !name) || undefined}
-            style={tried && !name ? invalidStyle : inputStyle}
+            className="ds-input"
           />
         </label>
-        <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.phoneLabel, copy.phone)} <span aria-hidden>*</span></span>
+        <label className="ds-field">
+          <span className="ds-field-label">{pickText(d.phoneLabel, copy.phone)} <span aria-hidden>*</span></span>
           <input
             value={phone}
             type="tel"
@@ -236,34 +221,34 @@ export function AppointmentBookingSection({
             placeholder="01XXXXXXXXX"
             onChange={(e) => setPhone(e.target.value)}
             aria-invalid={(tried && !phone) || undefined}
-            style={tried && !phone ? invalidStyle : inputStyle}
+            className="ds-input"
           />
         </label>
-        <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.dateLabel, copy.date)} <span aria-hidden>*</span></span>
+        <label className="ds-field">
+          <span className="ds-field-label">{pickText(d.dateLabel, copy.date)} <span aria-hidden>*</span></span>
           <input
             type="date"
             min={todayInDhaka()}
             value={date}
             onChange={(e) => setDate(e.target.value)}
             aria-invalid={(tried && !date) || undefined}
-            style={tried && !date ? invalidStyle : inputStyle}
+            className="ds-input"
           />
           {date ? (
-            <span style={{ fontSize: '0.82rem', color: 'var(--ds-muted)' }}>
+            <span className="ds-field-hint">
               {formatPostDate(`${date}T06:00:00Z`, locale)}
             </span>
           ) : null}
         </label>
-        <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.timeLabel, copy.time)} <span aria-hidden>*</span></span>
+        <label className="ds-field">
+          <span className="ds-field-label">{pickText(d.timeLabel, copy.time)} <span aria-hidden>*</span></span>
           <select
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
             disabled={!slots.length}
             aria-describedby="ds-slot-hint"
             aria-invalid={(tried && !startTime) || undefined}
-            style={{ ...(tried && !startTime ? invalidStyle : inputStyle), padding: '0 0.8rem' }}
+            className="ds-input"
           >
             <option value="">
               {slotState === 'ready'
@@ -293,19 +278,14 @@ export function AppointmentBookingSection({
             </span>
           ) : null}
         </label>
-        <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.notesLabel, copy.notes)}</span>
+        <label className="ds-field ds-field-wide">
+          <span className="ds-field-label">{pickText(d.notesLabel, copy.notes)}</span>
           <textarea
             rows={3}
             placeholder={copy.notesHint}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            style={{
-              borderRadius: '10px',
-              border: '1px solid #dbe3ea',
-              padding: '0.7rem 0.8rem',
-              font: 'inherit',
-            }}
+            className="ds-input"
           />
         </label>
         <ConsentCheckbox
@@ -318,21 +298,12 @@ export function AppointmentBookingSection({
         <button
           type="submit"
           disabled={busy}
-          style={{
-            marginTop: '0.35rem',
-            height: '44px',
-            border: 'none',
-            borderRadius: '999px',
-            background: 'var(--ds-primary)',
-            color: '#fff',
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
+          className="ds-btn"
         >
           {busy ? copy.sending : d.submitLabel}
         </button>
         {status ? (
-          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ds-muted)' }}>
+          <p className="ds-form-status" role="status">
             {status}
           </p>
         ) : null}
@@ -402,48 +373,59 @@ export function ContactSection({
   return (
     <SectionShell id="contact">
       <SectionHeading title={d.title} />
-      <div
-        style={{
-          display: 'grid',
-          gap: '1.5rem',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-        }}
-      >
-        <div style={{ display: 'grid', gap: '0.85rem' }}>
-          {d.phone ? (
-            <p style={{ margin: 0 }}>
-              <strong>{copy.phone}:</strong> {d.phone}
-            </p>
+      <div className="ds-contact">
+        <div className="ds-contact-info">
+          <dl className="ds-facts">
+            {d.phone ? (
+              <div>
+                <dt>{copy.phone}</dt>
+                <dd>
+                  <a href={`tel:${d.phone.replace(/[^\d+]/g, '')}`}>{d.phone}</a>
+                </dd>
+              </div>
+            ) : null}
+            {d.email ? (
+              <div>
+                <dt>{copy.email}</dt>
+                <dd>
+                  <a href={`mailto:${d.email}`}>{d.email}</a>
+                </dd>
+              </div>
+            ) : null}
+            {d.address ? (
+              <div>
+                <dt>{copy.address}</dt>
+                <dd>{d.address}</dd>
+              </div>
+            ) : null}
+            {d.hours ? (
+              <div>
+                <dt>{copy.visitingHours}</dt>
+                <dd>{d.hours}</dd>
+              </div>
+            ) : null}
+          </dl>
+          {isSafeEmbedUrl(d.mapEmbedUrl) ? (
+            <iframe
+              className="ds-contact-map"
+              title="Clinic map"
+              src={d.mapEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+            />
           ) : null}
-          {d.email ? (
-            <p style={{ margin: 0 }}>
-              <strong>{copy.email}:</strong> {d.email}
-            </p>
-          ) : null}
-          {d.address ? (
-            <p style={{ margin: 0 }}>
-              <strong>{copy.address}:</strong> {d.address}
-            </p>
-          ) : null}
-          {d.hours ? (
-            <p style={{ margin: 0, color: 'var(--ds-muted)' }}>{d.hours}</p>
-          ) : null}
-          <form onSubmit={onSubmit} style={{ display: 'grid', gap: '0.6rem', marginTop: '0.5rem' }}>
-            <input aria-label={pickText(d.namePlaceholder, copy.yourName)} placeholder={pickText(d.namePlaceholder, copy.yourName)} value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
-            <input aria-label={pickText(d.emailPlaceholder, copy.email)} placeholder={pickText(d.emailPlaceholder, copy.email)} value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
-            <input aria-label={pickText(d.phonePlaceholder, copy.phone)} placeholder={pickText(d.phonePlaceholder, copy.phone)} value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} />
+        </div>
+          <form onSubmit={onSubmit} className="ds-form ds-contact-form">
+            <input aria-label={pickText(d.namePlaceholder, copy.yourName)} placeholder={pickText(d.namePlaceholder, copy.yourName)} value={name} onChange={(e) => setName(e.target.value)} className="ds-input" />
+            <input aria-label={pickText(d.emailPlaceholder, copy.email)} placeholder={pickText(d.emailPlaceholder, copy.email)} value={email} onChange={(e) => setEmail(e.target.value)} className="ds-input" />
+            <input aria-label={pickText(d.phonePlaceholder, copy.phone)} placeholder={pickText(d.phonePlaceholder, copy.phone)} value={phone} onChange={(e) => setPhone(e.target.value)} className="ds-input" />
             <textarea
               aria-label={pickText(d.messagePlaceholder, copy.message)}
               placeholder={pickText(d.messagePlaceholder, copy.message)}
               rows={4}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              style={{
-                borderRadius: '10px',
-                border: '1px solid #dbe3ea',
-                padding: '0.7rem 0.8rem',
-                font: 'inherit',
-              }}
+              className="ds-input"
             />
             <input
               type="text"
@@ -464,48 +446,15 @@ export function ContactSection({
             <CaptchaWidget onToken={setCaptcha} resetKey={captchaReset} />
             <button
               type="submit"
-              style={{
-                height: '42px',
-                border: 'none',
-                borderRadius: '999px',
-                background: 'var(--ds-primary)',
-                color: '#fff',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              className="ds-btn"
             >
               {pickText(d.submitLabel, copy.sendMessage)}
             </button>
             {status ? (
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ds-muted)' }}>{status}</p>
+              <p className="ds-form-status" role="status">{status}</p>
             ) : null}
           </form>
-        </div>
-        {isSafeEmbedUrl(d.mapEmbedUrl) ? (
-          <iframe
-            title="Clinic map"
-            src={d.mapEmbedUrl}
-            style={{
-              width: '100%',
-              minHeight: '240px',
-              border: 0,
-              borderRadius: 'var(--ds-radius)',
-            }}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-          />
-        ) : null}
       </div>
     </SectionShell>
   );
 }
-
-const inputStyle: React.CSSProperties = {
-  height: '42px',
-  borderRadius: '10px',
-  border: '1px solid #dbe3ea',
-  padding: '0 0.8rem',
-  font: 'inherit',
-};
-
-const invalidStyle: React.CSSProperties = { ...inputStyle, border: '1px solid #dc2626' };

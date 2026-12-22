@@ -20,10 +20,12 @@ export interface SpecialtyMedia {
   consult: string;
   portraitAlt: string;
   heroAlt: string;
+  /** CSS object-position that keeps the face in frame when the portrait is cropped. */
+  portraitFocus?: string;
 }
 
 const MEDIA_VERSION = '20261219';
-const PREVIEW_VERSION = '20261219p';
+const PREVIEW_VERSION = '20261222p';
 
 function asset(path: string): string {
   return `${path}?v=${MEDIA_VERSION}`;
@@ -59,11 +61,14 @@ const MEDIA: Record<SpecialtyMediaKey, SpecialtyMedia> = {
     'Dermatologist in a clinical portrait',
     'Skin treatment in a dermatology clinic',
   ),
-  pediatrics: mediaFor(
-    'pediatrics',
-    'Pediatrician in a clinical portrait',
-    'Pediatrician examining a child in clinic',
-  ),
+  pediatrics: {
+    ...mediaFor(
+      'pediatrics',
+      'Pediatrician in a clinical portrait',
+      'Pediatrician examining a child in clinic',
+    ),
+    portraitFocus: '66% 12%',
+  },
   gynecology: mediaFor(
     'gynecology',
     'Gynecologist in a clinical portrait',

@@ -42,6 +42,7 @@ export function SectionRenderer({
   mapsEnabled,
   mapsApiKey,
   isPreview,
+  hidePhoto,
 }: {
   type: SectionType | string;
   data: unknown;
@@ -56,6 +57,7 @@ export function SectionRenderer({
   mapsEnabled?: boolean;
   mapsApiKey?: string | null;
   isPreview?: boolean;
+  hidePhoto?: boolean;
 }) {
   const mapped = normalizeSectionType(String(type));
   if (!mapped) return null;
@@ -74,13 +76,13 @@ export function SectionRenderer({
         />
       );
     case 'doctor-profile':
-      return <DoctorProfileSection data={safe} locale={locale} />;
+      return <DoctorProfileSection data={safe} locale={locale} hidePhoto={hidePhoto} />;
     case 'qualifications':
       return <QualificationsSection data={safe} />;
     case 'experience':
       return <ExperienceSection data={safe} />;
     case 'specialties':
-      return <SpecialtiesSection data={safe} />;
+      return <SpecialtiesSection data={safe} locale={locale} />;
     case 'services':
       return <ServicesSection data={safe} />;
     case 'hospital-affiliations':
@@ -105,7 +107,7 @@ export function SectionRenderer({
         />
       );
     case 'testimonials':
-      return <TestimonialsSection data={safe} />;
+      return <TestimonialsSection data={safe} locale={locale} />;
     case 'blog-posts':
       return (
         <BlogPostsSection
@@ -118,7 +120,7 @@ export function SectionRenderer({
     case 'faq':
       return <FaqSection data={safe} />;
     case 'gallery':
-      return <GallerySection data={safe} />;
+      return <GallerySection data={safe} locale={locale} />;
     case 'videos':
       return <VideosSection data={safe} locale={locale} />;
     case 'patient-guides':

@@ -5,7 +5,7 @@
     "specialty": "cardiology",
     "description": "Portrait-led clinic layout with chamber hours for cardiology practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/cardiology-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/cardiology-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#00766b",
       "secondaryColor": "#112f42",
@@ -513,7 +513,7 @@
     "specialty": "cardiology",
     "description": "Editorial magazine layout with strong typography for cardiology clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/cardiology-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/cardiology-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#1d4ed8",
       "secondaryColor": "#1e3a8a",
@@ -1021,7 +1021,7 @@
     "specialty": "cardiology",
     "description": "Centered portrait layout with a calm, conversion-focused cardiology homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/cardiology-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/cardiology-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#115e59",
@@ -1529,7 +1529,7 @@
     "specialty": "cardiology",
     "description": "Full-bleed photography layout for a premium cardiology presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/cardiology-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/cardiology-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#00766b",
       "secondaryColor": "#112f42",
@@ -2037,7 +2037,7 @@
     "specialty": "cardiology",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/cardiology-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/cardiology-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#1d4ed8",
       "secondaryColor": "#1e3a8a",
@@ -2545,7 +2545,7 @@
     "specialty": "cardiology",
     "description": "Bold color-band layout built for high-contrast cardiology clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/cardiology-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/cardiology-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#115e59",
@@ -3053,7 +3053,7 @@
     "specialty": "dermatology",
     "description": "Portrait-led clinic layout with chamber hours for dermatology practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/dermatology-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/dermatology-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#9d174d",
       "secondaryColor": "#831843",
@@ -3561,7 +3561,7 @@
     "specialty": "dermatology",
     "description": "Editorial magazine layout with strong typography for dermatology clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/dermatology-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/dermatology-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#115e59",
@@ -4069,7 +4069,7 @@
     "specialty": "dermatology",
     "description": "Centered portrait layout with a calm, conversion-focused dermatology homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/dermatology-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/dermatology-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#be185d",
       "secondaryColor": "#9d174d",
@@ -4577,7 +4577,7 @@
     "specialty": "dermatology",
     "description": "Full-bleed photography layout for a premium dermatology presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/dermatology-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/dermatology-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#9d174d",
       "secondaryColor": "#831843",
@@ -5085,7 +5085,7 @@
     "specialty": "dermatology",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/dermatology-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/dermatology-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#115e59",
@@ -5593,7 +5593,7 @@
     "specialty": "dermatology",
     "description": "Bold color-band layout built for high-contrast dermatology clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/dermatology-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/dermatology-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#be185d",
       "secondaryColor": "#9d174d",
@@ -6101,7 +6101,7 @@
     "specialty": "pediatrics",
     "description": "Portrait-led clinic layout with chamber hours for pediatrics practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/pediatrics-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/pediatrics-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#059669",
       "secondaryColor": "#047857",
@@ -6609,7 +6609,7 @@
     "specialty": "pediatrics",
     "description": "Editorial magazine layout with strong typography for pediatrics clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/pediatrics-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/pediatrics-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0284c7",
       "secondaryColor": "#0369a1",
@@ -7117,7 +7117,7 @@
     "specialty": "pediatrics",
     "description": "Centered portrait layout with a calm, conversion-focused pediatrics homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/pediatrics-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/pediatrics-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0d9488",
       "secondaryColor": "#0f766e",
@@ -7625,7 +7625,7 @@
     "specialty": "pediatrics",
     "description": "Full-bleed photography layout for a premium pediatrics presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/pediatrics-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/pediatrics-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#059669",
       "secondaryColor": "#047857",
@@ -8133,7 +8133,7 @@
     "specialty": "pediatrics",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/pediatrics-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/pediatrics-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0284c7",
       "secondaryColor": "#0369a1",
@@ -8641,7 +8641,7 @@
     "specialty": "pediatrics",
     "description": "Bold color-band layout built for high-contrast pediatrics clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/pediatrics-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/pediatrics-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0d9488",
       "secondaryColor": "#0f766e",
@@ -9149,7 +9149,7 @@
     "specialty": "gynecology",
     "description": "Portrait-led clinic layout with chamber hours for gynecology practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/gynecology-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/gynecology-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#c2410c",
       "secondaryColor": "#9a3412",
@@ -9657,7 +9657,7 @@
     "specialty": "gynecology",
     "description": "Editorial magazine layout with strong typography for gynecology clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/gynecology-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/gynecology-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#9f1239",
       "secondaryColor": "#881337",
@@ -10165,7 +10165,7 @@
     "specialty": "gynecology",
     "description": "Centered portrait layout with a calm, conversion-focused gynecology homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/gynecology-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/gynecology-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#b45309",
       "secondaryColor": "#92400e",
@@ -10673,7 +10673,7 @@
     "specialty": "gynecology",
     "description": "Full-bleed photography layout for a premium gynecology presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/gynecology-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/gynecology-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#c2410c",
       "secondaryColor": "#9a3412",
@@ -11181,7 +11181,7 @@
     "specialty": "gynecology",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/gynecology-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/gynecology-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#9f1239",
       "secondaryColor": "#881337",
@@ -11689,7 +11689,7 @@
     "specialty": "gynecology",
     "description": "Bold color-band layout built for high-contrast gynecology clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/gynecology-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/gynecology-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#b45309",
       "secondaryColor": "#92400e",
@@ -12197,7 +12197,7 @@
     "specialty": "orthopedic",
     "description": "Portrait-led clinic layout with chamber hours for orthopedics practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/orthopedic-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/orthopedic-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#334155",
       "secondaryColor": "#1e293b",
@@ -12705,7 +12705,7 @@
     "specialty": "orthopedic",
     "description": "Editorial magazine layout with strong typography for orthopedics clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/orthopedic-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/orthopedic-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#b45309",
       "secondaryColor": "#78350f",
@@ -13213,7 +13213,7 @@
     "specialty": "orthopedic",
     "description": "Centered portrait layout with a calm, conversion-focused orthopedics homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/orthopedic-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/orthopedic-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#166534",
       "secondaryColor": "#14532d",
@@ -13721,7 +13721,7 @@
     "specialty": "orthopedic",
     "description": "Full-bleed photography layout for a premium orthopedics presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/orthopedic-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/orthopedic-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#334155",
       "secondaryColor": "#1e293b",
@@ -14229,7 +14229,7 @@
     "specialty": "orthopedic",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/orthopedic-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/orthopedic-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#b45309",
       "secondaryColor": "#78350f",
@@ -14737,7 +14737,7 @@
     "specialty": "orthopedic",
     "description": "Bold color-band layout built for high-contrast orthopedics clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/orthopedic-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/orthopedic-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#166534",
       "secondaryColor": "#14532d",
@@ -15245,7 +15245,7 @@
     "specialty": "medicine",
     "description": "Portrait-led clinic layout with chamber hours for internal medicine practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/medicine-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/medicine-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#115e59",
@@ -15753,7 +15753,7 @@
     "specialty": "medicine",
     "description": "Editorial magazine layout with strong typography for internal medicine clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/medicine-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/medicine-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#1e40af",
       "secondaryColor": "#1e3a8a",
@@ -16261,7 +16261,7 @@
     "specialty": "medicine",
     "description": "Centered portrait layout with a calm, conversion-focused internal medicine homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/medicine-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/medicine-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0e7490",
       "secondaryColor": "#155e75",
@@ -16769,7 +16769,7 @@
     "specialty": "medicine",
     "description": "Full-bleed photography layout for a premium internal medicine presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/medicine-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/medicine-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#115e59",
@@ -17277,7 +17277,7 @@
     "specialty": "medicine",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/medicine-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/medicine-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#1e40af",
       "secondaryColor": "#1e3a8a",
@@ -17785,7 +17785,7 @@
     "specialty": "medicine",
     "description": "Bold color-band layout built for high-contrast internal medicine clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/medicine-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/medicine-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0e7490",
       "secondaryColor": "#155e75",
@@ -18293,7 +18293,7 @@
     "specialty": "general",
     "description": "Portrait-led clinic layout with chamber hours for general practice practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/general-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/general-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#2f6b3a",
       "secondaryColor": "#1f4a28",
@@ -18801,7 +18801,7 @@
     "specialty": "general",
     "description": "Editorial magazine layout with strong typography for general practice clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/general-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/general-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#3f6212",
       "secondaryColor": "#365314",
@@ -19309,7 +19309,7 @@
     "specialty": "general",
     "description": "Centered portrait layout with a calm, conversion-focused general practice homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/general-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/general-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#115e59",
@@ -19817,7 +19817,7 @@
     "specialty": "general",
     "description": "Full-bleed photography layout for a premium general practice presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/general-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/general-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#2f6b3a",
       "secondaryColor": "#1f4a28",
@@ -20325,7 +20325,7 @@
     "specialty": "general",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/general-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/general-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#3f6212",
       "secondaryColor": "#365314",
@@ -20833,7 +20833,7 @@
     "specialty": "general",
     "description": "Bold color-band layout built for high-contrast general practice clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/general-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/general-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#115e59",
@@ -21341,7 +21341,7 @@
     "specialty": "dental",
     "description": "Portrait-led clinic layout with chamber hours for dentistry practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/dental-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/dental-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#134e4a",
@@ -21849,7 +21849,7 @@
     "specialty": "dental",
     "description": "Editorial magazine layout with strong typography for dentistry clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/dental-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/dental-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0284c7",
       "secondaryColor": "#075985",
@@ -22357,7 +22357,7 @@
     "specialty": "dental",
     "description": "Centered portrait layout with a calm, conversion-focused dentistry homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/dental-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/dental-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#1a1a1a",
       "secondaryColor": "#111111",
@@ -22865,7 +22865,7 @@
     "specialty": "dental",
     "description": "Full-bleed photography layout for a premium dentistry presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/dental-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/dental-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#134e4a",
@@ -23373,7 +23373,7 @@
     "specialty": "dental",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/dental-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/dental-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0284c7",
       "secondaryColor": "#075985",
@@ -23881,7 +23881,7 @@
     "specialty": "dental",
     "description": "Bold color-band layout built for high-contrast dentistry clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/dental-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/dental-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#1a1a1a",
       "secondaryColor": "#111111",
@@ -24389,7 +24389,7 @@
     "specialty": "surgery",
     "description": "Portrait-led clinic layout with chamber hours for surgery practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/surgery-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/surgery-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0a1733",
       "secondaryColor": "#111827",
@@ -24897,7 +24897,7 @@
     "specialty": "surgery",
     "description": "Editorial magazine layout with strong typography for surgery clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/surgery-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/surgery-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#115e59",
@@ -25405,7 +25405,7 @@
     "specialty": "surgery",
     "description": "Centered portrait layout with a calm, conversion-focused surgery homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/surgery-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/surgery-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#b91c1c",
       "secondaryColor": "#7f1d1d",
@@ -25913,7 +25913,7 @@
     "specialty": "surgery",
     "description": "Full-bleed photography layout for a premium surgery presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/surgery-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/surgery-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0a1733",
       "secondaryColor": "#111827",
@@ -26421,7 +26421,7 @@
     "specialty": "surgery",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/surgery-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/surgery-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#115e59",
@@ -26929,7 +26929,7 @@
     "specialty": "surgery",
     "description": "Bold color-band layout built for high-contrast surgery clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/surgery-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/surgery-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#b91c1c",
       "secondaryColor": "#7f1d1d",
@@ -27437,7 +27437,7 @@
     "specialty": "ophthalmology",
     "description": "Portrait-led clinic layout with chamber hours for ophthalmology practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/ophthalmology-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/ophthalmology-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#4338ca",
       "secondaryColor": "#312e81",
@@ -27945,7 +27945,7 @@
     "specialty": "ophthalmology",
     "description": "Editorial magazine layout with strong typography for ophthalmology clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/ophthalmology-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/ophthalmology-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#1d4ed8",
       "secondaryColor": "#1e3a8a",
@@ -28453,7 +28453,7 @@
     "specialty": "ophthalmology",
     "description": "Centered portrait layout with a calm, conversion-focused ophthalmology homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/ophthalmology-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/ophthalmology-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0e7490",
       "secondaryColor": "#155e75",
@@ -28961,7 +28961,7 @@
     "specialty": "ophthalmology",
     "description": "Full-bleed photography layout for a premium ophthalmology presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/ophthalmology-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/ophthalmology-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#4338ca",
       "secondaryColor": "#312e81",
@@ -29469,7 +29469,7 @@
     "specialty": "ophthalmology",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/ophthalmology-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/ophthalmology-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#1d4ed8",
       "secondaryColor": "#1e3a8a",
@@ -29977,7 +29977,7 @@
     "specialty": "ophthalmology",
     "description": "Bold color-band layout built for high-contrast ophthalmology clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/ophthalmology-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/ophthalmology-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0e7490",
       "secondaryColor": "#155e75",
@@ -30485,7 +30485,7 @@
     "specialty": "psychiatry",
     "description": "Portrait-led clinic layout with chamber hours for psychiatry practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/psychiatry-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/psychiatry-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0369a1",
       "secondaryColor": "#0c4a6e",
@@ -30993,7 +30993,7 @@
     "specialty": "psychiatry",
     "description": "Editorial magazine layout with strong typography for psychiatry clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/psychiatry-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/psychiatry-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#115e59",
@@ -31501,7 +31501,7 @@
     "specialty": "psychiatry",
     "description": "Centered portrait layout with a calm, conversion-focused psychiatry homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/psychiatry-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/psychiatry-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#6d28d9",
       "secondaryColor": "#5b21b6",
@@ -32009,7 +32009,7 @@
     "specialty": "psychiatry",
     "description": "Full-bleed photography layout for a premium psychiatry presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/psychiatry-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/psychiatry-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0369a1",
       "secondaryColor": "#0c4a6e",
@@ -32517,7 +32517,7 @@
     "specialty": "psychiatry",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/psychiatry-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/psychiatry-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f766e",
       "secondaryColor": "#115e59",
@@ -33025,7 +33025,7 @@
     "specialty": "psychiatry",
     "description": "Bold color-band layout built for high-contrast psychiatry clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/psychiatry-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/psychiatry-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#6d28d9",
       "secondaryColor": "#5b21b6",
@@ -33533,7 +33533,7 @@
     "specialty": "ent",
     "description": "Portrait-led clinic layout with chamber hours for ent practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/ent-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/ent-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0d9488",
       "secondaryColor": "#115e59",
@@ -34041,7 +34041,7 @@
     "specialty": "ent",
     "description": "Editorial magazine layout with strong typography for ent clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/ent-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/ent-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0369a1",
       "secondaryColor": "#0c4a6e",
@@ -34549,7 +34549,7 @@
     "specialty": "ent",
     "description": "Centered portrait layout with a calm, conversion-focused ent homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/ent-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/ent-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#334155",
       "secondaryColor": "#1e293b",
@@ -35057,7 +35057,7 @@
     "specialty": "ent",
     "description": "Full-bleed photography layout for a premium ent presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/ent-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/ent-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0d9488",
       "secondaryColor": "#115e59",
@@ -35565,7 +35565,7 @@
     "specialty": "ent",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/ent-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/ent-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0369a1",
       "secondaryColor": "#0c4a6e",
@@ -36073,7 +36073,7 @@
     "specialty": "ent",
     "description": "Bold color-band layout built for high-contrast ent clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/ent-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/ent-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#334155",
       "secondaryColor": "#1e293b",
@@ -36581,7 +36581,7 @@
     "specialty": "neurology",
     "description": "Portrait-led clinic layout with chamber hours for neurology practices.",
     "layoutStyle": "split-hero",
-    "previewImage": "/templates/previews/neurology-01.webp?v=20261219p",
+    "previewImage": "/templates/previews/neurology-01.webp?v=20261222p",
     "theme": {
       "primaryColor": "#6d28d9",
       "secondaryColor": "#4c1d95",
@@ -37089,7 +37089,7 @@
     "specialty": "neurology",
     "description": "Editorial magazine layout with strong typography for neurology clinics.",
     "layoutStyle": "editorial",
-    "previewImage": "/templates/previews/neurology-02.webp?v=20261219p",
+    "previewImage": "/templates/previews/neurology-02.webp?v=20261222p",
     "theme": {
       "primaryColor": "#1e3a8a",
       "secondaryColor": "#1e40af",
@@ -37597,7 +37597,7 @@
     "specialty": "neurology",
     "description": "Centered portrait layout with a calm, conversion-focused neurology homepage.",
     "layoutStyle": "centered-hero",
-    "previewImage": "/templates/previews/neurology-03.webp?v=20261219p",
+    "previewImage": "/templates/previews/neurology-03.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f172a",
       "secondaryColor": "#1e293b",
@@ -38105,7 +38105,7 @@
     "specialty": "neurology",
     "description": "Full-bleed photography layout for a premium neurology presence.",
     "layoutStyle": "overlay-hero",
-    "previewImage": "/templates/previews/neurology-04.webp?v=20261219p",
+    "previewImage": "/templates/previews/neurology-04.webp?v=20261222p",
     "theme": {
       "primaryColor": "#6d28d9",
       "secondaryColor": "#4c1d95",
@@ -38613,7 +38613,7 @@
     "specialty": "neurology",
     "description": "Minimal ledger layout with quiet type and generous whitespace.",
     "layoutStyle": "minimal",
-    "previewImage": "/templates/previews/neurology-05.webp?v=20261219p",
+    "previewImage": "/templates/previews/neurology-05.webp?v=20261222p",
     "theme": {
       "primaryColor": "#1e3a8a",
       "secondaryColor": "#1e40af",
@@ -39121,7 +39121,7 @@
     "specialty": "neurology",
     "description": "Bold color-band layout built for high-contrast neurology clinics.",
     "layoutStyle": "bold-bands",
-    "previewImage": "/templates/previews/neurology-06.webp?v=20261219p",
+    "previewImage": "/templates/previews/neurology-06.webp?v=20261222p",
     "theme": {
       "primaryColor": "#0f172a",
       "secondaryColor": "#1e293b",

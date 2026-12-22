@@ -4,9 +4,11 @@ import {
   socialPlatformsSchema,
   videosSchema,
 } from '../validators';
+import { Slider } from './Slider';
+import { VideoFrame } from './VideoFrame';
 import { youtubeEmbedSrc, youtubeThumbSrc } from '../youtube';
 import { withLang } from '../href';
-import { normalizeLocale, pickText, ui, type SiteLocale } from '../i18n';
+import { normalizeLocale, pickText, sliderLabels, ui, type SiteLocale } from '../i18n';
 import type { LinkComponent } from '../types';
 import { EmptyHint, SectionHeading, SectionShell } from './shared';
 
@@ -21,34 +23,29 @@ export function VideosSection({
   const copy = ui(normalizeLocale(locale));
   return (
     <SectionShell id="videos" tone="surface">
-      <SectionHeading title={d.title} />
-      {d.description ? (
-        <p style={{ margin: '-0.4rem 0 1.2rem', color: 'var(--ds-muted)', maxWidth: '40rem' }}>
-          {d.description}
-        </p>
-      ) : null}
       {d.items.length === 0 ? (
-        <EmptyHint label="Add YouTube links in the page builder." />
+        <>
+          <SectionHeading title={d.title} description={d.description} />
+          <EmptyHint label="Add YouTube links in the page builder." />
+        </>
       ) : (
-        <div className="ds-video-grid">
+        <Slider
+          kind="videos"
+          label={d.title}
+          labels={sliderLabels(locale)}
+          heading={<SectionHeading title={d.title} description={d.description} />}
+        >
           {d.items.map((item, index) => {
             const embed = youtubeEmbedSrc(item.youtubeUrl);
-            const thumb = youtubeThumbSrc(item.youtubeUrl);
             return (
               <article key={`${item.title}-${index}`} className="ds-card ds-video-card">
                 {embed ? (
-                  <div className="ds-video-frame">
-                    <iframe
-                      src={embed}
-                      title={item.title || 'Patient video'}
-                      loading="lazy"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  </div>
-                ) : thumb ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={thumb} alt="" />
+                  <VideoFrame
+                    embed={embed}
+                    thumb={youtubeThumbSrc(item.youtubeUrl)}
+                    title={item.title || 'Patient video'}
+                    playLabel={copy.playVideo}
+                  />
                 ) : null}
                 <div className="ds-video-meta">
                   {item.category ? <span>{item.category}</span> : null}
@@ -58,11 +55,11 @@ export function VideosSection({
               </article>
             );
           })}
-        </div>
+        </Slider>
       )}
       {d.channelUrl ? (
-        <p style={{ marginTop: '1.1rem' }}>
-          <a href={d.channelUrl} target="_blank" rel="noreferrer">
+        <p className="ds-after">
+          <a className="ds-more" href={d.channelUrl} target="_blank" rel="noreferrer">
             {pickText(d.channelLabel, copy.viewChannel)}
           </a>
         </p>
@@ -88,18 +85,17 @@ export function PatientGuidesSection({
   const Link = linkComponent;
   return (
     <SectionShell id="guides">
-      <SectionHeading title={d.title} />
-      {d.description ? (
-        <p style={{ margin: '-0.4rem 0 1.2rem', color: 'var(--ds-muted)', maxWidth: '40rem' }}>
-          {d.description}
-        </p>
-      ) : null}
-      <div className="ds-guide-grid">
+      <Slider
+        kind="guides"
+        label={d.title}
+        labels={sliderLabels(locale)}
+        heading={<SectionHeading title={d.title} description={d.description} />}
+      >
         {d.items.map((item, index) => {
           const href = withLang(`/guides/${item.slug || index}`, loc, demoSlug);
           const title = <h3>{item.title}</h3>;
           return (
-            <article key={`${item.slug}-${index}`} className="ds-card">
+            <article key={`${item.slug}-${index}`} className="ds-card ds-guide">
               {item.category ? (
                 <p className="ds-guide-kicker">{item.category}</p>
               ) : null}
@@ -107,17 +103,17 @@ export function PatientGuidesSection({
               <p>{item.excerpt}</p>
               {Link ? (
                 <Link href={href} className="ds-guide-link">
-                  {pickText(d.readLabel, copy.readGuide)} →
+                  {pickText(d.readLabel, copy.readGuide)}
                 </Link>
               ) : (
                 <a className="ds-guide-link" href={href}>
-                  {pickText(d.readLabel, copy.readGuide)} →
+                  {pickText(d.readLabel, copy.readGuide)}
                 </a>
               )}
             </article>
           );
         })}
-      </div>
+      </Slider>
     </SectionShell>
   );
 }
@@ -128,12 +124,7 @@ export function SocialPlatformsSection({ data }: { data: unknown }) {
   if (!d.items.some((item) => isProfileUrl(item.url || ''))) return null;
   return (
     <SectionShell id="social" tone="muted">
-      <SectionHeading title={d.title} />
-      {d.description ? (
-        <p style={{ margin: '-0.4rem 0 1.2rem', color: 'var(--ds-muted)', maxWidth: '40rem' }}>
-          {d.description}
-        </p>
-      ) : null}
+      <SectionHeading title={d.title} description={d.description} />
       <div className="ds-social-grid">
         {d.items
           .filter((item) => isProfileUrl(item.url || ''))
