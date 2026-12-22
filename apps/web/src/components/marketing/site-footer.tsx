@@ -19,14 +19,14 @@ export function MarketingFooter() {
             <Link href="/#services" className="block py-1 text-sm">Services</Link>
             <Link href="/login" className="block py-1 text-sm">Sign in</Link>
           </div>
-          <div>
-            <div className="typed-label mb-4">Promise Lab</div>
+          <div id="contact" className="scroll-mt-24">
+            <div className="typed-label mb-4">Contact Promise Lab</div>
             <p className="text-sm leading-relaxed" style={{ color: 'var(--color-ink-soft)' }}>
               Md. Mahmudul Hasan
               <br />
-              01977276758
+              <a href="tel:+8801977276758" className="font-semibold underline">01977276758</a>
               <br />
-              mahmudul@promiselab.net
+              <a href="mailto:mahmudul@promiselab.net" className="font-semibold underline">mahmudul@promiselab.net</a>
             </p>
           </div>
         </div>

@@ -74,7 +74,7 @@ export function ServicePicker({
               {price === null ? (
                 <>
                   <span className="block font-medium">{service.priceNote || 'Price on request'}</span>
-                  <Link href="/contact" className="text-xs text-teal-700 underline">
+                  <Link href="/#contact" className="text-xs text-teal-700 underline">
                     Contact us
                   </Link>
                 </>

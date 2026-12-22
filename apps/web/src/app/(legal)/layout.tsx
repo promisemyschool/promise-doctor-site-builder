@@ -1,6 +1,9 @@
 import { MarketingHeader } from '@/components/marketing/site-header';
 import { MarketingFooter } from '@/components/marketing/site-footer';
+import { MARKETING_METADATA } from '@/lib/marketing-metadata';
 import '../marketing.css';
+
+export const metadata = MARKETING_METADATA;
 
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -4,8 +4,12 @@ import { MarketingHeader } from '@/components/marketing/site-header';
 import { MarketingFooter } from '@/components/marketing/site-footer';
 import { TemplateCatalogue } from '@/components/marketing/catalogue';
 import { MarketingPlans } from '@/components/marketing/plans';
-import { ReferenceBuilds, type ReferenceBuild } from '@/components/marketing/reference-builds';
+import { LiveExample } from '@/components/marketing/live-example';
+import { MARKETING_METADATA } from '@/lib/marketing-metadata';
+import { MARKETING_SERVICES } from '@/lib/marketing-services';
 import './marketing.css';
+
+export const metadata = MARKETING_METADATA;
 
 const SPECIALTY_LABELS: Record<string, string> = {
   cardiology: 'Cardiology',
@@ -22,12 +26,6 @@ const SPECIALTY_LABELS: Record<string, string> = {
   ent: 'ENT',
   neurology: 'Neurology',
 };
-
-function doctorName(template: (typeof templates)[number]) {
-  const profile = template.defaultSections.find((section) => section.type === 'doctor-profile');
-  const name = profile?.data.name;
-  return typeof name === 'string' && name.trim() ? name : template.name;
-}
 
 const FEATURES = [
   {
@@ -58,15 +56,6 @@ const FEATURES = [
   },
 ] as const;
 
-const SERVICES = [
-  { group: 'Setup', title: 'Social media account setup', body: 'Facebook, Instagram and YouTube profiles with branded visuals, bios and contact links.' },
-  { group: 'Setup', title: 'Google Business Profile', body: 'An eligible listing with your map location, chamber hours and appointment link.' },
-  { group: 'Setup', title: 'Practice website and initial SEO', body: 'Search optimization for your priority pages, specialty and booking details.' },
-  { group: 'Monthly', title: 'Social media management', body: 'A content calendar, post designs and publishing of approved posts and videos.' },
-  { group: 'Monthly', title: 'Ongoing SEO and site care', body: 'Search tracking, site updates, backups and agreed content changes.' },
-  { group: 'Optional', title: 'Video production and editing', body: 'A planned shoot, subtitled edits and exports for Reels, Shorts and YouTube.' },
-] as const;
-
 const STEPS = [
   { t: 'Sign in', n: 'Create your doctor account. A draft website is ready in seconds.' },
   { t: 'Choose a template', n: 'Pick your specialty and layout, then add chambers, services and your story.' },
@@ -94,22 +83,7 @@ const FAQ = [
 ];
 
 export default function HomePage() {
-  const featured = templates.filter((template) => template.slug.endsWith('-01'));
   const specialties = Array.from(new Set(templates.map((t) => t.specialty)));
-  const referenceBuilds: ReferenceBuild[] = [
-    {
-      slug: 'mazhar-hpb',
-      host: 'site-demo/mazhar-hpb',
-      name: 'Dr. Kazi Mazharul Islam',
-      meta: 'HPB surgeon · Dhaka · 3 chambers · Bengali + English',
-    },
-    ...featured.map((template) => ({
-      slug: template.slug,
-      host: `site-demo/${template.slug}`,
-      name: doctorName(template),
-      meta: `${SPECIALTY_LABELS[template.specialty] || template.specialty} · live demo · Bengali + English`,
-    })),
-  ];
 
   return (
     <div className="ds-marketing">
@@ -143,8 +117,8 @@ export default function HomePage() {
                 <Link href="/register" className="btn-accent">
                   Create your website <span aria-hidden>→</span>
                 </Link>
-                <Link href="#reference-builds" className="btn-ghost">
-                  See live examples
+                <Link href="#live-example" className="btn-ghost">
+                  See a live example
                 </Link>
               </div>
               <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-[var(--color-rule)] pt-6">
@@ -206,7 +180,42 @@ export default function HomePage() {
           </div>
         </section>
 
-        <ReferenceBuilds builds={referenceBuilds} />
+        <LiveExample />
+
+        {/* Services */}
+        <section id="services" className="mx-auto w-full max-w-7xl px-6 py-20 md:py-28">
+          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <div className="eyebrow">Promise Lab services</div>
+              <h2 className="display mt-5 text-[clamp(2.2rem,4.4vw,3.4rem)]">
+                Want it <em>done for you</em>?
+              </h2>
+              <p className="mt-5 max-w-sm text-[15px] leading-relaxed" style={{ color: 'var(--color-ink-soft)' }}>
+                The studio behind Doctor Pages can handle your whole online presence. Fees are quoted for the agreed
+                scope.
+              </p>
+              <Link href="/#contact" className="btn-primary mt-8">
+                Talk to the team
+              </Link>
+            </div>
+            <div className="grid gap-px overflow-hidden rounded-[20px] border border-[var(--color-rule)] sm:grid-cols-2" style={{ background: 'var(--color-rule)' }}>
+              {MARKETING_SERVICES.map((s) => (
+                <Link key={s.slug} href={`/services/${s.slug}`} className="service-card group">
+                  <div className="typed-label" style={{ color: 'var(--color-secondary-ink)' }}>
+                    {s.group}
+                  </div>
+                  <h3 className="display mt-3 text-[1.3rem]">{s.title}</h3>
+                  <p className="mt-2 text-[14px] leading-relaxed" style={{ color: 'var(--color-ink-soft)' }}>
+                    {s.summary}
+                  </p>
+                  <span className="mt-auto pt-5 text-[13px] font-semibold" style={{ color: 'var(--color-primary)' }}>
+                    View details <span aria-hidden>→</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* Specialties marquee */}
         <section className="overflow-hidden border-y border-[var(--color-rule)] py-6" style={{ background: 'var(--color-surface)' }}>
@@ -301,40 +310,8 @@ export default function HomePage() {
 
         <MarketingPlans />
 
-        {/* Services */}
-        <section id="services" className="mx-auto w-full max-w-7xl px-6 py-20 md:py-28">
-          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <div className="eyebrow">Promise Lab services</div>
-              <h2 className="display mt-5 text-[clamp(2.2rem,4.4vw,3.4rem)]">
-                Want it <em>done for you</em>?
-              </h2>
-              <p className="mt-5 max-w-sm text-[15px] leading-relaxed" style={{ color: 'var(--color-ink-soft)' }}>
-                The studio behind Doctor Pages can handle your whole online presence. Fees are quoted for the agreed
-                scope.
-              </p>
-              <Link href="/contact" className="btn-primary mt-8">
-                Talk to the team
-              </Link>
-            </div>
-            <div className="grid gap-px overflow-hidden rounded-[20px] border border-[var(--color-rule)] sm:grid-cols-2" style={{ background: 'var(--color-rule)' }}>
-              {SERVICES.map((s) => (
-                <article key={s.title} className="p-7" style={{ background: 'var(--color-paper)' }}>
-                  <div className="typed-label" style={{ color: 'var(--color-secondary-ink)' }}>
-                    {s.group}
-                  </div>
-                  <h3 className="display mt-3 text-[1.3rem]">{s.title}</h3>
-                  <p className="mt-2 text-[14px] leading-relaxed" style={{ color: 'var(--color-ink-soft)' }}>
-                    {s.body}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* FAQ */}
-        <section className="mx-auto w-full max-w-4xl px-6 pb-20 md:pb-28">
+        <section className="mx-auto w-full max-w-4xl px-6 py-20 md:py-28">
           <div className="eyebrow">Questions</div>
           <h2 className="display mt-5 text-[clamp(2rem,4vw,3rem)]">Good to know.</h2>
           <div className="mt-8 border-t border-[var(--color-rule)]">

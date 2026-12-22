@@ -57,7 +57,7 @@ export function MarketingPlans() {
             <p className="text-sm text-slate-500">Loading prices…</p>
           ) : !maintenance ? (
             <p className="text-sm text-slate-600">
-              Prices are unavailable right now. <Link href="/contact" className="underline">Contact us</Link>.
+              Prices are unavailable right now. <Link href="/#contact" className="underline">Contact us</Link>.
             </p>
           ) : (
             <>

@@ -1,11 +1,18 @@
 import { NextRequest } from 'next/server';
 import { isPublicDoctorHost, normalizeHost } from '@/lib/hosts';
 import { resolvePublicSite } from '@/lib/site-api';
+import { MARKETING_SERVICES } from '@/lib/marketing-services';
 import { buildSitemapEntries, siteOrigin, sitemapXml } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-const MARKETING_PATHS = ['/', '/about', '/services', '/contact'];
+const MARKETING_PATHS = [
+  '/',
+  ...MARKETING_SERVICES.map((s) => `/services/${s.slug}`),
+  '/terms',
+  '/privacy',
+  '/data-processing',
+];
 
 function xml(body: string, status = 200) {
   return new Response(body, {

@@ -26,11 +26,11 @@ export function MarketingHeader() {
         </Link>
         <nav className="hidden gap-8 md:flex">
           {[
-            ['Examples', '/#reference-builds'],
+            ['Example', '/#live-example'],
+            ['Services', '/#services'],
             ['How it works', '/#process'],
             ['Templates', '/#catalogue'],
             ['Pricing', '/#plans'],
-            ['Services', '/#services'],
           ].map(([label, href]) => (
             <Link
               key={href}
