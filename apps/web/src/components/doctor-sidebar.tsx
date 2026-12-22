@@ -16,11 +16,15 @@ import {
   Stethoscope,
   UserRound,
   X,
+  LifeBuoy,
+  Users,
 } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
 import { clearTokens } from '@/lib/auth-storage';
+import { useT } from '@/lib/i18n';
+import { useMe } from '@/lib/use-me';
 import { Button } from '@/components/ui/button';
 
 const nav = [
@@ -30,11 +34,16 @@ const nav = [
   { href: '/dashboard/chambers', label: 'Chambers', icon: Building2 },
   { href: '/dashboard/services', label: 'Services', icon: Stethoscope },
   { href: '/dashboard/appointments', label: 'Appointments', icon: CalendarDays },
+  { href: '/dashboard/patients', label: 'Patients', icon: Users },
   { href: '/dashboard/blog', label: 'Blog', icon: FileText },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/dashboard/billing', label: 'Billing', icon: CreditCard },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings2 },
+  { href: '/dashboard/support', label: 'Support', icon: LifeBuoy },
 ];
+
+/** What an assistant's login can use. */
+const STAFF_PAGES = ['/dashboard', '/dashboard/appointments', '/dashboard/patients', '/dashboard/settings', '/dashboard/support'];
 
 export function DoctorSidebar({
   mobileOpen = false,
@@ -43,6 +52,8 @@ export function DoctorSidebar({
   mobileOpen?: boolean;
   onClose?: () => void;
 }) {
+  const t = useT();
+  const { isStaff } = useMe();
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -93,7 +104,7 @@ export function DoctorSidebar({
         </Button>
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-        {nav.map((item) => {
+        {nav.filter((item) => !isStaff || STAFF_PAGES.includes(item.href)).map((item) => {
           const Icon = item.icon;
           const active =
             pathname === item.href ||
@@ -103,7 +114,7 @@ export function DoctorSidebar({
               key={item.href}
               href={item.href}
               onClick={onClose}
-              title={collapsed ? item.label : undefined}
+              title={collapsed ? t(item.label) : undefined}
               className={cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition',
                 active
@@ -112,7 +123,7 @@ export function DoctorSidebar({
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              {!collapsed && <span>{item.label}</span>}
+              {!collapsed && <span>{t(item.label)}</span>}
             </Link>
           );
         })}
@@ -128,7 +139,7 @@ export function DoctorSidebar({
           }}
         >
           <LogOut className="h-4 w-4" />
-          {!collapsed && <span>Sign out</span>}
+          {!collapsed && <span>{t('Sign out')}</span>}
         </Button>
       </div>
     </aside>

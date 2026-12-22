@@ -85,6 +85,7 @@ export function RegisterForm() {
   const template = useSearchParams().get('template');
   const [form, setForm] = useState<Form>(EMPTY);
   const [agreed, setAgreed] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState<ReturnType<typeof validate>>({});
   const [step, setStep] = useState<'details' | 'verify'>('details');
   const [code, setCode] = useState('');
@@ -131,6 +132,9 @@ export function RegisterForm() {
   async function onContinue(e: React.FormEvent) {
     e.preventDefault();
     const v = validate(form, agreed);
+    if (!v.password && confirmPassword !== form.password) {
+      v.password = 'The two passwords do not match.';
+    }
     setErrors(v);
     if (Object.values(v).some(Boolean)) {
       setError('Please fix the highlighted fields.');
@@ -307,6 +311,14 @@ export function RegisterForm() {
               aria-invalid={!!errors.password || undefined}
             />
             <PasswordChecks value={form.password} />
+          </Field>
+          <Field label="Confirm password" htmlFor="confirmPassword" required>
+            <PasswordInput
+              id="confirmPassword"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
           </Field>
 
           <div className="pt-2">

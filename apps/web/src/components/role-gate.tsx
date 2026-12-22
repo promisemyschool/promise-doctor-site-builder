@@ -19,7 +19,9 @@ function isAdmin(roles: string[] | undefined) {
 export function RoleGate({
   allow,
   children,
+  fallback,
 }: {
+  fallback?: React.ReactNode;
   allow: 'doctor' | 'admin';
   children: React.ReactNode;
 }) {
@@ -45,7 +47,7 @@ export function RoleGate({
   }, [admin, allow, meQuery.data, meQuery.error, meQuery.isError, router]);
 
   if (meQuery.isLoading || !allowed) {
-    return <LoadingBlock />;
+    return <>{fallback ?? <LoadingBlock />}</>;
   }
 
   return <>{children}</>;

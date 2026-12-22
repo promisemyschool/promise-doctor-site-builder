@@ -73,6 +73,8 @@ export class ChambersService {
           consultationFee: dto.consultationFee ?? null,
           appointmentDurationMinutes: dto.appointmentDurationMinutes ?? 30,
           isActive: true,
+          closedDates: dto.closedDates ?? [],
+          dailyLimit: dto.dailyLimit ?? null,
         }),
       );
 
@@ -122,6 +124,8 @@ export class ChambersService {
         ? { appointmentDurationMinutes: dto.appointmentDurationMinutes }
         : {}),
       ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
+      ...(dto.closedDates !== undefined ? { closedDates: dto.closedDates } : {}),
+      ...(dto.dailyLimit !== undefined ? { dailyLimit: dto.dailyLimit } : {}),
     });
     const saved = await this.chambersRepo.save(chamber);
     await this.invalidateDoctorSites(ctx.doctorId);

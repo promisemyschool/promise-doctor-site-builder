@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import { useState } from 'react';
 import { CaptchaWidget, captchaHeaders, turnstileSiteKey } from '@doctorsite/template-engine';
@@ -33,6 +34,9 @@ function errorText(err: unknown, fallback: string) {
 export function LoginForm() {
   const finish = useAuthRedirect();
   const [remember, setRemember] = useState(true);
+  const t = useT();
+  const [twoStep, setTwoStep] = useState<string | null>(null);
+  const [twoStepCode, setTwoStepCode] = useState('');
   const [mode, setMode] = useState<Mode>('otp');
   const [channel, setChannel] = useState<Channel>('sms');
   const [phone, setPhone] = useState('');
@@ -54,6 +58,8 @@ export function LoginForm() {
     setStep('enter');
     setCode('');
     setError(null);
+    setTwoStep(null);
+    setTwoStepCode('');
   }
 
   function validTarget() {
@@ -120,13 +126,22 @@ export function LoginForm() {
     }
     setBusy(true);
     try {
-      const data = await apiFetch<AuthResponse>('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({
-          identifier: channel === 'sms' ? `+880${phone}` : email,
-          password,
-        }),
-      });
+      const data = await apiFetch<AuthResponse | { twoFactorRequired: true; phoneHint: string }>(
+        '/auth/login',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            identifier: channel === 'sms' ? `+880${phone}` : email,
+            password,
+            ...(twoStep && twoStepCode ? { code: twoStepCode } : {}),
+          }),
+        },
+      );
+      if ('twoFactorRequired' in data) {
+        setTwoStep(data.phoneHint);
+        setBusy(false);
+        return;
+      }
       finish(data, undefined, remember);
     } catch (err) {
       setError(errorText(err, 'Sign in failed.'));
@@ -151,11 +166,11 @@ export function LoginForm() {
 
   const identifierField =
     channel === 'sms' ? (
-      <Field label="Mobile number" htmlFor="phone" required>
+      <Field label={t('Mobile number')} htmlFor="phone" required>
         <PhoneInput id="phone" value={phone} onChange={setPhone} autoFocus />
       </Field>
     ) : (
-      <Field label="Email address" htmlFor="email" required>
+      <Field label={t('Email address')} htmlFor="email" required>
         <TextInput
           id="email"
           type="email"
@@ -175,21 +190,21 @@ export function LoginForm() {
       subtitle="Sign in to manage your website and appointments."
       footer={
         <>
-          New to Doctor Pages?{' '}
+          {t('New to Doctor Pages?')}{' '}
           <Link href="/register" className="font-semibold !text-[var(--color-primary)] hover:underline">
-            Create an account
+            {t('Create an account')}
           </Link>
         </>
       }
     >
       <div className="space-y-5">
         <Segmented<Mode>
-          label="Sign-in method"
+          label={t('Sign-in method')}
           value={mode}
           onChange={switchMode}
           options={[
-            { value: 'otp', label: 'One-time code' },
-            { value: 'password', label: 'Password' },
+            { value: 'otp', label: t('One-time code') },
+            { value: 'password', label: t('Password') },
           ]}
         />
 
@@ -257,14 +272,14 @@ export function LoginForm() {
                 setError(null);
               }}
               options={[
-                { value: 'sms', label: 'Mobile number' },
-                { value: 'email', label: 'Email' },
+                { value: 'sms', label: t('Mobile number') },
+                { value: 'email', label: t('Email') },
               ]}
             />
             {identifierField}
             {mode === 'password' ? (
               <Field
-                label="Password"
+                label={t('Password')}
                 htmlFor="password"
                 required
                 action={
@@ -272,7 +287,7 @@ export function LoginForm() {
                     href="/forgot-password"
                     className="text-xs font-semibold !text-[var(--color-primary)] hover:underline"
                   >
-                    Forgot password?
+                    {t('Forgot password?')}
                   </Link>
                 }
               >
@@ -284,14 +299,27 @@ export function LoginForm() {
                 />
               </Field>
             ) : null}
+            {mode === 'password' && twoStep ? (
+              <Field label={`Code sent to ${twoStep}`} htmlFor="twoStepCode" required>
+                <TextInput
+                  id="twoStepCode"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={4}
+                  value={twoStepCode}
+                  onChange={(e) => setTwoStepCode(e.target.value.replace(/\D/g, ''))}
+                  autoFocus
+                />
+              </Field>
+            ) : null}
             {mode === 'otp' ? <CaptchaWidget onToken={setCaptcha} resetKey={captchaReset} /> : null}
             {error ? <Alert>{error}</Alert> : null}
             <PrimaryButton type="submit" busy={busy}>
               {mode === 'otp'
                 ? channel === 'sms'
-                  ? 'Send code by SMS'
-                  : 'Send code by email'
-                : 'Sign in'}
+                  ? t('Send code by SMS')
+                  : t('Send code by email')
+                : t('Sign in')}
             </PrimaryButton>
             {mode === 'otp' ? (
               <p className="text-center text-xs text-[var(--color-muted)]">
@@ -308,7 +336,7 @@ export function LoginForm() {
             checked={remember}
             onChange={(e) => setRemember(e.target.checked)}
           />
-          Remember me on this device
+          {t('Remember me on this device')}
         </label>
 
         {SHOW_DEMO ? (

@@ -276,7 +276,10 @@
     padding: 0.65rem 0.7rem calc(0.65rem + env(safe-area-inset-bottom));
     box-shadow: 0 -4px 22px #18395311;
     z-index: 50;
+    flex-wrap: wrap;
   }
+  .ds-mobile-facts { flex: 1 0 100%; margin: 0; font-size: 0.75rem; text-align: center; color: #33504b; }
+  .ds-site-root:has(.ds-mobile-facts) { padding-bottom: 2.5rem; }
   .ds-site-root:has(input:focus, textarea:focus, select:focus) .ds-mobile-bar { display: none; }
 }
 .ds-site-root[data-specialty="dermatology"] .ds-ring { border-radius: 28px; }

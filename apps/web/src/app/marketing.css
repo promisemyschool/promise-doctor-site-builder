@@ -6,7 +6,7 @@
   --color-ink-soft: #33504b;
   --color-muted: #6b7f7b;
   --color-rule: #e2ddd1;
-  --color-primary: #0f5f56;
+  --color-primary: #0f766e; /* same as the portal's --brand */
   --color-primary-soft: #dcefe8;
   --color-primary-ink: #0b4a43;
   --color-secondary: #e2603f;
@@ -23,7 +23,9 @@
   font-family: var(--font-inter), var(--font-dm-sans), system-ui, sans-serif;
 }
 
-.ds-marketing a { color: inherit; text-decoration: none; }
+@layer base {
+  .ds-marketing a { color: inherit; text-decoration: none; }
+}
 
 .ds-marketing .display {
   font-family: var(--font-fraunces), Georgia, serif;

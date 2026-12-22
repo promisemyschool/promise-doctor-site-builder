@@ -7,6 +7,15 @@ import { apiFetch } from '@/lib/api';
 import { clearTokens } from '@/lib/auth-storage';
 import { listWebsitesClient } from '@/lib/site-api';
 import { errorMessage, useFeedback } from '@/components/feedback';
+import {
+  ExportCard,
+  LanguageCard,
+  PhoneCard,
+  SessionsCard,
+  StaffCard,
+  TwoStepCard,
+} from '@/components/settings/account-security';
+import { useMe } from '@/lib/use-me';
 import { MapsSettingsFields } from '@/components/maps-settings';
 import { Button, buttonClass } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,6 +37,23 @@ function passwordProblem(pw: string): string | null {
 }
 
 export default function SettingsPage() {
+  const { isStaff } = useMe();
+  if (isStaff) {
+    // Assistants manage only their own sign-in.
+    return (
+      <div className="space-y-6">
+        <OwnerSettings staffOnly />
+        <LanguageCard />
+        <TwoStepCard />
+        <PhoneCard />
+        <SessionsCard />
+      </div>
+    );
+  }
+  return <OwnerSettings />;
+}
+
+function OwnerSettings({ staffOnly = false }: { staffOnly?: boolean }) {
   const qc = useQueryClient();
   const feedback = useFeedback();
   const [current, setCurrent] = useState('');
@@ -149,6 +175,19 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
+        {staffOnly ? null : (
+          <>
+            <LanguageCard />
+            <TwoStepCard />
+            <PhoneCard />
+            <SessionsCard />
+            <StaffCard />
+            <ExportCard />
+          </>
+        )}
+
+        {staffOnly ? null : (
+          <>
         <Card>
           <CardHeader>
             <CardTitle>Notifications</CardTitle>
@@ -221,6 +260,8 @@ export default function SettingsPage() {
             support. Accounts can’t be deleted from this page.
           </CardContent>
         </Card>
+          </>
+        )}
       </div>
     </div>
   );

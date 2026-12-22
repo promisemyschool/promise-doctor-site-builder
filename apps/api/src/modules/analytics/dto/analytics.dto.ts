@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsOptional, IsString, MaxLength, IsBoolean } from 'class-validator';
 
 export class UpdateAnalyticsConfigDto {
   @ApiPropertyOptional()
@@ -20,4 +20,20 @@ export class UpdateAnalyticsConfigDto {
   @IsOptional()
   @IsString()
   serviceAccountJson?: string;
+}
+
+export class ViewDto {
+  @IsOptional()
+  @IsBoolean()
+  unique?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  referrer?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  host?: string;
 }

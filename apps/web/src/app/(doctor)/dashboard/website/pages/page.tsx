@@ -179,7 +179,7 @@ export default function WebsitePagesPage() {
             {pagesQuery.data.map((page, index) => (
               <div
                 key={page.id}
-                className="flex items-center justify-between gap-3 px-5 py-4"
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
               >
                 <div>
                   <p className="font-medium text-slate-900">{page.title}</p>
@@ -188,7 +188,7 @@ export default function WebsitePagesPage() {
                     {page.isPublished === false ? ' · Hidden from website' : ''}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Button
                     size="sm"
                     variant="ghost"

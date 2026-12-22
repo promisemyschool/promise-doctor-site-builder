@@ -1,5 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  ArrayMaxSize,
+  Matches,
   IsArray,
   IsBoolean,
   IsInt,
@@ -73,6 +75,20 @@ export class CreateChamberDto {
   @Min(5)
   appointmentDurationMinutes?: number;
 
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(100)
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { each: true })
+  closedDates?: string[];
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(500)
+  dailyLimit?: number | null;
+
   @ApiPropertyOptional({ type: [ChamberScheduleDto] })
   @IsOptional()
   @IsArray()
@@ -82,6 +98,20 @@ export class CreateChamberDto {
 }
 
 export class UpdateChamberDto {
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(100)
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { each: true })
+  closedDates?: string[];
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(500)
+  dailyLimit?: number | null;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()

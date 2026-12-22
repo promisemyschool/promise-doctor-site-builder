@@ -133,8 +133,9 @@ export class AppointmentsService {
     // Requests and upcoming read soonest-first; everything else newest-first.
     const soonestFirst = tab === 'requests' || tab === 'upcoming';
     const dir = soonestFirst ? 'ASC' : 'DESC';
-    qb.orderBy('a.scheduled_date', dir)
-      .addOrderBy('a.start_time', dir)
+    // Property names: with skip/take, TypeORM rejects column names here.
+    qb.orderBy('a.scheduledDate', dir)
+      .addOrderBy('a.startTime', dir)
       .skip((page - 1) * pageSize)
       .take(pageSize);
 
@@ -168,7 +169,48 @@ export class AppointmentsService {
         },
       }),
     ]);
-    return { today: todayCount, pendingRequests };
+    const fees = await this.appointmentsRepo
+      .createQueryBuilder('a')
+      .innerJoin('a.chamber', 'c')
+      .select('COALESCE(SUM(c.consultation_fee), 0)', 'total')
+      .where('a.tenant_id = :tenantId', { tenantId: ctx.tenantId })
+      .andWhere('a.scheduled_date = :today', { today })
+      .andWhere('a.status IN (:...booked)', {
+        booked: [AppointmentStatus.ACCEPTED, AppointmentStatus.COMPLETED],
+      })
+      .getRawOne<{ total: string }>();
+    return { today: todayCount, pendingRequests, feesToday: Number(fees?.total ?? 0) };
+  }
+
+  /** One row per phone number, most recently seen first. */
+  async patients(user: AuthUser) {
+    const ctx = await this.tenantContext.requireDoctorTenant(user);
+    return this.appointmentsRepo.query(
+      `SELECT patient_phone AS phone,
+              (array_agg(patient_name ORDER BY scheduled_date DESC))[1] AS name,
+              COUNT(*)::int AS visits,
+              to_char(MAX(scheduled_date), 'YYYY-MM-DD') AS "lastDate"
+         FROM appointments
+        WHERE tenant_id = $1
+        GROUP BY patient_phone
+        ORDER BY MAX(scheduled_date) DESC
+        LIMIT 500`,
+      [ctx.tenantId],
+    );
+  }
+
+  /** Sends the patient an SMS reminder for an accepted, upcoming appointment. */
+  async remind(user: AuthUser, id: string) {
+    const ctx = await this.tenantContext.requireDoctorTenant(user);
+    const found = await this.appointmentsRepo.findOne({
+      where: { id, tenantId: ctx.tenantId },
+    });
+    if (!found) throw new NotFoundException('Appointment not found');
+    if (found.status !== AppointmentStatus.ACCEPTED || found.scheduledDate < this.today()) {
+      throw new BadRequestException('Reminders are only for upcoming accepted appointments.');
+    }
+    await this.notifications.appointmentEvent(found.id, 'reminder');
+    return { sent: true };
   }
 
   /** Walk-in / phone booking entered by the doctor; confirmed straight away. */
@@ -282,6 +324,7 @@ export class AppointmentsService {
       where: { chamberId, dayOfWeek },
     });
     if (!schedule || schedule.isClosed) return empty('closed');
+    if (chamber.closedDates?.includes(date)) return empty('closed');
 
     const duration = chamber.appointmentDurationMinutes || 30;
     const open = this.timeToMinutes(schedule.openTime);
@@ -312,7 +355,8 @@ export class AppointmentsService {
     const slots = allSlots.filter(
       (s) => !bookedStarts.has(s) && this.timeToMinutes(s) > nowMinutes,
     );
-    if (!slots.length) return empty('full');
+    const limitReached = !!chamber.dailyLimit && booked.length >= chamber.dailyLimit;
+    if (!slots.length || limitReached) return empty('full');
     return { date, chamberId, slots, reason: null };
   }
 
@@ -333,6 +377,12 @@ export class AppointmentsService {
     if (!website) throw new NotFoundException('Website not found');
 
     const startTime = this.normalizeTime(dto.startTime);
+
+    // Only times the site actually offers may be booked (hours, holidays, limit, past).
+    const offered = await this.getAvailableSlots(websiteId, dto.chamberId, dto.scheduledDate);
+    if (!offered.slots.includes(startTime.slice(0, 5))) {
+      throw new ConflictException('That time is not available. Please choose another.');
+    }
 
     const created = await this.dataSource.transaction(async (manager) => {
       // Lock chamber row to serialize bookings
@@ -366,6 +416,18 @@ export class AppointmentsService {
 
       if (clash) {
         throw new ConflictException('Slot already booked');
+      }
+      if (chamber.dailyLimit) {
+        const taken = await manager.count(Appointment, {
+          where: {
+            chamberId: dto.chamberId,
+            scheduledDate: dto.scheduledDate,
+            status: Not(In([AppointmentStatus.CANCELLED, AppointmentStatus.REJECTED])),
+          },
+        });
+        if (taken >= chamber.dailyLimit) {
+          throw new ConflictException('All places for that day are taken.');
+        }
       }
 
       let appointment: Appointment;

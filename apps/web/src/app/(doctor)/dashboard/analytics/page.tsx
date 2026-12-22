@@ -25,6 +25,7 @@ type AnalyticsReport = {
   rangeDays: number;
   firstParty: {
     totals: { visitors: number; pageViews: number; appointmentRequests: number };
+    sources?: Record<string, number>;
     days: Array<{
       date: string;
       visitors: number;
@@ -159,6 +160,26 @@ export default function AnalyticsPage() {
           emptyText="Not connected"
         />
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Where visitors came from</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-1 text-sm">
+          {Object.entries(report?.firstParty.sources ?? {}).length ? (
+            Object.entries(report?.firstParty.sources ?? {})
+              .sort((a, b) => b[1] - a[1])
+              .map(([name, count]) => (
+                <p key={name} className="flex justify-between">
+                  <span>{name}</span>
+                  <span className="font-medium">{count}</span>
+                </p>
+              ))
+          ) : (
+            <p className="text-slate-500">No visits recorded yet.</p>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

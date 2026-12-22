@@ -9,7 +9,7 @@ import type { SmsJobPayload } from './sms.processor';
 import { Appointment } from '../appointments/entities/appointment.entity';
 
 export type AppointmentEvent =
-  'created' | 'accepted' | 'rejected' | 'cancelled' | 'rescheduled';
+  'created' | 'accepted' | 'rejected' | 'cancelled' | 'rescheduled' | 'reminder';
 
 const JOB_OPTS: JobsOptions = {
   attempts: 5,
@@ -67,6 +67,7 @@ export class NotificationsService {
         accepted: `Confirmed: your appointment with ${doctorName} on ${when} at ${place}.`,
         rejected: `Sorry, ${doctorName} could not accept your appointment request for ${when}. Please book another slot.`,
         cancelled: `Your appointment with ${doctorName} on ${when} has been cancelled.`,
+        reminder: `Reminder: your appointment with ${doctorName} is on ${when} at ${place}.`,
         rescheduled: `Your appointment with ${doctorName} has been moved to ${when} at ${place}.`,
       };
       const msg = patientText[event];

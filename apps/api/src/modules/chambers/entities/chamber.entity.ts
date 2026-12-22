@@ -57,6 +57,14 @@ export class Chamber {
   })
   appointmentDurationMinutes!: number;
 
+  /** Holidays as YYYY-MM-DD: no bookings on these dates. */
+  @Column({ name: 'closed_dates', type: 'jsonb', default: () => "'[]'" })
+  closedDates!: string[];
+
+  /** Most patients accepted per day; null means no limit. */
+  @Column({ name: 'daily_limit', type: 'int', nullable: true })
+  dailyLimit!: number | null;
+
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;
 

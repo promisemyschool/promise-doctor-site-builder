@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/lib/i18n';
+import { WeekView } from './week-view';
 import { useEffect, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
@@ -55,6 +57,8 @@ type Panel = { id: string; kind: 'reschedule' | 'reject' } | null;
 export default function AppointmentsPage() {
   const qc = useQueryClient();
   const feedback = useFeedback();
+  const tr = useT();
+  const [week, setWeek] = useState(false);
   const [tab, setTab] = useState<Tab>('requests');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -206,6 +210,12 @@ export default function AppointmentsPage() {
     }
   }
 
+  const remindMutation = useMutation({
+    mutationFn: (id: string) => apiFetch(`/appointments/${id}/remind`, { method: 'POST' }),
+    onSuccess: () => feedback.success('Reminder SMS queued.'),
+    onError: (e) => feedback.error(errorMessage(e)),
+  });
+
   function changeTab(next: Tab) {
     setTab(next);
     setPage(1);
@@ -229,11 +239,14 @@ export default function AppointmentsPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
+          <Button variant={week ? 'primary' : 'outline'} aria-pressed={week} onClick={() => setWeek((v) => !v)}>
+            {tr('Week')}
+          </Button>
           <Button variant="outline" onClick={() => void exportCsv()}>
-            Export CSV
+            {tr('Export CSV')}
           </Button>
           <Button variant="outline" onClick={() => window.print()}>
-            Print
+            {tr('Print')}
           </Button>
           {!adding ? <Button onClick={() => setAdding(true)}>Add appointment</Button> : null}
         </div>
@@ -336,7 +349,7 @@ export default function AppointmentsPage() {
               tab === t.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
             }`}
           >
-            {t.label}
+            {tr(t.label)}
           </button>
         ))}
       </div>
@@ -409,6 +422,8 @@ export default function AppointmentsPage() {
         ) : null}
       </div>
 
+      {week ? <WeekView /> : null}
+
       {listQuery.isLoading ? (
         <LoadingBlock />
       ) : listQuery.isError ? (
@@ -467,7 +482,7 @@ export default function AppointmentsPage() {
                           disabled={busy}
                           onClick={() => actionMutation.mutate({ id: a.id, action: 'accept' })}
                         >
-                          Accept
+                          {tr('Accept')}
                         </Button>
                       ) : null}
                       {canComplete ? (
@@ -477,6 +492,16 @@ export default function AppointmentsPage() {
                           onClick={() => actionMutation.mutate({ id: a.id, action: 'complete' })}
                         >
                           Mark completed
+                        </Button>
+                      ) : null}
+                      {a.status === 'ACCEPTED' && !!a.scheduledDate && a.scheduledDate >= today ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={remindMutation.isPending}
+                          onClick={() => remindMutation.mutate(a.id)}
+                        >
+                          {tr('Send reminder')}
                         </Button>
                       ) : null}
                       {canReschedule ? (
@@ -492,7 +517,7 @@ export default function AppointmentsPage() {
                             )
                           }
                         >
-                          Reschedule
+                          {tr('Reschedule')}
                         </Button>
                       ) : null}
                       {open ? (
@@ -508,7 +533,7 @@ export default function AppointmentsPage() {
                             )
                           }
                         >
-                          Reject
+                          {tr('Reject')}
                         </Button>
                       ) : null}
                     </div>

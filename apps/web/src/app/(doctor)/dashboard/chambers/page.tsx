@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate } from '@/lib/format';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -33,6 +34,9 @@ type Chamber = {
   city?: string;
   mapsUrl?: string | null;
   phone?: string;
+  appointmentDurationMinutes?: number;
+  dailyLimit?: number | null;
+  closedDates?: string[];
   schedules?: ChamberSchedule[];
 };
 
@@ -64,6 +68,9 @@ type FormState = {
   city: string;
   mapsUrl: string;
   phone: string;
+  appointmentDurationMinutes: string;
+  dailyLimit: string;
+  closedDates: string[];
 };
 const emptyForm: FormState = {
   name: '',
@@ -72,6 +79,9 @@ const emptyForm: FormState = {
   city: 'Dhaka',
   mapsUrl: '',
   phone: '',
+  appointmentDurationMinutes: '30',
+  dailyLimit: '',
+  closedDates: [],
 };
 
 function weekFromChamber(c: Chamber): ChamberSchedule[] {
@@ -152,6 +162,54 @@ function ChamberForm({
           onChange={(e) => setForm({ ...form, mapsUrl: e.target.value })}
         />
       </div>
+      <div>
+        <Label className="mb-1 block">Minutes per patient</Label>
+        <Input
+          type="number"
+          min={5}
+          max={180}
+          value={form.appointmentDurationMinutes}
+          onChange={(e) => setForm({ ...form, appointmentDurationMinutes: e.target.value })}
+        />
+      </div>
+      <div>
+        <Label className="mb-1 block">Most patients per day (optional)</Label>
+        <Input
+          type="number"
+          min={1}
+          placeholder="No limit"
+          value={form.dailyLimit}
+          onChange={(e) => setForm({ ...form, dailyLimit: e.target.value })}
+        />
+      </div>
+      <div className="md:col-span-2">
+        <Label className="mb-1 block">Holidays (no bookings)</Label>
+        <Input
+          type="date"
+          className="max-w-xs"
+          aria-label="Add a holiday"
+          value=""
+          onChange={(e) => {
+            const day = e.target.value;
+            if (/^20\d\d-\d\d-\d\d$/.test(day) && !form.closedDates.includes(day)) {
+              setForm({ ...form, closedDates: [...form.closedDates, day].sort() });
+            }
+          }}
+        />
+        <div className="mt-2 flex flex-wrap gap-2">
+          {form.closedDates.map((day) => (
+            <button
+              key={day}
+              type="button"
+              className="rounded-full bg-amber-50 px-3 py-1 text-xs text-amber-800"
+              aria-label={`Remove holiday ${day}`}
+              onClick={() => setForm({ ...form, closedDates: form.closedDates.filter((d) => d !== day) })}
+            >
+              {formatDate(day)} ✕
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="space-y-2 md:col-span-2">
         <Label>Weekly schedule</Label>
         <p className="text-xs text-slate-500">Tick the days you see patients here.</p>
@@ -204,6 +262,14 @@ function formValid(form: FormState, weekly: ChamberSchedule[]) {
   );
 }
 
+function chamberPayload(form: FormState) {
+  return {
+    ...form,
+    appointmentDurationMinutes: Number(form.appointmentDurationMinutes) || 30,
+    dailyLimit: form.dailyLimit ? Number(form.dailyLimit) : null,
+  };
+}
+
 function schedulePayload(weekly: ChamberSchedule[]) {
   return weekly.map((s) => ({
     dayOfWeek: s.dayOfWeek,
@@ -240,8 +306,7 @@ export default function ChambersPage() {
       apiFetch('/chambers', {
         method: 'POST',
         body: JSON.stringify({
-          ...form,
-          appointmentDurationMinutes: 30,
+          ...chamberPayload(form),
           schedules: schedulePayload(weekly),
         }),
       }),
@@ -259,7 +324,7 @@ export default function ChambersPage() {
     mutationFn: async (id: string) => {
       await apiFetch(`/chambers/${id}`, {
         method: 'PATCH',
-        body: JSON.stringify(editForm),
+        body: JSON.stringify(chamberPayload(editForm)),
       });
       await apiFetch(`/chambers/${id}/schedules`, {
         method: 'PUT',
@@ -303,6 +368,9 @@ export default function ChambersPage() {
       city: c.city ?? '',
       mapsUrl: c.mapsUrl ?? '',
       phone: c.phone ?? '',
+      appointmentDurationMinutes: String(c.appointmentDurationMinutes ?? 30),
+      dailyLimit: c.dailyLimit ? String(c.dailyLimit) : '',
+      closedDates: c.closedDates ?? [],
     });
     setEditWeekly(weekFromChamber(c));
   }

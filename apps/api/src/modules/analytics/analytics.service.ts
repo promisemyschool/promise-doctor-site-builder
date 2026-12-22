@@ -24,6 +24,8 @@ type ServiceAccount = {
   private_key: string;
 };
 
+import { trafficSource } from './traffic-source';
+
 @Injectable()
 export class AnalyticsService {
   constructor(
@@ -149,7 +151,10 @@ export class AnalyticsService {
     return this.getConfig(user, websiteId);
   }
 
-  async recordView(websiteId: string) {
+  async recordView(
+    websiteId: string,
+    visit: { unique?: boolean; referrer?: string; host?: string } = {},
+  ) {
     const website = await this.websitesRepo.findOne({
       where: { id: websiteId, status: WebsiteStatus.PUBLISHED },
     });
@@ -164,10 +169,16 @@ export class AnalyticsService {
         visitors: 0,
         pageViews: 0,
         appointmentRequests: 0,
+        sources: {},
       });
     }
     row.pageViews += 1;
-    row.visitors += 1;
+    // The browser says whether this is its first view today.
+    if (visit.unique !== false) {
+      row.visitors += 1;
+      const source = trafficSource(visit.referrer, visit.host);
+      row.sources = { ...row.sources, [source]: (row.sources?.[source] ?? 0) + 1 };
+    }
     await this.dailyRepo.save(row);
     return { ok: true };
   }
@@ -238,6 +249,12 @@ export class AnalyticsService {
           pageViews: row.pageViews,
           appointmentRequests: row.appointmentRequests,
         })),
+        sources: firstParty.reduce<Record<string, number>>((acc, row) => {
+          for (const [name, count] of Object.entries(row.sources ?? {})) {
+            acc[name] = (acc[name] ?? 0) + count;
+          }
+          return acc;
+        }, {}),
       },
       google,
     };

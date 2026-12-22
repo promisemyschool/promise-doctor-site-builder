@@ -8,6 +8,9 @@ import {
   ChangePasswordDto,
   OtpLoginDto,
   OtpRequestDto,
+  PhoneChangeConfirmDto,
+  PhoneChangeRequestDto,
+  TwoFactorDto,
   ResetPasswordDto,
   VerifyEmailDto,
 } from './dto/password.dto';
@@ -98,6 +101,37 @@ export class AuthController {
     @Ip() ip: string,
   ) {
     return this.authService.changePassword(user, dto, ip);
+  }
+
+  @Post('two-factor')
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 5, ttl: 15 * 60 * 1000 } })
+  @ApiBearerAuth()
+  setTwoFactor(@CurrentUser() user: AuthUser, @Body() dto: TwoFactorDto) {
+    return this.authService.setTwoFactor(user, dto.enabled, dto.password);
+  }
+
+  @Post('sign-out-all')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  signOutAll(@CurrentUser() user: AuthUser) {
+    return this.authService.signOutEverywhere(user);
+  }
+
+  @Post('phone/request')
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 5, ttl: 15 * 60 * 1000 } })
+  @ApiBearerAuth()
+  requestPhone(@Body() dto: PhoneChangeRequestDto) {
+    return this.authService.requestPhoneChange(dto.phone);
+  }
+
+  @Post('phone/confirm')
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
+  @ApiBearerAuth()
+  confirmPhone(@CurrentUser() user: AuthUser, @Body() dto: PhoneChangeConfirmDto) {
+    return this.authService.confirmPhoneChange(user, dto.phone, dto.code, dto.password);
   }
 
   @Get('me')

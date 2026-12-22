@@ -1,5 +1,7 @@
 'use client';
 
+import { formatMoney } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -27,7 +29,7 @@ type Me = {
   tenants: Array<{ id: string; name: string; slug: string; status: string }>;
 };
 
-type Summary = { today: number; pendingRequests: number };
+type Summary = { today: number; pendingRequests: number; feesToday?: number };
 type SubscriptionResponse = {
   canPublish: boolean;
   subscription: { currentPeriodEnd: string } | null;
@@ -77,6 +79,17 @@ export default function DoctorDashboardPage() {
     queryFn: () => apiFetch<SubscriptionResponse>('/billing/subscription'),
   });
 
+  const websiteIdForReport = (websitesQuery.data?.[0] as WebsiteSummary | undefined)?.id;
+  const reportQuery = useQuery({
+    queryKey: ['overview-report', websiteIdForReport],
+    enabled: !!websiteIdForReport,
+    queryFn: () =>
+      apiFetch<{ firstParty: { totals: { visitors: number } } }>(
+        `/websites/${websiteIdForReport}/analytics/report?days=7`,
+      ),
+  });
+  const t = useT();
+
   // Wait for the website too, or the cards briefly say "Not created".
   if (
     meQuery.isLoading ||
@@ -106,6 +119,31 @@ export default function DoctorDashboardPage() {
       }
     : { value: 'Not submitted', hint: 'Complete your profile to start review.' };
 
+  if (me.roles?.includes('DOCTOR_STAFF') && !me.roles.includes('DOCTOR_OWNER')) {
+    // Assistants work with bookings; the setup checklists are the doctor's.
+    return (
+      <div className="space-y-6">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl text-slate-900">
+          Welcome, {me.fullName}
+        </h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          <StatCard
+            title={t("Today's appointments")}
+            value={summaryQuery.data ? String(summaryQuery.data.today) : '—'}
+            hint={tenant?.name || 'Booked for today'}
+            href="/dashboard/appointments"
+          />
+          <StatCard
+            title={t('Pending requests')}
+            value={summaryQuery.data ? String(summaryQuery.data.pendingRequests) : '—'}
+            hint="Accept or reject them under Appointments"
+            href="/dashboard/appointments"
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -119,13 +157,13 @@ export default function DoctorDashboardPage() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Today's appointments"
+          title={t("Today's appointments")}
           value={summaryQuery.data ? String(summaryQuery.data.today) : '—'}
           hint="Booked for today"
           href="/dashboard/appointments"
         />
         <StatCard
-          title="Pending requests"
+          title={t("Pending requests")}
           value={summaryQuery.data ? String(summaryQuery.data.pendingRequests) : '—'}
           hint={
             summaryQuery.data?.pendingRequests
@@ -133,6 +171,17 @@ export default function DoctorDashboardPage() {
               : 'You are all caught up'
           }
           href="/dashboard/appointments"
+        />
+        <StatCard
+          title={t("Visitors, last 7 days")}
+          value={reportQuery.data ? String(reportQuery.data.firstParty.totals.visitors) : '—'}
+          hint="People who opened your site"
+          href="/dashboard/analytics"
+        />
+        <StatCard
+          title={t("Fees booked today")}
+          value={summaryQuery.data?.feesToday !== undefined ? formatMoney(summaryQuery.data.feesToday, '৳0') : '—'}
+          hint="From accepted and completed visits"
         />
         <StatCard title="Verification" value={verification.value} hint={verification.hint} />
         <StatCard
@@ -164,7 +213,7 @@ export default function DoctorDashboardPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Onboarding checklist</CardTitle>
+            <CardTitle>{t('Onboarding checklist')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <ChecklistItem done label="Create Doctor Pages account" />
@@ -203,7 +252,7 @@ export default function DoctorDashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Quick actions</CardTitle>
+            <CardTitle>{t('Quick actions')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             <Link href="/dashboard/profile" className={buttonClass('outline', 'md', 'w-full justify-start')}>
@@ -238,6 +287,18 @@ export default function DoctorDashboardPage() {
       </div>
 
       {website ? <DoctorProfileLink website={website} /> : null}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Search (SEO) checklist</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ChecklistItem done={published} label="Site is published" href="/dashboard/website/builder" />
+          <ChecklistItem done={!!doctor?.biography} label="Biography written" href="/dashboard/profile" />
+          <ChecklistItem done={!!doctor?.professionalTitle} label="Degrees or title shown" href="/dashboard/profile" />
+          <ChecklistItem done={!!website?.customDomain} label="Own domain connected (optional)" href="/dashboard/website/domains" />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

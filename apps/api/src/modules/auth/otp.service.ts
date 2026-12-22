@@ -20,6 +20,7 @@ const PURPOSE_LABEL: Record<OtpPurpose, string> = {
   login: 'sign-in',
   register: 'registration',
   reset: 'password reset',
+  phone: 'phone change',
 };
 
 @Injectable()

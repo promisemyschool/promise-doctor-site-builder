@@ -1,11 +1,14 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
+import { CalendarDays, LayoutDashboard, Settings2, Users } from 'lucide-react';
 import { ExternalLink, Menu } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { formatDate } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 import { isWebsitePublished, resolveDoctorProfileHref } from '@/lib/doctor-profile';
 import { listWebsitesClient } from '@/lib/site-api';
 import { DoctorSidebar } from '@/components/doctor-sidebar';
@@ -26,6 +29,7 @@ function PortalHeaderInfo() {
   });
   const website = websitesQuery.data?.[0];
   const published = website ? isWebsitePublished(website.status) : false;
+  const t = useT();
   const pending = summaryQuery.data?.pendingRequests ?? 0;
 
   return (
@@ -34,7 +38,7 @@ function PortalHeaderInfo() {
         {meQuery.data?.fullName ? (
           <>
             <span className="text-slate-900">{meQuery.data.fullName}</span>
-            <span className="hidden sm:inline"> · Doctor Portal</span>
+            <span className="hidden sm:inline"> · {t('Doctor Portal')}</span>
           </>
         ) : (
           'Doctor Portal'
@@ -56,7 +60,7 @@ function PortalHeaderInfo() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
-            View my site
+            {t('View my site')}
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
         ) : null}
@@ -90,6 +94,34 @@ function PlanReminder() {
   );
 }
 
+const BOTTOM = [
+  { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+  { href: '/dashboard/appointments', label: 'Appointments', icon: CalendarDays },
+  { href: '/dashboard/patients', label: 'Patients', icon: Users },
+  { href: '/dashboard/settings', label: 'Settings', icon: Settings2 },
+];
+
+/** Thumb-reach navigation on phones; the full menu stays behind ☰. */
+function BottomNav() {
+  const t = useT();
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Quick menu" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-slate-200 bg-white md:hidden print:hidden">
+      {BOTTOM.map(({ href, label, icon: Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={pathname === href ? 'page' : undefined}
+          className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${pathname === href ? 'font-semibold text-teal-700' : 'text-slate-600'}`}
+        >
+          <Icon className="h-5 w-5" />
+          {t(label)}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export function DoctorShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -114,9 +146,10 @@ export function DoctorShell({ children }: { children: React.ReactNode }) {
         </header>
         <PlanReminder />
         <EmailVerifyBanner />
-        <main className="flex-1 p-4 md:p-6">
+        <main className="flex-1 p-4 pb-24 md:p-6">
           <div className="max-w-6xl">{children}</div>
         </main>
+        <BottomNav />
       </div>
     </div>
     </FeedbackProvider>

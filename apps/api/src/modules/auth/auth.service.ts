@@ -129,6 +129,12 @@ export class AuthService {
       user.emailVerifiedAt = new Date();
       await this.usersRepo.save(user);
     }
+    if (user.twoFactorEnabled) {
+      // A code alone is one factor; these accounts must also give the password.
+      throw new BadRequestException(
+        'Two-step sign-in is on. Sign in with your password, then enter the code.',
+      );
+    }
     return this.completeLogin(user, ip, `auth.login_otp_${channel}`);
   }
 
@@ -438,7 +444,81 @@ export class AuthService {
     if (!passwordValid) {
       throw new UnauthorizedException('Wrong mobile number, email or password');
     }
+    if (user.twoFactorEnabled && user.phone) {
+      if (!dto.code) {
+        await this.otp.send('sms', user.phone, 'login');
+        return {
+          twoFactorRequired: true as const,
+          phoneHint: `•••••••${user.phone.slice(-4)}`,
+        };
+      }
+      await this.otp.verify(user.phone, 'login', dto.code);
+    }
     return this.completeLogin(user, ip, 'auth.login');
+  }
+
+  private async requirePassword(authUser: AuthUser, password: string) {
+    const user = await this.usersRepo.findOne({ where: { id: authUser.id } });
+    if (!user || !user.isActive) {
+      throw new BadRequestException('Account not available');
+    }
+    if (!(await bcrypt.compare(password, user.passwordHash))) {
+      throw new BadRequestException('Your password is wrong.');
+    }
+    return user;
+  }
+
+  async setTwoFactor(authUser: AuthUser, enabled: boolean, password: string) {
+    const user = await this.requirePassword(authUser, password);
+    if (enabled && !user.phone) {
+      throw new BadRequestException('Add a mobile number first.');
+    }
+    user.twoFactorEnabled = enabled;
+    await this.usersRepo.save(user);
+    return { twoFactorEnabled: enabled };
+  }
+
+  /** Ends every session, including this one once its access token expires. */
+  async signOutEverywhere(authUser: AuthUser) {
+    await this.refreshTokenRepo.update(
+      { userId: authUser.id, revokedAt: IsNull() },
+      { revokedAt: new Date() },
+    );
+    return { success: true };
+  }
+
+  private async freePhone(raw: string) {
+    const phone = normalizeBdMobile(raw);
+    if (!phone) {
+      throw new BadRequestException('Enter a valid Bangladesh mobile number (01XXXXXXXXX).');
+    }
+    if (await this.usersRepo.findOne({ where: { phone }, withDeleted: true })) {
+      throw new ConflictException('This mobile number is already in use.');
+    }
+    return phone;
+  }
+
+  async requestPhoneChange(raw: string) {
+    return this.otp.send('sms', await this.freePhone(raw), 'phone');
+  }
+
+  async confirmPhoneChange(authUser: AuthUser, raw: string, code: string, password: string) {
+    const user = await this.requirePassword(authUser, password);
+    const phone = await this.freePhone(raw);
+    await this.otp.verify(phone, 'phone', code);
+    user.phone = phone;
+    user.phoneVerifiedAt = new Date();
+    await this.usersRepo.save(user);
+    await this.dataSource.getRepository(AuditLog).save({
+      actorUserId: user.id,
+      tenantId: null,
+      action: 'auth.phone_changed',
+      resource: 'user',
+      resourceId: user.id,
+      metadata: null,
+      ip: null,
+    });
+    return { phone };
   }
 
   private async completeLogin(
@@ -587,6 +667,7 @@ export class AuthService {
       isActive: user.isActive,
       emailVerified: user.email ? !!user.emailVerifiedAt : null,
       phoneVerified: !!user.phoneVerifiedAt,
+      twoFactorEnabled: !!user.twoFactorEnabled,
       createdAt: user.createdAt,
     };
   }

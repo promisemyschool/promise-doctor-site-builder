@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { useLang, useT } from '@/lib/i18n';
 import { BrandMark } from '@/components/marketing/site-header';
 import '@/app/marketing.css';
 
@@ -19,6 +22,8 @@ export function AuthShell({
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
+  const t = useT();
+  const { lang, setLang } = useLang();
   return (
     <div className="ds-marketing min-h-dvh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       {/* Brand panel (desktop) */}
@@ -81,7 +86,7 @@ export function AuthShell({
             href="/"
             className="inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-rule)] bg-white/70 px-3 py-1.5 text-[13px] font-medium sm:gap-2 sm:px-3.5 sm:text-sm !text-[var(--color-ink-soft)] transition hover:border-[var(--color-primary)] hover:!text-[var(--color-primary)]"
           >
-            <span aria-hidden>←</span> Back to homepage
+            <span aria-hidden>←</span> {t('Back to homepage')}
           </Link>
           <Link href="/" className="min-w-0 lg:hidden [&_.display]:!text-[1.1rem] sm:[&_.display]:!text-[1.25rem]" aria-label="Doctor Pages home">
             <BrandMark />
@@ -89,9 +94,18 @@ export function AuthShell({
         </div>
         <div className="flex flex-1 items-start justify-center px-5 pb-10 pt-8 sm:items-center sm:px-8">
           <div className="w-full max-w-[440px]">
-            <h1 className="display text-[2rem] sm:text-[2.3rem]">{title}</h1>
+            <button
+              type="button"
+              onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}
+              className="mb-3 rounded-full border border-[var(--color-rule)] px-3 py-1 text-xs font-medium"
+            >
+              {lang === 'en' ? 'বাংলা' : 'English'}
+            </button>
+            <h1 className="display text-[2rem] sm:text-[2.3rem]">{t(title)}</h1>
             {subtitle ? (
-              <p className="mt-2 text-[15px] text-[var(--color-muted)]">{subtitle}</p>
+              <p className="mt-2 text-[15px] text-[var(--color-muted)]">
+                {typeof subtitle === 'string' ? t(subtitle) : subtitle}
+              </p>
             ) : null}
             <div className="mt-7">{children}</div>
             {footer ? (

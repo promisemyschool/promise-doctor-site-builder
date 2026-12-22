@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, MaxLength, MinLength } from 'class-validator';
+import { IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class LoginDto {
   @ApiProperty({
@@ -16,4 +16,10 @@ export class LoginDto {
   @MinLength(8)
   @MaxLength(128)
   password!: string;
+
+  /** Second step for accounts with two-step sign-in. */
+  @ApiProperty({ required: false, example: '1234' })
+  @IsOptional()
+  @Matches(/^\d{4}$/, { message: 'Enter the 4-digit code' })
+  code?: string;
 }

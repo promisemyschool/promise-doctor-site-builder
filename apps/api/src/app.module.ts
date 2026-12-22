@@ -30,6 +30,8 @@ import { PublicModule } from './modules/public/public.module';
 import { MediaModule } from './modules/media/media.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 
+import { StaffModule } from './modules/staff/staff.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -61,6 +63,7 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
     DoctorsModule,
     SpecialtiesModule,
     AuditModule,
+    StaffModule,
     HealthModule,
     TemplatesModule,
     WebsitesModule,

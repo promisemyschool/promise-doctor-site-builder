@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsEmail,
   IsIn,
   IsString,
@@ -77,4 +78,28 @@ export class ChangePasswordDto {
   @Matches(/[a-z]/, { message: 'Password must include a lowercase letter' })
   @Matches(/\d/, { message: 'Password must include a number' })
   newPassword!: string;
+}
+
+export class TwoFactorDto {
+  @IsBoolean()
+  enabled!: boolean;
+
+  @IsString()
+  @MaxLength(128)
+  password!: string;
+}
+
+export class PhoneChangeRequestDto {
+  @IsString()
+  @MaxLength(20)
+  phone!: string;
+}
+
+export class PhoneChangeConfirmDto extends PhoneChangeRequestDto {
+  @Matches(/^\d{4}$/, { message: 'Enter the 4-digit code' })
+  code!: string;
+
+  @IsString()
+  @MaxLength(128)
+  password!: string;
 }

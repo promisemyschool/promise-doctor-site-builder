@@ -16,7 +16,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { AnalyticsService } from './analytics.service';
-import { UpdateAnalyticsConfigDto } from './dto/analytics.dto';
+import { UpdateAnalyticsConfigDto, ViewDto } from './dto/analytics.dto';
 
 @ApiTags('analytics')
 @Controller()
@@ -59,7 +59,10 @@ export class AnalyticsController {
   }
 
   @Post('public/sites/:websiteId/view')
-  recordView(@Param('websiteId', ParseUUIDPipe) websiteId: string) {
-    return this.analyticsService.recordView(websiteId);
+  recordView(
+    @Param('websiteId', ParseUUIDPipe) websiteId: string,
+    @Body() body: ViewDto,
+  ) {
+    return this.analyticsService.recordView(websiteId, body);
   }
 }

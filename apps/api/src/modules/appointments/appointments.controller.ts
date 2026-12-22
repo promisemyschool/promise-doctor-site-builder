@@ -8,6 +8,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AppointmentsService } from './appointments.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -37,6 +38,21 @@ export class AppointmentsController {
     @Query() query: ListAppointmentsQueryDto,
   ) {
     return this.appointmentsService.listForDoctor(user, query);
+  }
+
+  @Get('patients')
+  @Roles('DOCTOR_OWNER', 'DOCTOR_STAFF')
+  @ApiOperation({ summary: 'Patient list built from appointments' })
+  patients(@CurrentUser() user: AuthUser) {
+    return this.appointmentsService.patients(user);
+  }
+
+  @Post(':id/remind')
+  @Throttle({ default: { limit: 30, ttl: 60 * 60 * 1000 } })
+  @Roles('DOCTOR_OWNER', 'DOCTOR_STAFF')
+  @ApiOperation({ summary: 'Send an SMS reminder' })
+  remind(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.appointmentsService.remind(user, id);
   }
 
   @Get('summary')

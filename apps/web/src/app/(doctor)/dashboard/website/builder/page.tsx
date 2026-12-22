@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useUndo } from '@/lib/use-undo';
+import { useUnsavedWarning } from '@/lib/use-unsaved-warning';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -628,31 +630,18 @@ export default function WebsiteBuilderPage() {
   });
 
   // Warn before losing unsaved edits: tab close/refresh and in-app links.
-  useEffect(() => {
-    if (!dirty) return;
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      const anchor = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
-      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
-      const url = new URL(anchor.href, window.location.href);
-      if (url.origin !== window.location.origin) return;
-      if (url.pathname === window.location.pathname) return;
-      if (!window.confirm('You have unsaved changes in the builder. Leave without saving?')) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-    window.addEventListener('beforeunload', onBeforeUnload);
-    document.addEventListener('click', onClick, true);
-    return () => {
-      window.removeEventListener('beforeunload', onBeforeUnload);
-      document.removeEventListener('click', onClick, true);
-    };
-  }, [dirty]);
+  useUnsavedWarning(dirty);
+
+  const restoreDraft = useCallback(
+    (draft: { sections: SectionConfig[]; pages: BuilderPage[]; theme: Partial<ThemeConfig>; siteName: string }) => {
+      setSections(draft.sections);
+      setPages(draft.pages);
+      setTheme(draft.theme);
+      setSiteName(draft.siteName);
+    },
+    [],
+  );
+  const { undo, canUndo } = useUndo({ sections, pages, theme, siteName }, restoreDraft, dirty);
 
   function reorderVisibleSections(fromId: string, toId: string) {
     if (fromId === toId) return;
@@ -754,6 +743,9 @@ export default function WebsiteBuilderPage() {
           <Link href={`/preview/${websiteId}`} target="_blank" className={buttonClass('outline', 'sm')}>
               Open preview
             </Link>
+          <Button variant="outline" size="sm" disabled={!canUndo} onClick={undo}>
+            Undo
+          </Button>
           <Button
             variant="outline"
             size="sm"

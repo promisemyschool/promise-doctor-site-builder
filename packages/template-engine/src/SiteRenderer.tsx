@@ -280,6 +280,7 @@ export function SiteRenderer({
       </main>
       <SiteFooter model={framed} phone={phone} />
       <MobileBar
+        chamber={localized.chambers?.[0]}
         phone={phone}
         locale={locale}
         bookHref={ctaHref('#appointment', locale, {

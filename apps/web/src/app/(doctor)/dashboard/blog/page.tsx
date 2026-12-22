@@ -330,7 +330,22 @@ export default function BlogPage() {
                       size="sm"
                       variant={live ? 'outline' : 'primary'}
                       disabled={publishMutation.isPending}
-                      onClick={() => publishMutation.mutate({ id: post.id, publish: !live })}
+                      onClick={async () => {
+                        // Placeholder posts tend to reach the public site by accident.
+                        if (
+                          !live &&
+                          /\b(test|demo|sample|asdf)\b|টেস্ট|পরীক্ষা/i.test(post.title) &&
+                          !(await feedback.confirm({
+                            title: 'This looks like a test post',
+                            message: `"${post.title}" will be visible to patients. Publish anyway?`,
+                            confirmLabel: 'Publish',
+                            danger: false,
+                          }))
+                        ) {
+                          return;
+                        }
+                        publishMutation.mutate({ id: post.id, publish: !live });
+                      }}
                     >
                       {live ? 'Unpublish' : 'Publish'}
                     </Button>

@@ -213,14 +213,29 @@ export function MobileBar({
   phone,
   locale,
   bookHref = '#appointment',
+  chamber,
 }: {
   phone?: string;
   locale?: string | null;
   bookHref?: string;
+  chamber?: { name: string; openDays?: number[]; fee?: string | null };
 }) {
   const copy = ui(normalizeLocale(locale));
+  // Fee and visiting days of the first chamber, visible without scrolling.
+  const week = [6, 0, 1, 2, 3, 4, 5];
+  const days = [...new Set(chamber?.openDays ?? [])]
+    .sort((a, b) => week.indexOf(a) - week.indexOf(b))
+    .map((d) => copy.weekdays[d])
+    .join(', ');
+  const facts = [
+    chamber?.fee ? `${copy.consultationFee}: ${chamber.fee}` : '',
+    days ? `${copy.openDays}: ${days}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <div className="ds-mobile-bar">
+      {facts ? <p className="ds-mobile-facts">{facts}</p> : null}
       {phone ? (
         <a className="ds-outline" href={`tel:${phone.replace(/[^\d+]/g, '')}`}>
           {copy.call}

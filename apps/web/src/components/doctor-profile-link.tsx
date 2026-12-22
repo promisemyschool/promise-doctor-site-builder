@@ -56,12 +56,12 @@ export function DoctorProfileLink({
         </div>
         <div className="flex flex-wrap gap-2">
           {external ? (
-            <a href={href} target="_blank" rel="noreferrer">
-              <Button variant="outline">Open profile</Button>
+            <a href={href} target="_blank" rel="noreferrer" className={buttonClass('outline')}>
+              Open profile
             </a>
           ) : (
-            <Link href={href} target="_blank">
-              <Button variant="outline">Open profile</Button>
+            <Link href={href} target="_blank" className={buttonClass('outline')}>
+              Open profile
             </Link>
           )}
           {published && external ? (

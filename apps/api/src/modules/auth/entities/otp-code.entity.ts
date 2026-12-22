@@ -6,7 +6,7 @@ import {
 } from 'typeorm';
 
 export type OtpChannel = 'sms' | 'email';
-export type OtpPurpose = 'login' | 'register' | 'reset';
+export type OtpPurpose = 'login' | 'register' | 'reset' | 'phone';
 
 @Entity('otp_codes')
 export class OtpCode {
