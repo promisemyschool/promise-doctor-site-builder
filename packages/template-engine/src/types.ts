@@ -153,7 +153,7 @@ export interface SiteRenderModel {
   };
   isPreview?: boolean;
   apiUrl?: string;
-  chambers?: Array<{ id: string; name: string; openDays?: number[] }>;
+  chambers?: Array<{ id: string; name: string; openDays?: number[]; fee?: string | null }>;
   blogPost?: {
     title: string;
     content: string;

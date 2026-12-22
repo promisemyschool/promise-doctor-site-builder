@@ -201,6 +201,14 @@ export default function DoctorProfilePage() {
     onError: (e) => feedback.error(`Could not save profile: ${errorMessage(e)}`),
   });
 
+  const unsaved = form.formState.isDirty || Object.values(listsChanged).some(Boolean);
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
+
   if (doctorQuery.isLoading) return <LoadingBlock />;
   if (doctorQuery.isError || !doctorQuery.data) {
     return <ErrorState message="Could not load doctor profile." />;

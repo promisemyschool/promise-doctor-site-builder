@@ -13,7 +13,7 @@ import {
   turnstileSiteKey,
 } from '../security';
 
-export type BookingChamber = { id: string; name: string; openDays?: number[] };
+export type BookingChamber = { id: string; name: string; openDays?: number[]; fee?: string | null };
 
 type SlotState = 'idle' | 'loading' | 'ready' | 'closed' | 'full' | 'past' | 'error';
 
@@ -147,7 +147,8 @@ export function AppointmentBookingSection({
     }
   }
 
-  const openDays = chambers.find((c) => c.id === chamberId)?.openDays ?? [];
+  const chamber = chambers.find((c) => c.id === chamberId);
+  const openDays = chamber?.openDays ?? [];
   const week = [6, 0, 1, 2, 3, 4, 5]; // Bangladesh week starts on Saturday
   const openDaysText = openDays.length
     ? `${copy.openDays}: ${[...new Set(openDays)]
@@ -203,26 +204,37 @@ export function AppointmentBookingSection({
                 </option>
               ))}
             </select>
+            {chamber?.fee ? (
+              <span style={{ fontSize: '0.82rem', color: 'var(--ds-muted)' }}>
+                {copy.consultationFee}: {chamber.fee}
+              </span>
+            ) : null}
           </label>
         ) : null}
         <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.nameLabel, copy.fullName)}</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.nameLabel, copy.fullName)} <span aria-hidden>*</span></span>
           <input
             value={name}
+            aria-required
+            autoComplete="name"
             onChange={(e) => setName(e.target.value)}
             style={inputStyle}
           />
         </label>
         <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.phoneLabel, copy.phone)}</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.phoneLabel, copy.phone)} <span aria-hidden>*</span></span>
           <input
             value={phone}
+            type="tel"
+            aria-required
+            autoComplete="tel"
+            placeholder="01XXXXXXXXX"
             onChange={(e) => setPhone(e.target.value)}
             style={inputStyle}
           />
         </label>
         <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.dateLabel, copy.date)}</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.dateLabel, copy.date)} <span aria-hidden>*</span></span>
           <input
             type="date"
             min={todayInDhaka()}
@@ -232,7 +244,7 @@ export function AppointmentBookingSection({
           />
         </label>
         <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.timeLabel, copy.time)}</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.timeLabel, copy.time)} <span aria-hidden>*</span></span>
           <select
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}

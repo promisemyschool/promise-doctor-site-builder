@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { downloadCsv, toCsv } from '@/lib/csv';
 import { formatDateTime } from '@/lib/format';
 import { errorMessage, useFeedback } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
@@ -173,6 +174,38 @@ export default function AppointmentsPage() {
     onError: (e) => feedback.error(`Could not add appointment: ${errorMessage(e)}`),
   });
 
+  /** Every appointment matching the current tab and filters, not just this page. */
+  async function exportCsv() {
+    try {
+      const all: Appointment[] = [];
+      const query = new URLSearchParams(params);
+      query.set('pageSize', '100');
+      for (let n = 1; ; n += 1) {
+        query.set('page', String(n));
+        const res = await apiFetch<Paged>(`/appointments?${query.toString()}`);
+        all.push(...res.items);
+        if (!res.items.length || all.length >= res.total) break;
+      }
+      downloadCsv(
+        `appointments-${todayString()}.csv`,
+        toCsv([
+          ['Date', 'Time', 'Patient', 'Phone', 'Chamber', 'Status', 'Notes'],
+          ...all.map((x) => [
+            x.scheduledDate,
+            String(x.startTime ?? '').slice(0, 5),
+            x.patientName,
+            x.patientPhone,
+            x.chamber?.name,
+            x.status,
+            x.notes,
+          ]),
+        ]),
+      );
+    } catch (e) {
+      feedback.error(`Could not export: ${errorMessage(e)}`);
+    }
+  }
+
   function changeTab(next: Tab) {
     setTab(next);
     setPage(1);
@@ -195,7 +228,15 @@ export default function AppointmentsPage() {
             Accept, reject, or reschedule incoming booking requests.
           </p>
         </div>
-        {!adding ? <Button onClick={() => setAdding(true)}>Add appointment</Button> : null}
+        <div className="flex flex-wrap gap-2 print:hidden">
+          <Button variant="outline" onClick={() => void exportCsv()}>
+            Export CSV
+          </Button>
+          <Button variant="outline" onClick={() => window.print()}>
+            Print
+          </Button>
+          {!adding ? <Button onClick={() => setAdding(true)}>Add appointment</Button> : null}
+        </div>
       </div>
 
       {adding ? (

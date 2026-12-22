@@ -96,6 +96,7 @@ export type PublicSiteResolve = {
     phone?: string;
     hospitalName?: string;
     city?: string;
+    consultationFee?: string | null;
     mapsUrl?: string | null;
     schedules?: Array<{
       dayOfWeek: number;
@@ -479,6 +480,7 @@ export function toSiteRenderModel(
     chambers: (resolved.chambers || []).map((c) => ({
       id: c.id,
       name: c.name,
+      fee: c.consultationFee ? formatFee(c.consultationFee) : null,
       openDays: (c.schedules || [])
         .filter((s) => !s.isClosed)
         .map((s) => s.dayOfWeek),
