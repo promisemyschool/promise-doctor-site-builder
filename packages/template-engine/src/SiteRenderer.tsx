@@ -13,7 +13,8 @@ import { SectionRenderer } from './sections';
 import { MobileBar, SiteFooter, SiteHeader } from './SiteChrome';
 import { SiteEffects, WhatsAppWidget } from './SiteEffects';
 import { ScrollToSection } from './ScrollToSection';
-import { standardSectionId } from './href';
+import { ctaHref, standardSectionId } from './href';
+import { findSectionPost } from './section-post';
 import { getSpecialtyMedia, specialtyMediaKey } from './media';
 import { normalizeLocale } from './i18n';
 import { localizeSiteModel } from './localize';
@@ -184,6 +185,10 @@ export function SiteRenderer({
   const cssVars = themeToCssVars(localized.theme);
   const phone = contactPhone(localized);
   const reveal = resolveReveal(localized.theme.revealAnimation);
+  // Sample cards in "Health notes" have no database post; show their own text.
+  const blogPost =
+    localized.blogPost ||
+    (isBlogPost ? findSectionPost(localized.sections, currentPath) : undefined);
   const framed: SiteRenderModel = {
     ...localized,
     locale,
@@ -226,21 +231,21 @@ export function SiteRenderer({
               {localized.guidePost.content}
             </div>
           </article>
-        ) : localized.blogPost ? (
+        ) : blogPost ? (
           <article className="ds-wrap ds-main">
             <p style={{ color: 'var(--ds-muted)', fontSize: '0.9rem' }}>
-              {localized.blogPost.publishedAt
-                ? new Date(localized.blogPost.publishedAt).toLocaleDateString(
+              {blogPost.publishedAt
+                ? new Date(blogPost.publishedAt).toLocaleDateString(
                     locale === 'bn' ? 'bn-BD' : 'en-GB',
                   )
                 : ''}
             </p>
-            <h1>{localized.blogPost.title}</h1>
-            {localized.blogPost.excerpt ? (
-              <p style={{ color: 'var(--ds-muted)' }}>{localized.blogPost.excerpt}</p>
+            <h1>{blogPost.title}</h1>
+            {blogPost.excerpt ? (
+              <p style={{ color: 'var(--ds-muted)' }}>{blogPost.excerpt}</p>
             ) : null}
             <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.75 }}>
-              {localized.blogPost.content}
+              {blogPost.content}
             </div>
           </article>
         ) : isCustomPage ? (
@@ -275,7 +280,15 @@ export function SiteRenderer({
         )}
       </main>
       <SiteFooter model={framed} phone={phone} />
-      <MobileBar phone={phone} locale={locale} />
+      <MobileBar
+        phone={phone}
+        locale={locale}
+        bookHref={ctaHref('#appointment', locale, {
+          demoSlug: localized.demoSlug,
+          basePath: localized.basePath,
+          currentPath,
+        })}
+      />
       <WhatsAppWidget
         enabled={localized.whatsappEnabled}
         number={localized.whatsappNumber}

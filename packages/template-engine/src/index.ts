@@ -21,3 +21,4 @@ export * from './hero-model';
 export * from './section-fields';
 export * from './localized-text';
 export * from './section-style';
+export { findSectionPost, pathSlug } from './section-post';

@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
   SiteRenderer,
+  findSectionPost,
   normalizeLocale,
+  pathSlug,
   standardSectionId,
 } from '@doctorsite/template-engine';
 import { SiteAnalytics } from '@/components/site-analytics';
@@ -31,7 +33,7 @@ async function loadSite(host: string, path: string) {
   if (!resolved) return null;
   const model = toSiteRenderModel(resolved, path);
   if (path.startsWith('/blog/') && path !== '/blog/') {
-    const slug = path.replace(/^\/blog\//, '').replace(/\/$/, '');
+    const slug = pathSlug(path);
     const post = await fetchPublicBlogPost(resolved.website.id, slug);
     if (post) {
       model.blogPost = post;
@@ -90,7 +92,7 @@ export default async function PublicSitePage({ params, searchParams }: Props) {
   }
   const model = toSiteRenderModel(resolved, path);
   if (path.startsWith('/blog/') && path !== '/blog/') {
-    const slug = path.replace(/^\/blog\//, '').replace(/\/$/, '');
+    const slug = pathSlug(path);
     const post = await fetchPublicBlogPost(resolved.website.id, slug);
     if (post) {
       model.blogPost = post;
@@ -101,8 +103,12 @@ export default async function PublicSitePage({ params, searchParams }: Props) {
     }
   }
   model.locale = normalizeLocale(lang);
+  // A missing article is a 404, not an empty page.
+  if (path.startsWith('/blog/') && path !== '/blog/' && !model.blogPost && !findSectionPost(model.sections, path)) {
+    notFound();
+  }
   if (path.startsWith('/guides/') && path !== '/guides/') {
-    const slug = path.replace(/^\/guides\//, '').replace(/\/$/, '');
+    const slug = pathSlug(path);
     const guides = model.sections.find((section) => section.type === 'patient-guides');
     const items = Array.isArray(guides?.data.items)
       ? (guides.data.items as Array<{
@@ -121,6 +127,8 @@ export default async function PublicSitePage({ params, searchParams }: Props) {
         category: guide.category,
         content: guide.content || guide.excerpt || '',
       };
+    } else {
+      notFound();
     }
   }
   if (path !== '/' && !model.blogPost && !model.guidePost && !standardSectionId(path)) {

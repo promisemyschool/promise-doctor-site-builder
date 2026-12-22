@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { SiteRenderModel } from './types';
 import { normalizeLocale, pickText, ui, UI_COPY } from './i18n';
-import { homeHref, languageHref, navHref, safeUserHref } from './href';
+import { ctaHref, homeHref, languageHref, navHref, safeUserHref } from './href';
 import { platformUrl } from './security';
 
 type NavKey = 'home' | 'about' | 'services' | 'clinics' | 'education';
@@ -81,6 +81,7 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
               <a
                 key={item.href}
                 href={navHref(item.href, locale, linkContext)}
+                onClick={() => setOpen(false)}
                 data-active={active ? 'true' : 'false'}
               >
                 {navLabel(item.href, item.label, locale)}
@@ -99,10 +100,11 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
           </div>
           {chrome.showHeaderCta !== false ? (
             <a
-              href={
-                safeUserHref(chrome.headerCtaHref) ||
-                navHref('/appointment', locale, linkContext)
-              }
+              href={ctaHref(
+                safeUserHref(chrome.headerCtaHref) || '#appointment',
+                locale,
+                linkContext,
+              )}
               className="ds-btn"
             >
               {pickText(chrome.headerCtaLabel, copy.book)}
@@ -209,9 +211,11 @@ export function SiteFooter({
 export function MobileBar({
   phone,
   locale,
+  bookHref = '#appointment',
 }: {
   phone?: string;
   locale?: string | null;
+  bookHref?: string;
 }) {
   const copy = ui(normalizeLocale(locale));
   return (
@@ -221,7 +225,7 @@ export function MobileBar({
           {copy.call}
         </a>
       ) : null}
-      <a className="ds-btn" href="#appointment">
+      <a className="ds-btn" href={bookHref}>
         {copy.book}
       </a>
     </div>

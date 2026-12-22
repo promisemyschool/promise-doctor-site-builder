@@ -78,6 +78,18 @@ export function navHref(
   return withLang(href, locale, context.demoSlug, context.basePath);
 }
 
+/** A doctor-typed or built-in CTA link that still works from blog, guide and custom pages. */
+export function ctaHref(
+  href: string,
+  locale: SiteLocale,
+  context: SiteLinkContext = {},
+) {
+  if (!href.startsWith('#')) return href;
+  const current = context.currentPath || '/';
+  const onHome = current === '/' || Boolean(standardSectionId(current));
+  return onHome ? href : `${homeHref(locale, context)}${href}`;
+}
+
 export function withLang(
   href: string,
   locale: SiteLocale,

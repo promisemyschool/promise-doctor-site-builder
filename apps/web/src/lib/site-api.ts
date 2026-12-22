@@ -184,7 +184,8 @@ export async function fetchPublicBlogPost(websiteId: string, slug: string) {
       seoTitle?: string | null;
       seoDescription?: string | null;
     }>(`/public/sites/${websiteId}/blog/${encodeURIComponent(slug)}`);
-  } catch {
+  } catch (err) {
+    console.error(`blog post "${slug}" for site ${websiteId}:`, (err as Error).message);
     return null;
   }
 }
