@@ -1,4 +1,8 @@
-import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -13,14 +17,23 @@ import { Specialty } from '../specialties/entities/specialty.entity';
 import { Tenant, TenantStatus } from '../tenants/entities/tenant.entity';
 import { Doctor, VerificationStatus } from '../doctors/entities/doctor.entity';
 import { RegisterDoctorDto } from './dto/register-doctor.dto';
+import { AuthToken } from './entities/auth-token.entity';
+import { NotificationsService } from '../queues/notifications.service';
+import { OtpService } from './otp.service';
 
 jest.mock('bcrypt');
+// @nestjs/bullmq ships ESM that this Jest setup cannot load; the service is mocked anyway.
+jest.mock('../queues/notifications.service', () => ({
+  NotificationsService: class NotificationsService {},
+}));
 
 describe('AuthService', () => {
   let service: AuthService;
   let usersRepo: jest.Mocked<Partial<Repository<User>>>;
   let refreshTokenRepo: jest.Mocked<Partial<Repository<RefreshToken>>>;
   let jwtService: jest.Mocked<Partial<JwtService>>;
+  let otp: { send: jest.Mock; verify: jest.Mock };
+  let notifications: { sendEmail: jest.Mock; sendSms: jest.Mock };
   let dataSource: {
     transaction: jest.Mock;
     getRepository: jest.Mock;
@@ -32,7 +45,8 @@ describe('AuthService', () => {
     fullName: 'Dr Example',
     clinicName: 'Example Clinic',
     specialtyId: '11111111-1111-1111-1111-111111111111',
-    phone: '+8801000000000',
+    phone: '01712345678',
+    otpCode: '1234',
     professionalTitle: 'MD',
     bmdcNumber: 'A-1',
   };
@@ -40,7 +54,13 @@ describe('AuthService', () => {
   beforeEach(async () => {
     usersRepo = {
       findOne: jest.fn(),
+      save: jest.fn((u: unknown) => Promise.resolve(u)) as never,
     };
+    otp = {
+      send: jest.fn().mockResolvedValue({ resendIn: 60, expiresIn: 300 }),
+      verify: jest.fn().mockResolvedValue(undefined),
+    };
+    notifications = { sendEmail: jest.fn(), sendSms: jest.fn() };
     refreshTokenRepo = {
       findOne: jest.fn(),
       save: jest.fn(),
@@ -89,6 +109,16 @@ describe('AuthService', () => {
           provide: getRepositoryToken(RefreshToken),
           useValue: refreshTokenRepo,
         },
+        {
+          provide: getRepositoryToken(AuthToken),
+          useValue: {
+            update: jest.fn(),
+            save: jest.fn(),
+            create: jest.fn((v: unknown) => v),
+          },
+        },
+        { provide: NotificationsService, useValue: notifications },
+        { provide: OtpService, useValue: otp },
       ],
     }).compile();
 
@@ -158,6 +188,11 @@ describe('AuthService', () => {
       expect(dataSource.transaction).toHaveBeenCalledTimes(1);
       expect(bcrypt.hash).toHaveBeenCalledWith(dto.password, 12);
       expect(manager.save).toHaveBeenCalled();
+      expect(otp.verify).toHaveBeenCalledWith(
+        '+8801712345678',
+        'register',
+        '1234',
+      );
       expect(result.user.email).toBe(dto.email);
       expect(result.tenant.slug).toBe('example-clinic');
       expect(result.doctor.verificationStatus).toBe(VerificationStatus.PENDING);
@@ -165,7 +200,13 @@ describe('AuthService', () => {
       expect(result.refreshToken).toBe('refresh-token');
     });
 
-    it('throws ConflictException when email already exists', async () => {
+    it('rejects a non-Bangladesh mobile number', async () => {
+      await expect(
+        service.registerDoctor({ ...dto, phone: '12345' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('throws ConflictException when the phone already exists', async () => {
       (usersRepo.findOne as jest.Mock).mockResolvedValue({ id: 'existing' });
       await expect(service.registerDoctor(dto)).rejects.toBeInstanceOf(
         ConflictException,
@@ -186,7 +227,7 @@ describe('AuthService', () => {
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       await expect(
-        service.login({ email: dto.email, password: 'wrong-password' }),
+        service.login({ identifier: dto.phone, password: 'wrong-password' }),
       ).rejects.toBeInstanceOf(UnauthorizedException);
     });
 
@@ -207,13 +248,66 @@ describe('AuthService', () => {
         .mockResolvedValueOnce('refresh-token');
 
       const result = await service.login({
-        email: dto.email,
+        identifier: dto.email!,
         password: 'Password123!',
       });
 
       expect(bcrypt.compare).toHaveBeenCalledWith('Password123!', 'hashed');
       expect(result.accessToken).toBe('access-token');
       expect(result.user.roles).toEqual(['DOCTOR_OWNER']);
+    });
+  });
+
+  describe('OTP', () => {
+    it('refuses to send a sign-in code to an unknown number', async () => {
+      (usersRepo.findOne as jest.Mock).mockResolvedValue(null);
+      await expect(
+        service.requestOtp({
+          channel: 'sms',
+          phone: '01712345678',
+          purpose: 'login',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(otp.send).not.toHaveBeenCalled();
+    });
+
+    it('sends a code in canonical +880 form', async () => {
+      (usersRepo.findOne as jest.Mock).mockResolvedValue({
+        id: 'u',
+        isActive: true,
+      });
+      await service.requestOtp({
+        channel: 'sms',
+        phone: '+880 1712-345678',
+        purpose: 'login',
+      });
+      expect(otp.send).toHaveBeenCalledWith('sms', '+8801712345678', 'login');
+    });
+
+    it('signs in with a valid code and marks the phone verified', async () => {
+      const user = {
+        id: 'user-1',
+        email: null,
+        fullName: 'Dr Example',
+        phone: '+8801712345678',
+        phoneVerifiedAt: null,
+        isActive: true,
+        createdAt: new Date(),
+        userRoles: [{ role: { code: 'DOCTOR_OWNER' } }],
+      };
+      (usersRepo.findOne as jest.Mock).mockResolvedValue(user);
+      const result = await service.loginWithOtp({
+        channel: 'sms',
+        phone: '01712345678',
+        code: '1234',
+      });
+      expect(otp.verify).toHaveBeenCalledWith(
+        '+8801712345678',
+        'login',
+        '1234',
+      );
+      expect(user.phoneVerifiedAt).toBeInstanceOf(Date);
+      expect(result.accessToken).toBe('access-token');
     });
   });
 });

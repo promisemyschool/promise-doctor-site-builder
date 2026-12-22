@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import configuration from './config/configuration';
 import { validateEnv } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
@@ -25,6 +27,10 @@ import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { BlogModule } from './modules/blog/blog.module';
 import { BillingModule } from './modules/billing/billing.module';
 import { PublicModule } from './modules/public/public.module';
+import { MediaModule } from './modules/media/media.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
+
+import { StaffModule } from './modules/staff/staff.module';
 
 @Module({
   imports: [
@@ -43,6 +49,8 @@ import { PublicModule } from './modules/public/public.module';
         autoLogging: true,
       },
     }),
+    // Default: 300 requests/minute per IP. Sensitive routes set tighter limits.
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }]),
     DatabaseModule,
     RedisModule,
     CommonModule,
@@ -55,6 +63,7 @@ import { PublicModule } from './modules/public/public.module';
     DoctorsModule,
     SpecialtiesModule,
     AuditModule,
+    StaffModule,
     HealthModule,
     TemplatesModule,
     WebsitesModule,
@@ -65,6 +74,9 @@ import { PublicModule } from './modules/public/public.module';
     BlogModule,
     BillingModule,
     PublicModule,
+    MediaModule,
+    AnalyticsModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

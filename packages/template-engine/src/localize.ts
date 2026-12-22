@@ -1,5 +1,6 @@
 import { normalizeLocale, type SiteLocale } from './i18n';
 import type { SectionConfig, SiteRenderModel } from './types';
+import { resolveLocalized } from './localized-text';
 
 const PHRASES: Record<string, string> = {
   Cardiology: 'কার্ডিওলজি',
@@ -8,7 +9,7 @@ const PHRASES: Record<string, string> = {
   Gynecology: 'গাইনি ও প্রসূতি',
   Orthopedics: 'অর্থোপেডিক্স',
   'Internal Medicine': 'মেডিসিন',
-  'Dr. Ayesha Rahman': 'ডা. আয়েশা রহমান',
+  'Dr. Rahim Chowdhury': 'ডা. রহিম চৌধুরী',
   'Dr. Nadia Karim': 'ডা. নাদিয়া করিম',
   'Dr. Farhana Islam': 'ডা. ফারহানা ইসলাম',
   'Dr. Samira Chowdhury': 'ডা. সামিরা চৌধুরী',
@@ -225,8 +226,8 @@ const PHRASES: Record<string, string> = {
 };
 
 const BIO_BN: Record<string, string> = {
-  'Dr. Ayesha Rahman provides cardiology care with a focus on clear communication and evidence-based treatment.':
-    'ডা. আয়েশা রহমান স্পষ্ট যোগাযোগ ও প্রমাণভিত্তিক চিকিৎসার মাধ্যমে কার্ডিওলজি সেবা দেন।',
+  'Dr. Rahim Chowdhury provides cardiology care with a focus on clear communication and evidence-based treatment.':
+    'ডা. রহিম চৌধুরী স্পষ্ট যোগাযোগ ও প্রমাণভিত্তিক চিকিৎসার মাধ্যমে কার্ডিওলজি সেবা দেন।',
   'Dr. Nadia Karim provides dermatology care with a focus on clear communication and evidence-based treatment.':
     'ডা. নাদিয়া করিম স্পষ্ট যোগাযোগ ও প্রমাণভিত্তিক চিকিৎসার মাধ্যমে ডার্মাটোলজি সেবা দেন।',
   'Dr. Farhana Islam provides pediatrics care with a focus on clear communication and evidence-based treatment.':
@@ -296,6 +297,10 @@ function translateValue(value: unknown, locale: SiteLocale): unknown {
         key === 'phone' ||
         key === 'email' ||
         key === 'mapEmbedUrl' ||
+        key === 'youtubeUrl' ||
+        key === 'channelUrl' ||
+        key === 'faviconUrl' ||
+        key === 'logoUrl' ||
         key === 'primaryCtaHref' ||
         key === 'secondaryCtaHref' ||
         key === 'buttonHref'
@@ -315,11 +320,19 @@ export function localizeSections(
   locale?: string | null,
 ): SectionConfig[] {
   const loc = normalizeLocale(locale);
-  if (loc !== 'bn') return sections;
-  return sections.map((section) => ({
-    ...section,
-    data: translateValue(section.data, loc) as Record<string, unknown>,
-  }));
+  return sections.map((section) => {
+    // The doctor's own Bangla wins; untranslated text still gets the phrase dictionary.
+    const data = resolveLocalized(section.data, loc, (en) =>
+      String(translateValue(en, loc)),
+    );
+    return {
+      ...section,
+      data: (loc === 'bn' ? translateValue(data, loc) : data) as Record<
+        string,
+        unknown
+      >,
+    };
+  });
 }
 
 export function localizeText(
@@ -332,9 +345,15 @@ export function localizeText(
 
 export function localizeSiteModel(model: SiteRenderModel): SiteRenderModel {
   const locale = normalizeLocale(model.locale);
-  if (locale !== 'bn') return { ...model, locale };
+  const theme = model.theme?.chrome
+    ? { ...model.theme, chrome: resolveLocalized(model.theme.chrome, locale) }
+    : model.theme;
+  if (locale !== 'bn') {
+    return { ...model, theme, locale, sections: localizeSections(model.sections, locale) };
+  }
   return {
     ...model,
+    theme,
     locale,
     name: localizeText(model.name, locale) || model.name,
     doctorName: localizeText(model.doctorName, locale) || model.doctorName,

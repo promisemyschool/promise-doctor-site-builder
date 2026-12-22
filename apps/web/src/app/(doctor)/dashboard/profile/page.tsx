@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { errorMessage, useFeedback } from '@/components/feedback';
+import { ImageUploadField } from '@/components/image-upload';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -19,11 +21,91 @@ const profileSchema = z.object({
   biography: z.string().max(4000).optional().or(z.literal('')),
   languages: z.string().max(200).optional().or(z.literal('')),
   yearsExperience: z.coerce.number().min(0).max(80).optional(),
-  photoUrl: z.string().url().optional().or(z.literal('')),
+  photoUrl: z.string().optional().or(z.literal('')),
   subspecialty: z.string().max(160).optional().or(z.literal('')),
 });
 
 type ProfileForm = z.infer<typeof profileSchema>;
+
+/** Existing entries may be plain text or objects; show whichever text they carry. */
+function itemLabel(item: unknown): string {
+  if (typeof item === 'string') return item;
+  if (item && typeof item === 'object') {
+    const o = item as Record<string, unknown>;
+    const parts = [o.degree ?? o.title ?? o.name, o.institution ?? o.hospital, o.year]
+      .filter((x) => typeof x === 'string' || typeof x === 'number')
+      .join(', ');
+    return parts || JSON.stringify(item);
+  }
+  return String(item ?? '');
+}
+
+type ListKey = 'qualifications' | 'hospitalAffiliations' | 'awards';
+const LIST_FIELDS: { key: ListKey; label: string; hint: string }[] = [
+  { key: 'qualifications', label: 'Degrees and qualifications', hint: 'e.g. MBBS, FCPS (Medicine)' },
+  { key: 'hospitalAffiliations', label: 'Hospital affiliations', hint: 'e.g. Square Hospital, Dhaka' },
+  { key: 'awards', label: 'Awards and memberships', hint: 'e.g. Best Young Cardiologist 2022' },
+];
+
+function ListEditor({
+  label,
+  hint,
+  items,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  items: string[];
+  onChange: (items: string[]) => void;
+}) {
+  const [draft, setDraft] = useState('');
+  const add = () => {
+    const v = draft.trim();
+    if (!v) return;
+    onChange([...items, v]);
+    setDraft('');
+  };
+  return (
+    <div className="md:col-span-2">
+      <Label className="mb-1.5 block">{label}</Label>
+      {items.length ? (
+        <ul className="mb-2 space-y-1">
+          {items.map((item, i) => (
+            <li
+              key={`${item}-${i}`}
+              className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-1.5 text-sm"
+            >
+              <span>{item}</span>
+              <button
+                type="button"
+                className="text-xs text-red-600"
+                onClick={() => onChange(items.filter((_, j) => j !== i))}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="flex gap-2">
+        <Input
+          value={draft}
+          placeholder={hint}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              add();
+            }
+          }}
+        />
+        <Button type="button" variant="outline" onClick={add} disabled={!draft.trim()}>
+          Add
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 type DoctorProfile = {
   id: string;
@@ -35,12 +117,22 @@ type DoctorProfile = {
   yearsExperience?: number | null;
   photoUrl?: string | null;
   subspecialty?: string | null;
+  qualifications?: unknown[] | null;
+  hospitalAffiliations?: unknown[] | null;
+  awards?: unknown[] | null;
   specialty?: { name: string } | null;
   user?: { fullName: string; email: string; phone: string | null } | null;
 };
 
 export default function DoctorProfilePage() {
   const qc = useQueryClient();
+  const feedback = useFeedback();
+  const [lists, setLists] = useState<Record<ListKey, string[]>>({
+    qualifications: [],
+    hospitalAffiliations: [],
+    awards: [],
+  });
+  const [listsChanged, setListsChanged] = useState<Partial<Record<ListKey, boolean>>>({});
   const doctorQuery = useQuery({
     queryKey: ['doctor-me-profile'],
     queryFn: () => apiFetch<DoctorProfile>('/doctors/me/profile'),
@@ -71,6 +163,12 @@ export default function DoctorProfilePage() {
       photoUrl: d.photoUrl || '',
       subspecialty: d.subspecialty || '',
     });
+    setLists({
+      qualifications: (d.qualifications || []).map(itemLabel),
+      hospitalAffiliations: (d.hospitalAffiliations || []).map(itemLabel),
+      awards: (d.awards || []).map(itemLabel),
+    });
+    setListsChanged({});
   }, [doctorQuery.data, form]);
 
   const saveMutation = useMutation({
@@ -87,13 +185,29 @@ export default function DoctorProfilePage() {
           yearsExperience: values.yearsExperience ?? undefined,
           photoUrl: values.photoUrl || undefined,
           subspecialty: values.subspecialty || undefined,
+          // Only send lists the doctor edited, so older structured entries are never flattened.
+          ...(listsChanged.qualifications ? { qualifications: lists.qualifications } : {}),
+          ...(listsChanged.hospitalAffiliations
+            ? { hospitalAffiliations: lists.hospitalAffiliations }
+            : {}),
+          ...(listsChanged.awards ? { awards: lists.awards } : {}),
         }),
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['doctor-me-profile'] });
       qc.invalidateQueries({ queryKey: ['doctor-me'] });
+      feedback.success('Profile saved.');
     },
+    onError: (e) => feedback.error(`Could not save profile: ${errorMessage(e)}`),
   });
+
+  const unsaved = form.formState.isDirty || Object.values(listsChanged).some(Boolean);
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
 
   if (doctorQuery.isLoading) return <LoadingBlock />;
   if (doctorQuery.isError || !doctorQuery.data) {
@@ -122,10 +236,10 @@ export default function DoctorProfilePage() {
             className="grid gap-4 md:grid-cols-2"
             onSubmit={form.handleSubmit((v) => saveMutation.mutate(v))}
           >
-            <Field label="Full name">
+            <Field label="Full name" note={LOCKED_NOTE}>
               <Input value={doctor.user?.fullName || ''} disabled />
             </Field>
-            <Field label="Email">
+            <Field label="Email" note={LOCKED_NOTE}>
               <Input value={doctor.user?.email || ''} disabled />
             </Field>
             <Field label="Professional title">
@@ -134,7 +248,7 @@ export default function DoctorProfilePage() {
                 {...form.register('professionalTitle')}
               />
             </Field>
-            <Field label="Phone">
+            <Field label="Phone" note={LOCKED_NOTE}>
               <Input value={doctor.user?.phone || ''} disabled />
             </Field>
             <Field label="BMDC number">
@@ -143,36 +257,44 @@ export default function DoctorProfilePage() {
             <Field label="Years of experience">
               <Input type="number" {...form.register('yearsExperience')} />
             </Field>
-            <Field label="Specialty">
+            <Field label="Specialty" note={LOCKED_NOTE}>
               <Input value={doctor.specialty?.name || '—'} disabled />
             </Field>
             <Field label="Subspecialty">
               <Input {...form.register('subspecialty')} />
             </Field>
-            <Field label="Verification">
-              <Input value={doctor.verificationStatus} disabled className="capitalize" />
+            <Field label="Verification" note="Set by our team after reviewing your documents.">
+              <Input value={doctor.verificationStatus.toLowerCase()} disabled className="capitalize" />
             </Field>
             <Field label="Languages (comma-separated)" className="md:col-span-2">
               <Input placeholder="Bangla, English" {...form.register('languages')} />
             </Field>
-            <Field label="Photo URL" className="md:col-span-2">
-              <Input placeholder="https://..." {...form.register('photoUrl')} />
+            <Field label="Profile photo" className="md:col-span-2">
+              <ImageUploadField
+                label="photo"
+                value={form.watch('photoUrl') || ''}
+                onChange={(url) => form.setValue('photoUrl', url, { shouldDirty: true })}
+              />
             </Field>
             <Field label="Biography" className="md:col-span-2">
               <Textarea rows={5} {...form.register('biography')} />
             </Field>
+            {LIST_FIELDS.map((f) => (
+              <ListEditor
+                key={f.key}
+                label={f.label}
+                hint={f.hint}
+                items={lists[f.key]}
+                onChange={(items) => {
+                  setLists((l) => ({ ...l, [f.key]: items }));
+                  setListsChanged((c) => ({ ...c, [f.key]: true }));
+                }}
+              />
+            ))}
             <div className="md:col-span-2 flex items-center gap-3">
               <Button type="submit" disabled={saveMutation.isPending}>
                 {saveMutation.isPending ? 'Saving…' : 'Save profile'}
               </Button>
-              {saveMutation.isSuccess ? (
-                <span className="text-sm text-teal-700">Saved</span>
-              ) : null}
-              {saveMutation.isError ? (
-                <span className="text-sm text-red-600">
-                  {(saveMutation.error as Error).message || 'Save failed'}
-                </span>
-              ) : null}
             </div>
           </form>
         </CardContent>
@@ -181,21 +303,26 @@ export default function DoctorProfilePage() {
   );
 }
 
+const LOCKED_NOTE = 'Contact support to change this.';
+
 function Field({
   label,
   children,
   error,
+  note,
   className,
 }: {
   label: string;
   children: React.ReactNode;
   error?: string;
+  note?: string;
   className?: string;
 }) {
   return (
     <div className={className}>
       <Label className="mb-1.5 block">{label}</Label>
       {children}
+      {note ? <p className="mt-1 text-xs text-slate-500">{note}</p> : null}
       {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
     </div>
   );

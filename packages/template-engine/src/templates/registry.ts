@@ -1,5 +1,6 @@
 import type {
   LayoutStyle,
+  RevealAnimation,
   TemplateDefinition,
   ThemeConfig,
 } from '../types';
@@ -11,6 +12,8 @@ import {
 } from './sample-data';
 import { getSpecialtyMedia, templatePreviewImage } from '../media';
 import { FONT_OPTIONS } from '../fonts';
+import { withDemoExtras } from './demo-extras';
+import { mazharReferenceTemplate } from './reference-mazhar';
 
 type SpecialtyKey =
   | 'cardiology'
@@ -18,7 +21,14 @@ type SpecialtyKey =
   | 'pediatrics'
   | 'gynecology'
   | 'orthopedic'
-  | 'medicine';
+  | 'medicine'
+  | 'general'
+  | 'dental'
+  | 'surgery'
+  | 'ophthalmology'
+  | 'psychiatry'
+  | 'ent'
+  | 'neurology';
 
 const themes: Record<SpecialtyKey, ThemeConfig[]> = {
   cardiology: [
@@ -213,6 +223,230 @@ const themes: Record<SpecialtyKey, ThemeConfig[]> = {
       borderRadius: '14px',
     },
   ],
+  general: [
+    {
+      primaryColor: '#2f6b3a',
+      secondaryColor: '#1f4a28',
+      accentColor: '#84a98c',
+      backgroundColor: '#f6faf6',
+      surfaceColor: '#ffffff',
+      textColor: '#1b2e1f',
+      mutedTextColor: '#5c6b60',
+      borderRadius: '12px',
+    },
+    {
+      primaryColor: '#3f6212',
+      secondaryColor: '#365314',
+      accentColor: '#a3e635',
+      backgroundColor: '#f7fee7',
+      surfaceColor: '#ffffff',
+      textColor: '#1a2e05',
+      mutedTextColor: '#4d7c0f',
+      borderRadius: '10px',
+    },
+    {
+      primaryColor: '#0f766e',
+      secondaryColor: '#115e59',
+      accentColor: '#5eead4',
+      backgroundColor: '#f0fdfa',
+      surfaceColor: '#ffffff',
+      textColor: '#134e4a',
+      mutedTextColor: '#64748b',
+      borderRadius: '14px',
+    },
+  ],
+  dental: [
+    {
+      primaryColor: '#0f766e',
+      secondaryColor: '#134e4a',
+      accentColor: '#2dd4bf',
+      backgroundColor: '#f4fbfa',
+      surfaceColor: '#ffffff',
+      textColor: '#042f2e',
+      mutedTextColor: '#5b716e',
+      borderRadius: '16px',
+    },
+    {
+      primaryColor: '#0284c7',
+      secondaryColor: '#075985',
+      accentColor: '#38bdf8',
+      backgroundColor: '#f0f9ff',
+      surfaceColor: '#ffffff',
+      textColor: '#0c4a6e',
+      mutedTextColor: '#64748b',
+      borderRadius: '12px',
+    },
+    {
+      primaryColor: '#1a1a1a',
+      secondaryColor: '#111111',
+      accentColor: '#d6d3d1',
+      backgroundColor: '#fafaf9',
+      surfaceColor: '#ffffff',
+      textColor: '#1c1917',
+      mutedTextColor: '#78716c',
+      borderRadius: '8px',
+    },
+  ],
+  surgery: [
+    {
+      primaryColor: '#0a1733',
+      secondaryColor: '#111827',
+      accentColor: '#c9a227',
+      backgroundColor: '#f8fafc',
+      surfaceColor: '#ffffff',
+      textColor: '#0f172a',
+      mutedTextColor: '#64748b',
+      borderRadius: '8px',
+    },
+    {
+      primaryColor: '#0f766e',
+      secondaryColor: '#115e59',
+      accentColor: '#14b8a6',
+      backgroundColor: '#f8fafc',
+      surfaceColor: '#ffffff',
+      textColor: '#0f172a',
+      mutedTextColor: '#64748b',
+      borderRadius: '10px',
+    },
+    {
+      primaryColor: '#b91c1c',
+      secondaryColor: '#7f1d1d',
+      accentColor: '#f87171',
+      backgroundColor: '#fff5f5',
+      surfaceColor: '#ffffff',
+      textColor: '#450a0a',
+      mutedTextColor: '#7f1d1d',
+      borderRadius: '10px',
+    },
+  ],
+  ophthalmology: [
+    {
+      primaryColor: '#4338ca',
+      secondaryColor: '#312e81',
+      accentColor: '#818cf8',
+      backgroundColor: '#eef2ff',
+      surfaceColor: '#ffffff',
+      textColor: '#1e1b4b',
+      mutedTextColor: '#6366f1',
+      borderRadius: '14px',
+    },
+    {
+      primaryColor: '#1d4ed8',
+      secondaryColor: '#1e3a8a',
+      accentColor: '#60a5fa',
+      backgroundColor: '#f8fafc',
+      surfaceColor: '#ffffff',
+      textColor: '#0f172a',
+      mutedTextColor: '#64748b',
+      borderRadius: '12px',
+    },
+    {
+      primaryColor: '#0e7490',
+      secondaryColor: '#155e75',
+      accentColor: '#22d3ee',
+      backgroundColor: '#ecfeff',
+      surfaceColor: '#ffffff',
+      textColor: '#083344',
+      mutedTextColor: '#64748b',
+      borderRadius: '16px',
+    },
+  ],
+  psychiatry: [
+    {
+      primaryColor: '#0369a1',
+      secondaryColor: '#0c4a6e',
+      accentColor: '#7dd3fc',
+      backgroundColor: '#f0f9ff',
+      surfaceColor: '#ffffff',
+      textColor: '#0c4a6e',
+      mutedTextColor: '#64748b',
+      borderRadius: '20px',
+    },
+    {
+      primaryColor: '#0f766e',
+      secondaryColor: '#115e59',
+      accentColor: '#99f6e4',
+      backgroundColor: '#f4faf8',
+      surfaceColor: '#ffffff',
+      textColor: '#134e4a',
+      mutedTextColor: '#64748b',
+      borderRadius: '18px',
+    },
+    {
+      primaryColor: '#6d28d9',
+      secondaryColor: '#5b21b6',
+      accentColor: '#c4b5fd',
+      backgroundColor: '#f5f3ff',
+      surfaceColor: '#ffffff',
+      textColor: '#2e1065',
+      mutedTextColor: '#6b7280',
+      borderRadius: '16px',
+    },
+  ],
+  ent: [
+    {
+      primaryColor: '#0d9488',
+      secondaryColor: '#115e59',
+      accentColor: '#5eead4',
+      backgroundColor: '#f0fdfa',
+      surfaceColor: '#ffffff',
+      textColor: '#134e4a',
+      mutedTextColor: '#64748b',
+      borderRadius: '14px',
+    },
+    {
+      primaryColor: '#0369a1',
+      secondaryColor: '#0c4a6e',
+      accentColor: '#38bdf8',
+      backgroundColor: '#f0f9ff',
+      surfaceColor: '#ffffff',
+      textColor: '#0c4a6e',
+      mutedTextColor: '#64748b',
+      borderRadius: '12px',
+    },
+    {
+      primaryColor: '#334155',
+      secondaryColor: '#1e293b',
+      accentColor: '#94a3b8',
+      backgroundColor: '#f8fafc',
+      surfaceColor: '#ffffff',
+      textColor: '#0f172a',
+      mutedTextColor: '#64748b',
+      borderRadius: '10px',
+    },
+  ],
+  neurology: [
+    {
+      primaryColor: '#6d28d9',
+      secondaryColor: '#4c1d95',
+      accentColor: '#a78bfa',
+      backgroundColor: '#f5f3ff',
+      surfaceColor: '#ffffff',
+      textColor: '#2e1065',
+      mutedTextColor: '#6b7280',
+      borderRadius: '14px',
+    },
+    {
+      primaryColor: '#1e3a8a',
+      secondaryColor: '#1e40af',
+      accentColor: '#818cf8',
+      backgroundColor: '#eef2ff',
+      surfaceColor: '#ffffff',
+      textColor: '#1e1b4b',
+      mutedTextColor: '#64748b',
+      borderRadius: '12px',
+    },
+    {
+      primaryColor: '#0f172a',
+      secondaryColor: '#1e293b',
+      accentColor: '#38bdf8',
+      backgroundColor: '#f8fafc',
+      surfaceColor: '#ffffff',
+      textColor: '#0f172a',
+      mutedTextColor: '#64748b',
+      borderRadius: '10px',
+    },
+  ],
 };
 
 const layouts: LayoutStyle[] = [
@@ -223,6 +457,41 @@ const layouts: LayoutStyle[] = [
   'minimal',
   'bold-bands',
 ];
+
+/**
+ * What each layout ships with: which hero display it opens on and how content appears on
+ * scroll. Doctors can change both in the builder; these are only the starting point.
+ * Bold-bands avoids slide reveals because its bands run edge to edge.
+ */
+export const LAYOUT_DEFAULTS: Record<
+  LayoutStyle,
+  { heroDisplay: 'portrait' | 'banner'; reveal: RevealAnimation }
+> = {
+  'split-hero': {
+    heroDisplay: 'portrait',
+    reveal: { style: 'fade-up', duration: 'normal', stagger: true, once: true, easing: 'ease-out' },
+  },
+  editorial: {
+    heroDisplay: 'portrait',
+    reveal: { style: 'fade', duration: 'normal', stagger: false, once: true, easing: 'ease-out' },
+  },
+  'centered-hero': {
+    heroDisplay: 'portrait',
+    reveal: { style: 'zoom', duration: 'normal', stagger: true, once: true, easing: 'ease-out' },
+  },
+  'overlay-hero': {
+    heroDisplay: 'banner',
+    reveal: { style: 'fade-up', duration: 'slow', stagger: true, once: true, easing: 'ease-out' },
+  },
+  minimal: {
+    heroDisplay: 'portrait',
+    reveal: { style: 'fade', duration: 'fast', stagger: false, once: true, easing: 'ease-out' },
+  },
+  'bold-bands': {
+    heroDisplay: 'portrait',
+    reveal: { style: 'fade-up', duration: 'fast', stagger: true, once: true, easing: 'ease-out' },
+  },
+};
 
 const layoutFonts: Record<
   LayoutStyle,
@@ -260,7 +529,7 @@ const specialtyMeta: Record<
 > = {
   cardiology: {
     label: 'Cardiology',
-    doctor: 'Dr. Ayesha Rahman',
+    doctor: 'Dr. Rahim Chowdhury',
     headline: 'Heart care with clarity and calm',
     sub: 'Preventive cardiology, hypertension clinics, and thoughtful long-term follow-up.',
   },
@@ -294,6 +563,48 @@ const specialtyMeta: Record<
     headline: 'Comprehensive internal medicine',
     sub: 'Chronic disease care, diagnostic clarity, and preventive check-ups.',
   },
+  general: {
+    label: 'General Practice',
+    doctor: 'Dr. Hasan Mahmud',
+    headline: 'Everyday care for the whole family',
+    sub: 'Family practice visits, preventive check-ups, and calm long-term follow-up.',
+  },
+  dental: {
+    label: 'Dentistry',
+    doctor: 'Dr. Lamiya Sultana',
+    headline: 'Confident smiles, careful dentistry',
+    sub: 'Family, cosmetic, and implant dentistry with clear treatment plans.',
+  },
+  surgery: {
+    label: 'Surgery',
+    doctor: 'Dr. Mahmudul Islam',
+    headline: 'Surgical care with measured precision',
+    sub: 'General, laparoscopic, and referral surgical consultations.',
+  },
+  ophthalmology: {
+    label: 'Ophthalmology',
+    doctor: 'Dr. Raisa Ahmed',
+    headline: 'Clear vision, careful diagnosis',
+    sub: 'Comprehensive eye care, cataract, and paediatric ophthalmology.',
+  },
+  psychiatry: {
+    label: 'Psychiatry',
+    doctor: 'Dr. Nabila Haque',
+    headline: 'Calm, confidential mental health care',
+    sub: 'Psychiatry and therapy with a steady, respectful approach.',
+  },
+  ent: {
+    label: 'ENT',
+    doctor: 'Dr. Sabbir Khan',
+    headline: 'Ear, nose, and throat care',
+    sub: 'Sinus, hearing, and sleep-related ENT consultations.',
+  },
+  neurology: {
+    label: 'Neurology',
+    doctor: 'Dr. Faridul Alam',
+    headline: 'Neurology with clarity and follow-up',
+    sub: 'Headache, movement, and nerve-related care with practical plans.',
+  },
 };
 
 function buildSections(
@@ -326,6 +637,33 @@ function buildSections(
         secondaryCtaHref: '/about',
         imageUrl: media.portrait,
         imageAlt: media.portraitAlt,
+        display: LAYOUT_DEFAULTS[layoutHint].heroDisplay,
+        // Used when the doctor switches the hero to Carousel.
+        slides: [
+          { imageUrl: media.hero, alt: media.heroAlt },
+          { imageUrl: media.clinic, alt: `${meta.label} clinic` },
+          { imageUrl: media.portrait, alt: media.portraitAlt },
+        ],
+        banner: {
+          imageUrl: media.hero,
+          alt: media.heroAlt,
+          height: 'large',
+          overlay: 'brand',
+          overlayOpacity: 55,
+          textPosition: 'left',
+        },
+        carousel: {
+          autoplay: true,
+          interval: 5,
+          transition: 'fade',
+          showArrows: true,
+          showDots: true,
+          pauseOnHover: true,
+          loop: true,
+          height: 'large',
+          overlay: 'brand',
+          overlayOpacity: 55,
+        },
       },
       0,
     ),
@@ -365,7 +703,7 @@ function buildSections(
     makeSection(
       'qualifications',
       {
-        title: 'Qualifications',
+        title: 'Educational Background & Achievements',
         items: [
           {
             degree: 'MBBS',
@@ -377,6 +715,11 @@ function buildSections(
             institution: 'BSMMU',
             year: '2014',
           },
+        ],
+        achievements: [
+          `Specialist training in ${meta.label.toLowerCase()}`,
+          'Hospital-based clinical fellowship',
+          'Regular patient education and follow-up',
         ],
       },
       4,
@@ -462,12 +805,70 @@ function buildSections(
       variant === 1,
     ),
     makeSection(
+      'videos',
+      {
+        title: 'Patient guidance',
+        description:
+          'Short explainers on common conditions, in plain language.',
+        channelUrl: 'https://www.youtube.com/',
+        items: [
+          {
+            title: 'Gallbladder stones: delaying surgery can lead to pancreatitis',
+            youtubeUrl: 'https://www.youtube.com/watch?v=VMUdhjy8jmw',
+            category: 'Guide',
+            duration: '3:05',
+          },
+          {
+            title: 'Fatty liver, the silent killer many people ignore',
+            youtubeUrl: 'https://www.youtube.com/watch?v=Hff0_5L4NjM',
+            category: 'Guide',
+            duration: '4:37',
+          },
+        ],
+      },
+      11,
+    ),
+    makeSection(
+      'patient-guides',
+      {
+        title: 'Answers before your appointment',
+        description:
+          'Plain-language guides to common conditions and what to expect at a visit.',
+        items: [
+          {
+            title: `Understanding ${meta.label.toLowerCase()} warning signs`,
+            category: meta.label,
+            excerpt: `What patients usually notice first, and when a ${meta.label.toLowerCase()} consultation is useful.`,
+            slug: 'warning-signs',
+            content: `This guide explains common ${meta.label.toLowerCase()} warning signs, what to bring to a consultation, and which symptoms need urgent care. It is educational and does not replace a clinical assessment.`,
+          },
+          {
+            title: 'Preparing for your first visit',
+            category: 'Visit',
+            excerpt: 'Records, medicines, and questions to bring to the chamber.',
+            slug: 'first-visit',
+            content:
+              'Bring previous prescriptions, recent reports, a list of current medicines, and the questions you want answered. Arrive a little early so the chamber can confirm your serial.',
+          },
+          {
+            title: 'After the consultation',
+            category: 'Follow-up',
+            excerpt: 'How follow-up, reports, and serial booking usually work.',
+            slug: 'after-visit',
+            content:
+              'Follow the written plan, keep reports for the next visit, and call the chamber serial number if symptoms change before the review date.',
+          },
+        ],
+      },
+      12,
+    ),
+    makeSection(
       'faq',
       {
         title: 'Frequently asked questions',
         items: sample.faqs,
       },
-      11,
+      13,
     ),
     makeSection(
       'gallery',
@@ -479,8 +880,23 @@ function buildSections(
           { url: media.consult, alt: `${meta.label} consultation`, caption: 'Consultation' },
         ],
       },
-      12,
+      14,
       true,
+    ),
+    makeSection(
+      'social-platforms',
+      {
+        title: 'Connect Online',
+        description:
+          'Find updates, information, and direct platform access.',
+        items: [
+          { platform: 'Facebook', url: 'https://www.facebook.com/', label: 'Facebook' },
+          { platform: 'YouTube', url: 'https://www.youtube.com/', label: 'YouTube' },
+          { platform: 'Instagram', url: 'https://www.instagram.com/', label: 'Instagram' },
+          { platform: 'LinkedIn', url: 'https://www.linkedin.com/', label: 'LinkedIn' },
+        ],
+      },
+      15,
     ),
     makeSection(
       'contact',
@@ -492,7 +908,7 @@ function buildSections(
         hours: firstChamber.schedule,
         mapEmbedUrl: '',
       },
-      13,
+      16,
     ),
     makeSection(
       'cta',
@@ -502,7 +918,7 @@ function buildSections(
         buttonLabel: 'Book now',
         buttonHref: '#appointment',
       },
-      14,
+      17,
     ),
   ];
 }
@@ -548,6 +964,7 @@ function createTemplate(
       fontHeading: fonts.heading,
       fontBody: fonts.body,
       layoutStyle,
+      revealAnimation: LAYOUT_DEFAULTS[layoutStyle].reveal,
       borderRadius:
         layoutStyle === 'editorial' || layoutStyle === 'minimal'
           ? '6px'
@@ -565,6 +982,13 @@ const specialties: SpecialtyKey[] = [
   'gynecology',
   'orthopedic',
   'medicine',
+  'general',
+  'dental',
+  'surgery',
+  'ophthalmology',
+  'psychiatry',
+  'ent',
+  'neurology',
 ];
 
 export const templates: TemplateDefinition[] = specialties.flatMap((s) =>
@@ -576,11 +1000,16 @@ export const templateRegistry = Object.fromEntries(
 ) as Record<string, TemplateDefinition>;
 
 export function getTemplate(slugOrId: string): TemplateDefinition | undefined {
+  if (slugOrId === mazharReferenceTemplate.slug || slugOrId === mazharReferenceTemplate.id) {
+    return mazharReferenceTemplate;
+  }
   return (
     templateRegistry[slugOrId] ||
     templates.find((t) => t.id === slugOrId || t.slug === slugOrId)
   );
 }
+
+export { mazharReferenceTemplate };
 
 export function listTemplates(specialty?: string): TemplateDefinition[] {
   if (!specialty) return templates;
@@ -604,13 +1033,18 @@ export function buildDemoSiteModel(templateSlug: string) {
     name: template.name,
     subdomain: template.slug,
     doctorName,
-    professionalTitle: `Consultant ${template.specialty}`,
+    professionalTitle:
+      (template.defaultSections.find((s) => s.type === 'doctor-profile')?.data
+        ?.title as string) || `Consultant ${template.specialty}`,
     specialtyName: template.specialty,
     logoUrl: undefined,
     locale: 'en',
     theme: template.theme,
     layoutStyle: template.layoutStyle,
-    sections: template.defaultSections,
+    sections:
+      template === mazharReferenceTemplate
+        ? template.defaultSections
+        : withDemoExtras(template.defaultSections),
     pages: template.defaultPages,
     nav: template.defaultPages.map((p) => ({
       label: p.title,

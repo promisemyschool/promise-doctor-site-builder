@@ -9,6 +9,8 @@ import { Specialty } from '../modules/specialties/entities/specialty.entity';
 import { Doctor } from '../modules/doctors/entities/doctor.entity';
 import { DoctorVerification } from '../modules/doctors/entities/doctor-verification.entity';
 import { RefreshToken } from '../modules/auth/entities/refresh-token.entity';
+import { AuthToken } from '../modules/auth/entities/auth-token.entity';
+import { OtpCode } from '../modules/auth/entities/otp-code.entity';
 import { AuditLog } from '../modules/audit/entities/audit-log.entity';
 import { Template } from '../modules/templates/entities/template.entity';
 import { Website } from '../modules/websites/entities/website.entity';
@@ -32,7 +34,9 @@ import { Subscription } from '../modules/billing/entities/subscription.entity';
 import { Payment } from '../modules/billing/entities/payment.entity';
 import { Invoice } from '../modules/billing/entities/invoice.entity';
 import { Coupon } from '../modules/billing/entities/coupon.entity';
+import { ServiceOffering } from '../modules/billing/entities/service-offering.entity';
 import { WebsiteAnalyticsDaily } from '../modules/analytics/entities/website-analytics-daily.entity';
+import { WebsiteAnalyticsCredential } from '../modules/analytics/entities/website-analytics-credential.entity';
 import { Inquiry } from '../modules/inquiries/entities/inquiry.entity';
 
 export const entities = [
@@ -47,6 +51,8 @@ export const entities = [
   Doctor,
   DoctorVerification,
   RefreshToken,
+  AuthToken,
+  OtpCode,
   AuditLog,
   Template,
   Website,
@@ -70,7 +76,9 @@ export const entities = [
   Payment,
   Invoice,
   Coupon,
+  ServiceOffering,
   WebsiteAnalyticsDaily,
+  WebsiteAnalyticsCredential,
   Inquiry,
 ];
 
@@ -86,6 +94,8 @@ export {
   Doctor,
   DoctorVerification,
   RefreshToken,
+  AuthToken,
+  OtpCode,
   AuditLog,
   Template,
   Website,
@@ -109,6 +119,8 @@ export {
   Payment,
   Invoice,
   Coupon,
+  ServiceOffering,
   WebsiteAnalyticsDaily,
+  WebsiteAnalyticsCredential,
   Inquiry,
 };

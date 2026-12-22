@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import {
   Body,
   Controller,
@@ -24,9 +25,9 @@ import {
   SetPrimaryDomainDto,
   UpdatePageDto,
   UpdateSectionsDto,
+  UpdateSettingsDto,
   UpdateThemeDto,
   UpdateWebsiteDto,
-  VerifyDomainDto,
 } from './dto/website.dto';
 
 @ApiTags('websites')
@@ -101,6 +102,27 @@ export class WebsitesController {
     @Body() dto: UpdateThemeDto,
   ) {
     return this.websitesService.updateTheme(user, id, dto);
+  }
+
+  @Get('websites/:id/settings')
+  @Roles('DOCTOR_OWNER', 'DOCTOR_STAFF')
+  @ApiOperation({ summary: 'Get website settings' })
+  getSettings(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.websitesService.getSettings(user, id);
+  }
+
+  @Patch('websites/:id/settings')
+  @Roles('DOCTOR_OWNER')
+  @ApiOperation({ summary: 'Update website settings' })
+  updateSettings(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateSettingsDto,
+  ) {
+    return this.websitesService.updateSettings(user, id, dto);
   }
 
   @Get('websites/:id/pages')
@@ -232,14 +254,14 @@ export class WebsitesController {
 
   @Post('websites/:id/domains/:domainId/verify')
   @Roles('DOCTOR_OWNER')
-  @ApiOperation({ summary: 'Verify domain with token' })
+  @Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
+  @ApiOperation({ summary: 'Verify domain ownership via DNS TXT record' })
   verifyDomain(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,
     @Param('domainId', ParseUUIDPipe) domainId: string,
-    @Body() dto: VerifyDomainDto,
   ) {
-    return this.websitesService.verifyDomain(user, id, domainId, dto);
+    return this.websitesService.verifyDomain(user, id, domainId);
   }
 
   @Post('websites/:id/domains/primary')

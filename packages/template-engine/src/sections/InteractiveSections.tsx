@@ -2,11 +2,26 @@
 
 import { useEffect, useState } from 'react';
 import { appointmentBookingSchema, contactSchema } from '../validators';
-import { normalizeLocale, ui, type SiteLocale } from '../i18n';
+import { normalizeLocale, pickText, ui, type SiteLocale } from '../i18n';
 import { isSafeEmbedUrl } from '../localize';
+import { formatPostDate } from '../display';
 import { SectionHeading, SectionShell } from './shared';
+import {
+  CaptchaWidget,
+  ConsentCheckbox,
+  captchaHeaders,
+  resolveBrowserApiUrl,
+  turnstileSiteKey,
+} from '../security';
 
-export type BookingChamber = { id: string; name: string };
+export type BookingChamber = { id: string; name: string; openDays?: number[]; fee?: string | null };
+
+type SlotState = 'idle' | 'loading' | 'ready' | 'closed' | 'full' | 'past' | 'error';
+
+/** Today's date (YYYY-MM-DD) in Bangladesh, for the date picker's minimum. */
+function todayInDhaka(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date());
+}
 
 export function AppointmentBookingSection({
   data,
@@ -26,57 +41,86 @@ export function AppointmentBookingSection({
   const [chamberId, setChamberId] = useState(chambers[0]?.id || '');
   const [date, setDate] = useState('');
   const [slots, setSlots] = useState<string[]>([]);
+  const [slotState, setSlotState] = useState<SlotState>('idle');
   const [startTime, setStartTime] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [tried, setTried] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [captcha, setCaptcha] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const api = resolveBrowserApiUrl(apiUrl);
 
   useEffect(() => {
     if (chambers[0]?.id && !chamberId) setChamberId(chambers[0].id);
   }, [chambers, chamberId]);
 
   useEffect(() => {
-    if (!websiteId || !apiUrl || !chamberId || !date) {
+    if (!websiteId || !api || !chamberId || !date) {
       setSlots([]);
+      setSlotState('idle');
       return;
     }
     let cancelled = false;
+    setSlots([]);
+    setStartTime('');
+    setSlotState('loading');
     fetch(
-      `${apiUrl}/public/sites/${websiteId}/slots?chamberId=${encodeURIComponent(chamberId)}&date=${encodeURIComponent(date)}`,
+      `${api}/public/sites/${websiteId}/slots?chamberId=${encodeURIComponent(chamberId)}&date=${encodeURIComponent(date)}`,
     )
-      .then((r) => (r.ok ? r.json() : { slots: [] }))
+      .then((r) => {
+        if (!r.ok) throw new Error(`slots ${r.status}`);
+        return r.json();
+      })
       .then((body) => {
-        if (!cancelled) {
-          setSlots(Array.isArray(body.slots) ? body.slots : []);
-          setStartTime('');
-        }
+        if (cancelled) return;
+        const list: string[] = Array.isArray(body.slots) ? body.slots : [];
+        setSlots(list);
+        const reason = body.reason;
+        setSlotState(
+          list.length
+            ? 'ready'
+            : reason === 'closed' || reason === 'past'
+              ? reason
+              : 'full',
+        );
       })
       .catch(() => {
-        if (!cancelled) setSlots([]);
+        if (!cancelled) setSlotState('error');
       });
     return () => {
       cancelled = true;
     };
-  }, [websiteId, apiUrl, chamberId, date]);
+  }, [websiteId, api, chamberId, date]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!websiteId || !apiUrl) {
+    if (!websiteId || !api) {
       setStatus(copy.bookingUnavailable);
       return;
     }
     if (!chamberId || !date || !startTime || !name || !phone) {
+      setTried(true);
       setStatus(copy.bookingIncomplete);
+      return;
+    }
+    if (!consent) {
+      setStatus(copy.consentRequired);
+      return;
+    }
+    if (turnstileSiteKey() && !captcha) {
+      setStatus(copy.captchaRequired);
       return;
     }
     setBusy(true);
     setStatus(null);
     try {
-      const res = await fetch(`${apiUrl}/public/sites/${websiteId}/appointments`, {
+      const res = await fetch(`${api}/public/sites/${websiteId}/appointments`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...captchaHeaders(captcha) },
         body: JSON.stringify({
           chamberId,
           patientName: name,
@@ -95,6 +139,7 @@ export function AppointmentBookingSection({
         );
       }
       setStatus(d.successMessage);
+      setTried(false);
       setName('');
       setPhone('');
       setNotes('');
@@ -102,38 +147,45 @@ export function AppointmentBookingSection({
       setStatus((err as Error).message);
     } finally {
       setBusy(false);
+      setCaptchaReset((n) => n + 1);
     }
   }
+
+  const chamber = chambers.find((c) => c.id === chamberId);
+  const openDays = chamber?.openDays ?? [];
+  const week = [6, 0, 1, 2, 3, 4, 5]; // Bangladesh week starts on Saturday
+  const openDaysText = openDays.length
+    ? `${copy.openDays}: ${[...new Set(openDays)]
+        .sort((a, b) => week.indexOf(a) - week.indexOf(b))
+        .map((d) => copy.weekdays[d])
+        .join(', ')}`
+    : '';
+  const slotProblem =
+    slotState === 'closed'
+      ? copy.slotsClosed
+      : slotState === 'full'
+        ? copy.slotsFull
+        : slotState === 'past'
+          ? copy.slotsPast
+          : slotState === 'error'
+            ? copy.slotsError
+            : '';
+  const slotHint = [slotProblem, openDaysText].filter(Boolean).join(' ');
 
   return (
     <SectionShell id="appointment" tone="surface">
       <SectionHeading title={d.title} description={d.description} />
       <form
         onSubmit={onSubmit}
-        style={{
-          display: 'grid',
-          gap: '0.85rem',
-          maxWidth: '32rem',
-          padding: '1.5rem',
-          borderRadius: 'var(--ds-radius)',
-          background: 'color-mix(in srgb, var(--ds-primary) 5%, #fff)',
-          border:
-            '1px solid color-mix(in srgb, var(--ds-primary) 14%, transparent)',
-        }}
+        className="ds-form ds-book-form"
       >
         {chambers.length > 0 ? (
-          <label style={{ display: 'grid', gap: '0.35rem' }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.chamber}</span>
+          <label className="ds-field ds-field-wide">
+            <span className="ds-field-label">{pickText(d.chamberLabel, copy.chamber)}</span>
             <select
               value={chamberId}
               onChange={(e) => setChamberId(e.target.value)}
-              style={{
-                height: '42px',
-                borderRadius: '10px',
-                border: '1px solid #dbe3ea',
-                padding: '0 0.8rem',
-                font: 'inherit',
-              }}
+              className="ds-input"
             >
               {chambers.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -141,80 +193,117 @@ export function AppointmentBookingSection({
                 </option>
               ))}
             </select>
+            {chamber?.fee ? (
+              <span className="ds-field-hint">
+                {copy.consultationFee}: {chamber.fee}
+              </span>
+            ) : null}
           </label>
         ) : null}
-        <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.fullName}</span>
+        <label className="ds-field">
+          <span className="ds-field-label">{pickText(d.nameLabel, copy.fullName)} <span aria-hidden>*</span></span>
           <input
             value={name}
+            aria-required
+            autoComplete="name"
             onChange={(e) => setName(e.target.value)}
-            style={inputStyle}
+            aria-invalid={(tried && !name) || undefined}
+            className="ds-input"
           />
         </label>
-        <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.phone}</span>
+        <label className="ds-field">
+          <span className="ds-field-label">{pickText(d.phoneLabel, copy.phone)} <span aria-hidden>*</span></span>
           <input
             value={phone}
+            type="tel"
+            aria-required
+            autoComplete="tel"
+            placeholder="01XXXXXXXXX"
             onChange={(e) => setPhone(e.target.value)}
-            style={inputStyle}
+            aria-invalid={(tried && !phone) || undefined}
+            className="ds-input"
           />
         </label>
-        <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.date}</span>
+        <label className="ds-field">
+          <span className="ds-field-label">{pickText(d.dateLabel, copy.date)} <span aria-hidden>*</span></span>
           <input
             type="date"
+            min={todayInDhaka()}
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            style={inputStyle}
+            aria-invalid={(tried && !date) || undefined}
+            className="ds-input"
           />
+          {date ? (
+            <span className="ds-field-hint">
+              {formatPostDate(`${date}T06:00:00Z`, locale)}
+            </span>
+          ) : null}
         </label>
-        <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.time}</span>
+        <label className="ds-field">
+          <span className="ds-field-label">{pickText(d.timeLabel, copy.time)} <span aria-hidden>*</span></span>
           <select
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
-            style={{ ...inputStyle, padding: '0 0.8rem' }}
+            disabled={!slots.length}
+            aria-describedby="ds-slot-hint"
+            aria-invalid={(tried && !startTime) || undefined}
+            className="ds-input"
           >
-            <option value="">{slots.length ? copy.chooseSlot : copy.selectDateFirst}</option>
+            <option value="">
+              {slotState === 'ready'
+                ? copy.chooseSlot
+                : slotState === 'loading'
+                  ? copy.loadingSlots
+                  : slotState === 'idle'
+                    ? copy.selectDateFirst
+                    : copy.noSlots}
+            </option>
             {slots.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
             ))}
           </select>
+          {slotHint ? (
+            <span
+              id="ds-slot-hint"
+              role="status"
+              style={{
+                fontSize: '0.82rem',
+                color: slotState === 'ready' || slotState === 'idle' ? 'var(--ds-muted)' : '#b45309',
+              }}
+            >
+              {slotHint}
+            </span>
+          ) : null}
         </label>
-        <label style={{ display: 'grid', gap: '0.35rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{copy.notes}</span>
+        <label className="ds-field ds-field-wide">
+          <span className="ds-field-label">{pickText(d.notesLabel, copy.notes)}</span>
           <textarea
             rows={3}
+            placeholder={copy.notesHint}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            style={{
-              borderRadius: '10px',
-              border: '1px solid #dbe3ea',
-              padding: '0.7rem 0.8rem',
-              font: 'inherit',
-            }}
+            className="ds-input"
           />
         </label>
+        <ConsentCheckbox
+          checked={consent}
+          onChange={setConsent}
+          label={pickText(d.consentLabel, copy.consentLabel)}
+          linkText={pickText(d.privacyLinkText, copy.privacyNotice)}
+        />
+        <CaptchaWidget onToken={setCaptcha} resetKey={captchaReset} />
         <button
           type="submit"
           disabled={busy}
-          style={{
-            marginTop: '0.35rem',
-            height: '44px',
-            border: 'none',
-            borderRadius: '999px',
-            background: 'var(--ds-primary)',
-            color: '#fff',
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
+          className="ds-btn"
         >
           {busy ? copy.sending : d.submitLabel}
         </button>
         {status ? (
-          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ds-muted)' }}>
+          <p className="ds-form-status" role="status">
             {status}
           </p>
         ) : null}
@@ -241,117 +330,131 @@ export function ContactSection({
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<string | null>(null);
+  const [website, setWebsite] = useState(''); // honeypot
+  const [consent, setConsent] = useState(false);
+  const [captcha, setCaptcha] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const api = resolveBrowserApiUrl(apiUrl);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!websiteId || !apiUrl) {
+    if (!websiteId || !api) {
       setStatus(copy.contactUnavailable);
       return;
     }
+    if (website) return; // bot filled the hidden field
+    if (!consent) {
+      setStatus(copy.consentRequired);
+      return;
+    }
+    if (turnstileSiteKey() && !captcha) {
+      setStatus(copy.captchaRequired);
+      return;
+    }
     try {
-      const res = await fetch(`${apiUrl}/public/sites/${websiteId}/contact`, {
+      const res = await fetch(`${api}/public/sites/${websiteId}/contact`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...captchaHeaders(captcha) },
         body: JSON.stringify({ name, email: email || undefined, phone: phone || undefined, message }),
       });
       if (!res.ok) throw new Error(copy.contactFailed);
-      setStatus(copy.contactThanks);
+      setStatus(pickText(d.successMessage, copy.contactThanks));
       setName('');
       setEmail('');
       setPhone('');
       setMessage('');
     } catch {
       setStatus(copy.contactError);
+    } finally {
+      setCaptchaReset((n) => n + 1);
     }
   }
 
   return (
     <SectionShell id="contact">
       <SectionHeading title={d.title} />
-      <div
-        style={{
-          display: 'grid',
-          gap: '1.5rem',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-        }}
-      >
-        <div style={{ display: 'grid', gap: '0.85rem' }}>
-          {d.phone ? (
-            <p style={{ margin: 0 }}>
-              <strong>{copy.phone}:</strong> {d.phone}
-            </p>
+      <div className="ds-contact">
+        <div className="ds-contact-info">
+          <dl className="ds-facts">
+            {d.phone ? (
+              <div>
+                <dt>{copy.phone}</dt>
+                <dd>
+                  <a href={`tel:${d.phone.replace(/[^\d+]/g, '')}`}>{d.phone}</a>
+                </dd>
+              </div>
+            ) : null}
+            {d.email ? (
+              <div>
+                <dt>{copy.email}</dt>
+                <dd>
+                  <a href={`mailto:${d.email}`}>{d.email}</a>
+                </dd>
+              </div>
+            ) : null}
+            {d.address ? (
+              <div>
+                <dt>{copy.address}</dt>
+                <dd>{d.address}</dd>
+              </div>
+            ) : null}
+            {d.hours ? (
+              <div>
+                <dt>{copy.visitingHours}</dt>
+                <dd>{d.hours}</dd>
+              </div>
+            ) : null}
+          </dl>
+          {isSafeEmbedUrl(d.mapEmbedUrl) ? (
+            <iframe
+              className="ds-contact-map"
+              title="Clinic map"
+              src={d.mapEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+            />
           ) : null}
-          {d.email ? (
-            <p style={{ margin: 0 }}>
-              <strong>{copy.email}:</strong> {d.email}
-            </p>
-          ) : null}
-          {d.address ? (
-            <p style={{ margin: 0 }}>
-              <strong>{copy.address}:</strong> {d.address}
-            </p>
-          ) : null}
-          {d.hours ? (
-            <p style={{ margin: 0, color: 'var(--ds-muted)' }}>{d.hours}</p>
-          ) : null}
-          <form onSubmit={onSubmit} style={{ display: 'grid', gap: '0.6rem', marginTop: '0.5rem' }}>
-            <input placeholder={copy.yourName} value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
-            <input placeholder={copy.email} value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
-            <input placeholder={copy.phone} value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} />
+        </div>
+          <form onSubmit={onSubmit} className="ds-form ds-contact-form">
+            <input aria-label={pickText(d.namePlaceholder, copy.yourName)} placeholder={pickText(d.namePlaceholder, copy.yourName)} value={name} onChange={(e) => setName(e.target.value)} className="ds-input" />
+            <input aria-label={pickText(d.emailPlaceholder, copy.email)} placeholder={pickText(d.emailPlaceholder, copy.email)} value={email} onChange={(e) => setEmail(e.target.value)} className="ds-input" />
+            <input aria-label={pickText(d.phonePlaceholder, copy.phone)} placeholder={pickText(d.phonePlaceholder, copy.phone)} value={phone} onChange={(e) => setPhone(e.target.value)} className="ds-input" />
             <textarea
-              placeholder={copy.message}
+              aria-label={pickText(d.messagePlaceholder, copy.message)}
+              placeholder={pickText(d.messagePlaceholder, copy.message)}
               rows={4}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              style={{
-                borderRadius: '10px',
-                border: '1px solid #dbe3ea',
-                padding: '0.7rem 0.8rem',
-                font: 'inherit',
-              }}
+              className="ds-input"
             />
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, opacity: 0 }}
+            />
+            <ConsentCheckbox
+              checked={consent}
+              onChange={setConsent}
+              label={pickText(d.consentLabel, copy.consentLabel)}
+              linkText={pickText(d.privacyLinkText, copy.privacyNotice)}
+            />
+            <CaptchaWidget onToken={setCaptcha} resetKey={captchaReset} />
             <button
               type="submit"
-              style={{
-                height: '42px',
-                border: 'none',
-                borderRadius: '999px',
-                background: 'var(--ds-primary)',
-                color: '#fff',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              className="ds-btn"
             >
-              {copy.sendMessage}
+              {pickText(d.submitLabel, copy.sendMessage)}
             </button>
             {status ? (
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ds-muted)' }}>{status}</p>
+              <p className="ds-form-status" role="status">{status}</p>
             ) : null}
           </form>
-        </div>
-        {isSafeEmbedUrl(d.mapEmbedUrl) ? (
-          <iframe
-            title="Clinic map"
-            src={d.mapEmbedUrl}
-            style={{
-              width: '100%',
-              minHeight: '240px',
-              border: 0,
-              borderRadius: 'var(--ds-radius)',
-            }}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-          />
-        ) : null}
       </div>
     </SectionShell>
   );
 }
-
-const inputStyle: React.CSSProperties = {
-  height: '42px',
-  borderRadius: '10px',
-  border: '1px solid #dbe3ea',
-  padding: '0 0.8rem',
-  font: 'inherit',
-};

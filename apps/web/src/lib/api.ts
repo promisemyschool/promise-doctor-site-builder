@@ -1,6 +1,5 @@
+import { getApiBaseUrl } from './api-base';
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from './auth-storage';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/v1';
 
 export class ApiError extends Error {
   status: number;
@@ -17,7 +16,7 @@ async function refreshAccessToken(): Promise<string | null> {
   const refreshToken = getRefreshToken();
   if (!refreshToken) return null;
 
-  const res = await fetch(`${API_URL}/auth/refresh`, {
+  const res = await fetch(`${getApiBaseUrl()}/auth/refresh`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ refreshToken }),
@@ -42,20 +41,26 @@ export async function apiFetch<T>(
   retry = true,
 ): Promise<T> {
   const headers = new Headers(options.headers || {});
-  if (!headers.has('Content-Type') && options.body) {
+  if (
+    !headers.has('Content-Type') &&
+    options.body &&
+    !(options.body instanceof FormData)
+  ) {
     headers.set('Content-Type', 'application/json');
   }
 
   const isAuthHandshake =
     path === '/auth/login' ||
-    path === '/auth/register' ||
+    path.startsWith('/auth/register') ||
+    path.startsWith('/auth/otp/') ||
+    path === '/auth/reset-password' ||
     path === '/auth/refresh';
   const token = getAccessToken();
   if (token && !isAuthHandshake) {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
     ...options,
     headers,
   });

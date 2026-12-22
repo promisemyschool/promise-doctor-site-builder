@@ -8,10 +8,12 @@ import { WebsiteNavigation } from './entities/website-navigation.entity';
 import { WebsiteRevision } from './entities/website-revision.entity';
 import { WebsiteSettings } from './entities/website-settings.entity';
 import { Template } from '../templates/entities/template.entity';
+import { SslProvisioningController } from './ssl-provisioning.controller';
 import { WebsitesService } from './websites.service';
 import { WebsitesController } from './websites.controller';
 import { QueuesModule } from '../queues/queues.module';
 import { RedisModule } from '../../redis/redis.module';
+import { BillingModule } from '../billing/billing.module';
 
 @Module({
   imports: [
@@ -27,8 +29,9 @@ import { RedisModule } from '../../redis/redis.module';
     ]),
     QueuesModule,
     RedisModule,
+    BillingModule,
   ],
-  controllers: [WebsitesController],
+  controllers: [WebsitesController, SslProvisioningController],
   providers: [WebsitesService],
   exports: [WebsitesService, TypeOrmModule],
 })

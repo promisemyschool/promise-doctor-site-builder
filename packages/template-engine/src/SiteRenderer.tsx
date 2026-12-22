@@ -1,4 +1,5 @@
 import './site.css';
+import './modern.css';
 import type {
   LinkComponent,
   PageConfig,
@@ -6,10 +7,20 @@ import type {
   SiteRenderModel,
 } from './types';
 import { themeToCssVars } from './theme';
+import { isRevealStyle, resolveReveal } from './reveal';
+import { parseSectionStyle, sectionBlockAttrs } from './section-style';
+import type { RevealAnimation } from './types';
 import { SectionRenderer } from './sections';
 import { MobileBar, SiteFooter, SiteHeader } from './SiteChrome';
+import { SiteEffects, WhatsAppWidget } from './SiteEffects';
+import { ScrollToSection } from './ScrollToSection';
+import { ctaHref, standardSectionId } from './href';
+import { findSectionPost } from './section-post';
+import { formatPostDate } from './display';
 import { getSpecialtyMedia, specialtyMediaKey } from './media';
 import { normalizeLocale } from './i18n';
+import { resolveHeroDisplay } from './hero-model';
+import { heroSchema } from './validators';
 import { localizeSiteModel } from './localize';
 
 function DefaultLink({
@@ -59,6 +70,13 @@ function sectionsForPage(
           ].includes(s.type),
         );
       }
+      if (slug === 'education') {
+        return enabled.filter((s) =>
+          ['qualifications', 'experience', 'videos', 'patient-guides'].includes(
+            s.type,
+          ),
+        );
+      }
       if (slug === 'contact') {
         return enabled.filter((s) =>
           ['contact', 'chambers', 'appointment-booking', 'cta'].includes(s.type),
@@ -75,6 +93,54 @@ function sectionsForPage(
   return page.sectionIds
     .map((id) => map.get(id))
     .filter((s): s is SectionConfig => !!s);
+}
+
+/** True when the portrait hero already shows the photo the profile would repeat. */
+function heroShowsPhoto(sections: SectionConfig[], model: SiteRenderModel): boolean {
+  const hero = sections.find((s) => s.type === 'hero');
+  const profile = sections.find((s) => s.type === 'doctor-profile');
+  if (!hero || !profile?.data?.photoUrl) return false;
+  const d = heroSchema.parse(hero.data ?? {});
+  return (
+    resolveHeroDisplay(d, model.layoutStyle) === 'portrait' &&
+    d.imageUrl === profile.data.photoUrl
+  );
+}
+
+/** Wraps every non-hero section: per-section style options and scroll reveal. */
+function SectionBlock({
+  section,
+  reveal,
+  index,
+  children,
+}: {
+  section: SectionConfig;
+  reveal: RevealAnimation;
+  index: number;
+  children: React.ReactNode;
+}) {
+  // The hero has its own layout, load animation and carousel transitions.
+  if (section.type === 'hero') return <>{children}</>;
+  const { attrs, imageUrl, anchorId } = sectionBlockAttrs(section.data?.style);
+  const own = parseSectionStyle(section.data?.style).animation;
+  const style = own !== 'inherit' && isRevealStyle(own) ? own : reveal.style;
+  const animated = style !== 'none';
+  return (
+    <div
+      id={anchorId || undefined}
+      className={animated ? 'ds-block ds-reveal' : 'ds-block'}
+      data-reveal={animated ? style : undefined}
+      data-alt={index % 2 === 1 ? 'true' : undefined}
+      style={
+        imageUrl
+          ? ({ ['--ds-block-image' as string]: `url(${JSON.stringify(imageUrl)})` } as React.CSSProperties)
+          : undefined
+      }
+      {...attrs}
+    >
+      {children}
+    </div>
+  );
 }
 
 function contactPhone(model: SiteRenderModel): string {
@@ -101,25 +167,45 @@ export function SiteRenderer({
   const Link = linkComponent || DefaultLink;
   const localized = localizeSiteModel(model);
   const currentPath = localized.currentPath || '/';
+  const sectionAnchor = standardSectionId(currentPath);
+  const pagePath = sectionAnchor ? '/' : currentPath;
   const isBlogPost = /^\/blog\/[^/]+/.test(currentPath);
+  const isGuidePost = /^\/guides\/[^/]+/.test(currentPath);
   const locale = normalizeLocale(localized.locale);
   const media = getSpecialtyMedia(localized.specialtyName);
 
   const page =
     localized.pages.find((p) => {
-      if (p.isHome || p.slug === '/') return currentPath === '/' || currentPath === '';
+      if (p.isHome || p.slug === '/') return pagePath === '/' || pagePath === '';
       return (
-        currentPath === p.slug ||
-        currentPath === `${p.slug}/` ||
-        currentPath.startsWith(`${p.slug}/`)
+        pagePath === p.slug ||
+        pagePath === `${p.slug}/` ||
+        pagePath.startsWith(`${p.slug}/`)
       );
     }) ||
     localized.pages.find((p) => p.isHome) ||
     localized.pages[0];
 
-  const sections = isBlogPost ? [] : sectionsForPage(localized.sections, page);
+  const slug = (page?.slug || '/').replace(/^\//, '');
+  const isCustomPage =
+    !!page &&
+    !page.isHome &&
+    page.slug !== '/' &&
+    !['about', 'services', 'contact', 'blog', 'education'].includes(slug) &&
+    !slug.startsWith('blog/') &&
+    !slug.startsWith('guides/');
+  const sections =
+    isBlogPost || isGuidePost || isCustomPage
+      ? []
+      : sectionsForPage(localized.sections, page);
+  const hideProfilePhoto = heroShowsPhoto(sections, localized);
   const cssVars = themeToCssVars(localized.theme);
   const phone = contactPhone(localized);
+  const reveal = resolveReveal(localized.theme.revealAnimation);
+  // Sample cards in "Health notes" have no database post; show their own text.
+  const blogPost =
+    localized.blogPost ||
+    (isBlogPost ? findSectionPost(localized.sections, currentPath) : undefined);
   const framed: SiteRenderModel = {
     ...localized,
     locale,
@@ -133,30 +219,66 @@ export function SiteRenderer({
       lang={locale}
       data-specialty={specialtyMediaKey(localized.specialtyName)}
       data-layout={localized.layoutStyle || 'split-hero'}
+      data-design="modern"
+      data-load-animation={localized.theme.loadAnimation || 'none'}
+      data-reveal-duration={reveal.duration}
+      data-reveal-easing={reveal.easing || 'ease-out'}
     >
+      <SiteEffects
+        websiteId={localized.websiteId}
+        loadAnimation={localized.theme.loadAnimation}
+        replay={Boolean(localized.isPreview)}
+        reveal={reveal}
+        isPreview={Boolean(localized.isPreview)}
+      />
       <SiteHeader model={framed} />
+      <ScrollToSection id={standardSectionId(model.currentPath || '/')} />
       <main>
-        {localized.blogPost ? (
+        {localized.guidePost ? (
           <article className="ds-wrap ds-main">
-            <p style={{ color: 'var(--ds-muted)', fontSize: '0.9rem' }}>
-              {localized.blogPost.publishedAt
-                ? new Date(localized.blogPost.publishedAt).toLocaleDateString(
-                    locale === 'bn' ? 'bn-BD' : 'en-GB',
-                  )
-                : ''}
-            </p>
-            <h1>{localized.blogPost.title}</h1>
-            {localized.blogPost.excerpt ? (
-              <p style={{ color: 'var(--ds-muted)' }}>{localized.blogPost.excerpt}</p>
+            {localized.guidePost.category ? (
+              <p style={{ color: 'var(--ds-primary)', fontWeight: 700 }}>
+                {localized.guidePost.category}
+              </p>
+            ) : null}
+            <h1>{localized.guidePost.title}</h1>
+            {localized.guidePost.excerpt ? (
+              <p style={{ color: 'var(--ds-muted)' }}>{localized.guidePost.excerpt}</p>
             ) : null}
             <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.75 }}>
-              {localized.blogPost.content}
+              {localized.guidePost.content}
             </div>
           </article>
+        ) : blogPost ? (
+          <article className="ds-wrap ds-main">
+            <p style={{ color: 'var(--ds-muted)', fontSize: '0.9rem' }}>
+              {blogPost.publishedAt
+                ? formatPostDate(blogPost.publishedAt, locale)
+                : ''}
+            </p>
+            <h1>{blogPost.title}</h1>
+            {blogPost.excerpt ? (
+              <p style={{ color: 'var(--ds-muted)' }}>{blogPost.excerpt}</p>
+            ) : null}
+            <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.75 }}>
+              {blogPost.content}
+            </div>
+          </article>
+        ) : isCustomPage ? (
+          <article className="ds-wrap ds-main ds-custom-page">
+            {page?.featuredImageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={page.featuredImageUrl} alt="" />
+            ) : null}
+            <h1>{page?.heading || page?.title}</h1>
+            {page?.content ? <div className="ds-custom-copy">{page.content}</div> : null}
+          </article>
         ) : (
-          sections.map((section) => (
+          sections.map((section, index) => (
+            <SectionBlock key={section.id} section={section} reveal={reveal} index={index}>
             <SectionRenderer
-              key={section.id}
+              isPreview={localized.isPreview}
+              hidePhoto={hideProfilePhoto}
               type={section.type}
               data={section.data}
               layoutStyle={localized.layoutStyle}
@@ -167,12 +289,30 @@ export function SiteRenderer({
               specialty={localized.specialtyName}
               locale={locale}
               demoSlug={localized.demoSlug}
+              mapsEnabled={localized.mapsEnabled !== false}
+              mapsApiKey={localized.mapsApiKey}
             />
+            </SectionBlock>
           ))
         )}
       </main>
       <SiteFooter model={framed} phone={phone} />
-      <MobileBar phone={phone} locale={locale} />
+      <MobileBar
+        chamber={localized.chambers?.[0]}
+        phone={phone}
+        locale={locale}
+        bookHref={ctaHref('#appointment', locale, {
+          demoSlug: localized.demoSlug,
+          basePath: localized.basePath,
+          currentPath,
+        })}
+      />
+      <WhatsAppWidget
+        enabled={localized.whatsappEnabled}
+        number={localized.whatsappNumber}
+        doctorName={localized.doctorName || localized.name}
+        locale={locale}
+      />
     </div>
   );
 }

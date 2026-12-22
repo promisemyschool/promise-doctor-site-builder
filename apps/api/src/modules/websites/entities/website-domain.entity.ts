@@ -8,11 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Website } from './website.entity';
-import {
-  DomainStatus,
-  DomainType,
-  SslStatus,
-} from './website-status.enum';
+import { DomainStatus, DomainType, SslStatus } from './website-status.enum';
 
 @Entity('website_domains')
 export class WebsiteDomain {
@@ -59,6 +55,12 @@ export class WebsiteDomain {
     default: SslStatus.NONE,
   })
   sslStatus!: SslStatus;
+
+  @Column({ name: 'ssl_last_error', type: 'text', nullable: true })
+  sslLastError!: string | null;
+
+  @Column({ name: 'ssl_checked_at', type: 'timestamptz', nullable: true })
+  sslCheckedAt!: Date | null;
 
   @ManyToOne(() => Website, (website) => website.domains, {
     onDelete: 'CASCADE',

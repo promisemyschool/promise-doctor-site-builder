@@ -103,6 +103,16 @@ export class CreatePageDto {
   @IsOptional()
   @IsString()
   seoDescription?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  heading?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  content?: string;
 }
 
 export class UpdatePageDto {
@@ -160,12 +170,29 @@ export class UpdatePageDto {
   @IsOptional()
   @IsString()
   featuredImageUrl?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  heading?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  content?: string;
 }
 
 export class SectionUpdateItemDto {
-  @ApiProperty()
-  @IsUUID()
-  id!: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  id?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  type?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -191,6 +218,70 @@ export class UpdateSectionsDto {
   sections!: SectionUpdateItemDto[];
 }
 
+export class UpdateSettingsDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  whatsappNumber?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  whatsappEnabled?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  mapsEnabled?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  mapsApiKey?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  phone?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  email?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  showBranding?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  locale?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  bilingualEnabled?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  logoUrl?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  faviconUrl?: string;
+}
+
 export class CreateDomainDto {
   @ApiProperty()
   @IsString()
@@ -201,12 +292,6 @@ export class CreateDomainDto {
   @IsOptional()
   @IsString()
   type?: 'SUBDOMAIN' | 'CUSTOM';
-}
-
-export class VerifyDomainDto {
-  @ApiProperty()
-  @IsString()
-  token!: string;
 }
 
 export class SetPrimaryDomainDto {

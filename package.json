@@ -3,8 +3,10 @@
   "private": true,
   "packageManager": "pnpm@10.27.0",
   "scripts": {
-    "dev": "turbo run dev",
-    "build": "turbo run build",
+    "security:scan": "node scripts/security/scan.mjs",
+    "commit": "node scripts/security/scan.mjs && git commit",
+    "dev": "node scripts/security/scan.mjs && turbo run dev",
+    "build": "node scripts/security/scan.mjs && turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

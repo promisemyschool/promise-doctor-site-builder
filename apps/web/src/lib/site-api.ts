@@ -11,6 +11,7 @@ import {
   getTemplate,
   isSafeMediaUrl,
   layoutStyleFromTheme,
+  ensureTemplateSections,
   mergeTheme,
   normalizeApiPage,
   normalizeApiSection,
@@ -18,8 +19,7 @@ import {
   templatePreviewImage,
 } from '@doctorsite/template-engine';
 import { apiFetch } from './api';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/v1';
+import { getApiBaseUrl } from './api-base';
 
 export type WebsiteSummary = {
   id: string;
@@ -54,11 +54,26 @@ export type WebsiteDetail = WebsiteSummary & {
     specialtyName?: string | null;
     photoUrl?: string | null;
   } | null;
+  settings?: {
+    whatsappNumber?: string | null;
+    whatsappEnabled?: boolean;
+    phone?: string | null;
+    email?: string | null;
+    mapsEnabled?: boolean;
+    mapsApiKey?: string | null;
+    hasMapsApiKey?: boolean;
+    defaultMapsKeyConfigured?: boolean;
+    logoUrl?: string | null;
+    faviconUrl?: string | null;
+  } | null;
+  navigation?: Array<{ label: string; href: string; isVisible?: boolean }>;
 };
 
 export type PublicSiteResolve = {
   website: WebsiteDetail & {
     publishedConfig?: unknown;
+    /** Verified custom domain with active SSL; null when the subdomain is canonical. */
+    primaryHost?: string | null;
   };
   doctor?: {
     fullName?: string | null;
@@ -81,6 +96,8 @@ export type PublicSiteResolve = {
     phone?: string;
     hospitalName?: string;
     city?: string;
+    consultationFee?: string | null;
+    mapsUrl?: string | null;
     schedules?: Array<{
       dayOfWeek: number;
       openTime: string;
@@ -103,6 +120,17 @@ export type PublicSiteResolve = {
   }>;
   layoutStyle?: LayoutStyle;
   published?: boolean;
+  analytics?: { measurementId?: string | null };
+  settings?: {
+    whatsappNumber?: string | null;
+    whatsappEnabled?: boolean;
+    phone?: string | null;
+    email?: string | null;
+    mapsEnabled?: boolean;
+    mapsApiKey?: string | null;
+    logoUrl?: string | null;
+    faviconUrl?: string | null;
+  } | null;
 };
 
 export async function serverApiFetch<T>(
@@ -117,7 +145,7 @@ export async function serverApiFetch<T>(
     headers.set('Authorization', `Bearer ${init.accessToken}`);
   }
 
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
     ...init,
     headers,
     next: { revalidate: 0 },
@@ -157,7 +185,8 @@ export async function fetchPublicBlogPost(websiteId: string, slug: string) {
       seoTitle?: string | null;
       seoDescription?: string | null;
     }>(`/public/sites/${websiteId}/blog/${encodeURIComponent(slug)}`);
-  } catch {
+  } catch (err) {
+    console.error(`blog post "${slug}" for site ${websiteId}:`, (err as Error).message);
     return null;
   }
 }
@@ -219,6 +248,7 @@ function hydrateSections(
         address: formatChamberAddress(c.address, c.city),
         phone: formatPhone(c.phone),
         schedule: formatSchedules(c.schedules),
+        mapsUrl: c.mapsUrl || formatChamberAddress(c.address, c.city),
       }));
     }
     if (
@@ -358,15 +388,29 @@ export function toSiteRenderModel(
   let sections = mapSections(resolved.sections as unknown[]);
   if (!sections.length) sections = mapSections(website.sections);
   if (!sections.length) sections = template?.defaultSections || [];
+  sections = ensureTemplateSections(
+    sections,
+    website.template?.slug || website.templateId || template?.slug,
+  );
 
   sections = hydrateSections(sections, resolved);
 
-  const nav = resolved.navigation?.length
-    ? resolved.navigation.map((n) => ({ label: n.label, href: n.href }))
+  const navSource = resolved.navigation?.length
+    ? resolved.navigation
+    : resolved.website.navigation;
+  const nav = navSource?.length
+    ? navSource.map((n) => ({ label: n.label, href: n.href }))
     : pages.map((p) => ({
         label: p.title,
         href: p.slug === '/' ? '/' : p.slug,
       }));
+  for (const page of pages) {
+    if (page.showInNav === false) continue;
+    const href = page.slug === '/' || page.isHome ? '/' : page.slug;
+    if (!nav.some((item) => item.href === href || item.href === page.slug)) {
+      nav.push({ label: page.title, href });
+    }
+  }
 
   return {
     websiteId: website.id,
@@ -383,7 +427,14 @@ export function toSiteRenderModel(
       resolved.doctor?.specialty?.name ||
       website.doctor?.specialtyName ||
       website.specialty,
-    logoUrl: resolved.doctor?.photoUrl || website.doctor?.photoUrl || undefined,
+    logoUrl:
+      resolved.settings?.logoUrl ||
+      website.settings?.logoUrl ||
+      resolved.doctor?.photoUrl ||
+      website.doctor?.photoUrl ||
+      undefined,
+    faviconUrl:
+      resolved.settings?.faviconUrl || website.settings?.faviconUrl || undefined,
     theme,
     layoutStyle: layoutStyleFromTheme(
       themeSource,
@@ -393,15 +444,46 @@ export function toSiteRenderModel(
     pages,
     nav,
     currentPath,
-    seo: {
-      title: website.seoTitle || pages[0]?.seoTitle || website.name,
-      description: website.seoDescription || pages[0]?.seoDescription,
-    },
+    seo: (() => {
+      const current =
+        pages.find((page) =>
+          page.isHome || page.slug === '/'
+            ? currentPath === '/' || currentPath === ''
+            : currentPath === page.slug || currentPath.startsWith(`${page.slug}/`),
+        ) || pages[0];
+      const isHome = !current || current.isHome || current.slug === '/';
+      return {
+        title:
+          current?.seoTitle ||
+          (isHome
+            ? website.seoTitle || current?.title || website.name
+            : `${current.title} | ${website.name}`),
+        description:
+          current?.seoDescription ||
+          website.seoDescription ||
+          undefined,
+        ogImage: current?.ogImage || current?.featuredImageUrl,
+      };
+    })(),
     isPreview: opts?.isPreview,
-    apiUrl: API_URL,
+    apiUrl: getApiBaseUrl(),
+    whatsappEnabled: Boolean(
+      resolved.settings?.whatsappEnabled ?? website.settings?.whatsappEnabled,
+    ),
+    whatsappNumber:
+      resolved.settings?.whatsappNumber || website.settings?.whatsappNumber || null,
+    mapsEnabled:
+      (resolved.settings?.mapsEnabled ?? website.settings?.mapsEnabled) !== false,
+    mapsApiKey:
+      resolved.settings?.mapsApiKey || website.settings?.mapsApiKey || null,
+    contactPhone: resolved.settings?.phone || website.settings?.phone || null,
     chambers: (resolved.chambers || []).map((c) => ({
       id: c.id,
       name: c.name,
+      fee: c.consultationFee ? formatFee(c.consultationFee) : null,
+      openDays: (c.schedules || [])
+        .filter((s) => !s.isClosed)
+        .map((s) => s.dayOfWeek),
     })),
   };
 }

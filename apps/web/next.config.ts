@@ -1,5 +1,28 @@
 import type { NextConfig } from 'next';
 
+const apiOrigin = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/v1')
+      .origin;
+  } catch {
+    return 'http://localhost:4000';
+  }
+})();
+
+const apiOrigins = [
+  apiOrigin,
+  'http://localhost:4000',
+  'http://127.0.0.1:4000',
+  'http://193.187.129.235:4000',
+  'http://doctorsite.promiseschool.app',
+  'https://doctorsite.promiseschool.app',
+  'http://doctorpages.promiseschool.app',
+  'https://doctorpages.promiseschool.app',
+  'http://doctorpages.site',
+  'https://doctorpages.site',
+  'https://www.doctorpages.site',
+].join(' ');
+
 const nextConfig: NextConfig = {
   transpilePackages: [
     '@doctorsite/template-engine',
@@ -7,7 +30,13 @@ const nextConfig: NextConfig = {
     '@doctorsite/validation',
   ],
   poweredByHeader: false,
-  allowedDevOrigins: ['*.doctorsite.localhost'],
+  allowedDevOrigins: [
+    '*.doctorsite.localhost',
+    'doctorsite.promiseschool.app',
+    'doctorpages.promiseschool.app',
+    'doctorpages.site',
+    '*.doctorpages.site',
+  ],
   images: {
     formats: ['image/webp'],
   },
@@ -26,7 +55,7 @@ const nextConfig: NextConfig = {
           {
             key: 'Content-Security-Policy',
             value:
-              "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; connect-src 'self' http://localhost:4000 http://127.0.0.1:4000 ws://localhost:3000 ws://127.0.0.1:3000; font-src 'self' data:; frame-src https://www.google.com https://maps.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+              `default-src 'self'; img-src 'self' data: https: ${apiOrigins} https://www.google-analytics.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com; connect-src 'self' ${apiOrigins} https://challenges.cloudflare.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com ws://localhost:3000 ws://127.0.0.1:3000; font-src 'self' data:; frame-src 'self' https://challenges.cloudflare.com https://www.google.com https://maps.google.com https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'`,
           },
         ],
       },

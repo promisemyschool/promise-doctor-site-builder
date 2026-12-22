@@ -1,3 +1,5 @@
+import { Throttle } from '@nestjs/throttler';
+import { CaptchaGuard } from '../../common/guards/captcha.guard';
 import {
   Body,
   Controller,
@@ -6,6 +8,7 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PublicService } from './public.service';
@@ -60,10 +63,11 @@ export class PublicController {
   }
 
   @Get('sites/:websiteId/slots')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({ summary: 'Available appointment slots' })
   slots(
     @Param('websiteId', ParseUUIDPipe) websiteId: string,
-    @Query('chamberId') chamberId: string,
+    @Query('chamberId', ParseUUIDPipe) chamberId: string,
     @Query('date') date: string,
   ) {
     return this.appointmentsService.getAvailableSlots(
@@ -74,6 +78,8 @@ export class PublicController {
   }
 
   @Post('sites/:websiteId/appointments')
+  @Throttle({ default: { limit: 5, ttl: 60 * 60 * 1000 } })
+  @UseGuards(CaptchaGuard)
   @ApiOperation({ summary: 'Book appointment (public)' })
   book(
     @Param('websiteId', ParseUUIDPipe) websiteId: string,
@@ -83,6 +89,8 @@ export class PublicController {
   }
 
   @Post('sites/:websiteId/contact')
+  @Throttle({ default: { limit: 5, ttl: 60 * 60 * 1000 } })
+  @UseGuards(CaptchaGuard)
   @ApiOperation({ summary: 'Contact form' })
   contact(
     @Param('websiteId', ParseUUIDPipe) websiteId: string,

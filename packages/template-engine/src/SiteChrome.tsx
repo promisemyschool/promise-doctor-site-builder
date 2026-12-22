@@ -1,23 +1,42 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { SiteRenderModel } from './types';
-import { normalizeLocale, ui } from './i18n';
-import { withLang } from './href';
+import { normalizeLocale, pickText, ui, UI_COPY } from './i18n';
+import { ctaHref, homeHref, languageHref, navHref, safeUserHref } from './href';
+import { platformUrl } from './security';
+import { isProfileUrl } from './display';
+import { CloseIcon, MenuIcon, PulseIcon } from './icons';
 
-function navLabel(href: string, fallback: string, locale: 'en' | 'bn') {
-  const copy = ui(locale);
-  if (href === '/' || href === '') return copy.home;
-  if (href === '/about') return copy.about;
-  if (href === '/services') return copy.services;
-  if (href === '/contact' || href === '/chambers') return copy.clinics;
-  return fallback;
+type NavKey = 'home' | 'about' | 'services' | 'clinics' | 'education';
+
+function navKey(href: string): NavKey | null {
+  if (href === '/' || href === '') return 'home';
+  if (href === '/about') return 'about';
+  if (href === '/services') return 'services';
+  if (href === '/contact' || href === '/chambers') return 'clinics';
+  if (href === '/education') return 'education';
+  return null;
+}
+
+/**
+ * The doctor's own page title wins. Untouched titles (empty, or still the
+ * English default) get the built-in word for the visitor's language.
+ */
+function navLabel(href: string, label: string, locale: 'en' | 'bn') {
+  const key = navKey(href);
+  const own = (label || '').trim();
+  if (!key) return own || href;
+  const defaults: string[] = [UI_COPY.en[key], UI_COPY.bn[key]];
+  if (own && !defaults.includes(own)) return own;
+  return ui(locale)[key];
 }
 
 export function SiteHeader({ model }: { model: SiteRenderModel }) {
   const locale = normalizeLocale(model.locale);
   const copy = ui(locale);
   const [open, setOpen] = useState(false);
+  const chrome = model.theme?.chrome ?? {};
   const nav = model.nav?.length
     ? model.nav
     : model.pages.map((p) => ({
@@ -26,18 +45,27 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
       }));
 
   const currentPath = model.currentPath || '/';
-  const langHref = (next: 'en' | 'bn') => withLang(currentPath, next, model.demoSlug);
+  const linkContext = {
+    demoSlug: model.demoSlug,
+    basePath: model.basePath,
+    currentPath,
+  };
+  const [hash, setHash] = useState('');
+  useEffect(() => {
+    setHash(window.location.hash);
+  }, [currentPath, locale]);
+  const langHref = (next: 'en' | 'bn') => languageHref(next, linkContext, hash);
 
   return (
     <header className="ds-header">
       <div className="ds-wrap ds-header-inner">
-        <a href={withLang('/', locale, model.demoSlug)} className="ds-brand">
+        <a href={homeHref(locale, linkContext)} className="ds-brand">
           {model.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={model.logoUrl} alt="" width={46} height={46} />
           ) : (
             <span className="ds-brand-mark" aria-hidden>
-              ♥
+              <PulseIcon />
             </span>
           )}
           <span>
@@ -54,7 +82,8 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
             return (
               <a
                 key={item.href}
-                href={withLang(item.href, locale, model.demoSlug)}
+                href={navHref(item.href, locale, linkContext)}
+                onClick={() => setOpen(false)}
                 data-active={active ? 'true' : 'false'}
               >
                 {navLabel(item.href, item.label, locale)}
@@ -71,9 +100,18 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
               {copy.languageEn}
             </a>
           </div>
-          <a href={withLang('/contact', locale, model.demoSlug)} className="ds-btn">
-            {copy.book}
-          </a>
+          {chrome.showHeaderCta !== false ? (
+            <a
+              href={ctaHref(
+                safeUserHref(chrome.headerCtaHref) || '#appointment',
+                locale,
+                linkContext,
+              )}
+              className="ds-btn"
+            >
+              {pickText(chrome.headerCtaLabel, copy.book)}
+            </a>
+          ) : null}
           <button
             type="button"
             className="ds-toggle"
@@ -81,7 +119,7 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? '✕' : '☰'}
+            {open ? <CloseIcon /> : <MenuIcon />}
           </button>
         </div>
       </div>
@@ -90,6 +128,22 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
       ) : null}
     </header>
   );
+}
+
+function socialLinks(sections: SiteRenderModel['sections']) {
+  const items = sections.find((s) => s.type === 'social-platforms' && s.enabled)?.data
+    ?.items;
+  if (!Array.isArray(items)) return [];
+  return items
+    .map((raw) => {
+      const item = raw as { platform?: string; url?: string; label?: string };
+      const url = typeof item.url === 'string' ? item.url.trim() : '';
+      return {
+        url,
+        label: (item.label || item.platform || url).toString(),
+      };
+    })
+    .filter((link) => isProfileUrl(link.url));
 }
 
 export function SiteFooter({
@@ -101,14 +155,27 @@ export function SiteFooter({
 }) {
   const locale = normalizeLocale(model.locale);
   const copy = ui(locale);
+  const chrome = model.theme?.chrome ?? {};
+  const social = chrome.showFooterSocial
+    ? socialLinks(model.sections)
+    : [];
   return (
     <footer className="ds-footer">
       <div className="ds-wrap ds-split">
         <div>
           <strong>{model.doctorName || model.name}</strong>
           <p style={{ margin: '0.35rem 0 0', color: 'var(--ds-muted)' }}>
-            {model.professionalTitle || model.specialtyName}
+            {pickText(chrome.footerText, model.professionalTitle || model.specialtyName || '')}
           </p>
+          {social.length ? (
+            <p className="ds-footer-social" style={{ margin: '0.6rem 0 0', display: 'flex', flexWrap: 'wrap', gap: '0.9rem' }}>
+              {social.map((link) => (
+                <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ds-primary)' }}>
+                  {link.label}
+                </a>
+              ))}
+            </p>
+          ) : null}
         </div>
         {phone ? (
           <a className="ds-more" href={`tel:${phone.replace(/[^\d+]/g, '')}`}>
@@ -116,8 +183,28 @@ export function SiteFooter({
           </a>
         ) : null}
         <small style={{ color: 'var(--ds-muted)' }}>
-          Powered by DoctorSite · {copy.privacyNote}
+          Powered by Doctor Pages · {copy.privacyNote} ·{' '}
+          <a href={platformUrl('/privacy')} style={{ color: 'inherit' }}>
+            {copy.privacy}
+          </a>{' '}
+          ·{' '}
+          <a href={platformUrl('/terms')} style={{ color: 'inherit' }}>
+            {copy.terms}
+          </a>
         </small>
+      </div>
+      <div className="ds-wrap">
+        <p
+          role="note"
+          style={{
+            margin: '1rem 0 0',
+            fontSize: '0.78rem',
+            lineHeight: 1.5,
+            color: 'var(--ds-muted)',
+          }}
+        >
+          {pickText(chrome.footerDisclaimer, copy.medicalDisclaimer)}
+        </p>
       </div>
     </footer>
   );
@@ -126,19 +213,36 @@ export function SiteFooter({
 export function MobileBar({
   phone,
   locale,
+  bookHref = '#appointment',
+  chamber,
 }: {
   phone?: string;
   locale?: string | null;
+  bookHref?: string;
+  chamber?: { name: string; openDays?: number[]; fee?: string | null };
 }) {
   const copy = ui(normalizeLocale(locale));
+  // Fee and visiting days of the first chamber, visible without scrolling.
+  const week = [6, 0, 1, 2, 3, 4, 5];
+  const days = [...new Set(chamber?.openDays ?? [])]
+    .sort((a, b) => week.indexOf(a) - week.indexOf(b))
+    .map((d) => copy.weekdays[d])
+    .join(', ');
+  const facts = [
+    chamber?.fee ? `${copy.consultationFee}: ${chamber.fee}` : '',
+    days ? `${copy.openDays}: ${days}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <div className="ds-mobile-bar">
+      {facts ? <p className="ds-mobile-facts">{facts}</p> : null}
       {phone ? (
         <a className="ds-outline" href={`tel:${phone.replace(/[^\d+]/g, '')}`}>
           {copy.call}
         </a>
       ) : null}
-      <a className="ds-btn" href="#appointment">
+      <a className="ds-btn" href={bookHref}>
         {copy.book}
       </a>
     </div>

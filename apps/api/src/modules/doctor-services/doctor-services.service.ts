@@ -48,7 +48,7 @@ export class DoctorServicesService {
       ...(dto.description !== undefined
         ? { description: dto.description }
         : {}),
-      ...(dto.price !== undefined ? { price: dto.price } : {}),
+      ...(dto.price !== undefined ? { price: dto.price.trim() || null } : {}),
       ...(dto.sortOrder !== undefined ? { sortOrder: dto.sortOrder } : {}),
       ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
     });

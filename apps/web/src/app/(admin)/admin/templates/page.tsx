@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { templates as localTemplates } from '@doctorsite/template-engine';
 import { listAdminTemplatesClient } from '@/lib/site-api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button';
 import { LoadingBlock } from '@/components/empty-state';
 
 export default function AdminTemplatesPage() {
@@ -64,11 +64,9 @@ export default function AdminTemplatesPage() {
                 {t.specialty} · {t.layoutStyle}
               </p>
               <p className="text-sm text-slate-500 line-clamp-2">{t.description}</p>
-              <Link href={`/site-demo/${t.slug}`} target="_blank">
-                <Button size="sm" variant="outline">
+              <Link href={`/site-demo/${t.slug}`} target="_blank" className={buttonClass('outline', 'sm')}>
                   Preview demo
-                </Button>
-              </Link>
+                </Link>
             </CardContent>
           </Card>
         ))}

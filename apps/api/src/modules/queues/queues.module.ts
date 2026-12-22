@@ -9,6 +9,7 @@ import {
 import { EmailProcessor } from './email.processor';
 import { SmsProcessor } from './sms.processor';
 import { DomainVerifyProcessor } from './domain-verify.processor';
+import { NotificationsService } from './notifications.service';
 
 @Module({
   imports: [
@@ -33,7 +34,12 @@ import { DomainVerifyProcessor } from './domain-verify.processor';
       { name: QUEUE_DOMAIN_VERIFY },
     ),
   ],
-  providers: [EmailProcessor, SmsProcessor, DomainVerifyProcessor],
-  exports: [BullModule],
+  providers: [
+    EmailProcessor,
+    SmsProcessor,
+    DomainVerifyProcessor,
+    NotificationsService,
+  ],
+  exports: [BullModule, NotificationsService],
 })
 export class QueuesModule {}

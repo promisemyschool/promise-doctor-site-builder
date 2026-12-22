@@ -18,6 +18,7 @@ import {
 } from '../websites/entities/website-status.enum';
 import { SubscriptionStatus } from '../billing/entities/billing.enums';
 
+import { TenantMember } from '../tenants/entities/tenant-member.entity';
 @Injectable()
 export class DoctorsService {
   constructor(
@@ -124,7 +125,17 @@ export class DoctorsService {
   }
 
   async getProfile(userId: string) {
-    return this.findMe(userId);
+    if (await this.doctorsRepo.exists({ where: { userId } })) {
+      return this.findMe(userId);
+    }
+    // Staff read the profile of the practice they belong to.
+    const member = await this.dataSource
+      .getRepository(TenantMember)
+      .findOne({ where: { userId }, order: { createdAt: 'ASC' } });
+    const owner = member
+      ? await this.doctorsRepo.findOne({ where: { tenantId: member.tenantId } })
+      : null;
+    return this.findMe(owner?.userId ?? userId);
   }
 
   async updateProfile(userId: string, dto: UpdateDoctorProfileDto) {

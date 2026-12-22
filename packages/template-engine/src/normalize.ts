@@ -7,28 +7,6 @@ import type {
 } from './types';
 import { defaultTheme, mergeTheme } from './theme';
 
-const SECTION_ALIASES: Record<string, SectionType> = {
-  hero: 'hero',
-  about: 'doctor-profile',
-  'doctor-profile': 'doctor-profile',
-  credentials: 'qualifications',
-  qualifications: 'qualifications',
-  experience: 'experience',
-  specialties: 'specialties',
-  services: 'services',
-  'hospital-affiliations': 'hospital-affiliations',
-  chambers: 'chambers',
-  appointments: 'appointment-booking',
-  'appointment-booking': 'appointment-booking',
-  testimonials: 'testimonials',
-  blog: 'blog-posts',
-  'blog-posts': 'blog-posts',
-  faq: 'faq',
-  gallery: 'gallery',
-  contact: 'contact',
-  cta: 'cta',
-};
-
 const HERO_TO_LAYOUT: Record<string, LayoutStyle> = {
   'split-left-copy': 'split-hero',
   'full-bleed-centered': 'centered-hero',
@@ -55,9 +33,8 @@ export function isLayoutStyle(value: unknown): value is LayoutStyle {
   return typeof value === 'string' && LAYOUT_STYLES.has(value as LayoutStyle);
 }
 
-export function normalizeSectionType(type: string): SectionType | null {
-  return SECTION_ALIASES[type] || null;
-}
+export { normalizeSectionType } from './section-type';
+import { normalizeSectionType } from './section-type';
 
 export function normalizeTheme(raw: unknown): ThemeConfig {
   if (!raw || typeof raw !== 'object') return { ...defaultTheme };
@@ -72,6 +49,9 @@ export function normalizeTheme(raw: unknown): ThemeConfig {
   const layout = (t.layout as Record<string, unknown> | undefined) || {};
 
   return mergeTheme({
+    loadAnimation: t.loadAnimation as ThemeConfig['loadAnimation'],
+    revealAnimation: t.revealAnimation as ThemeConfig['revealAnimation'],
+    chrome: t.chrome as ThemeConfig['chrome'],
     primaryColor: colors.primary,
     secondaryColor: colors.secondary || colors.primary,
     accentColor: colors.accent,
@@ -123,5 +103,11 @@ export function normalizeApiPage(raw: Record<string, unknown>): PageConfig {
     isHome: Boolean(raw.isHome) || slug === 'home' || path === '/',
     seoTitle: (raw.seoTitle as string) || undefined,
     seoDescription: (raw.seoDescription as string) || undefined,
+    featuredImageUrl: (raw.featuredImageUrl as string) || undefined,
+    ogImage: (raw.ogImage as string) || undefined,
+    heading: (raw.heading as string) || undefined,
+    content: (raw.content as string) || undefined,
+    showInNav: raw.showInNav !== false,
+    isPublished: raw.isPublished !== false,
   };
 }

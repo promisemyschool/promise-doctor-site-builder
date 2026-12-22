@@ -13,3 +13,8 @@ apps/api/uploads
 !.vscode/extensions.json
 *.tsbuildinfo
 config.bat
+
+# Local secrets: never commit
+.env
+**/.env
+dist-server

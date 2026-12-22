@@ -1,4 +1,5 @@
 import type { ComponentType, CSSProperties, ReactNode } from 'react';
+import type { LocalizedText } from './localized-text';
 
 export type LayoutStyle =
   | 'split-hero'
@@ -22,8 +23,47 @@ export type SectionType =
   | 'blog-posts'
   | 'faq'
   | 'gallery'
+  | 'videos'
+  | 'patient-guides'
+  | 'social-platforms'
   | 'contact'
   | 'cta';
+
+export type RevealStyle =
+  | 'none'
+  | 'fade'
+  | 'fade-up'
+  | 'fade-down'
+  | 'slide-left'
+  | 'slide-right'
+  | 'zoom'
+  | 'blur';
+
+export interface RevealAnimation {
+  style: RevealStyle;
+  duration: 'fast' | 'normal' | 'slow';
+  stagger: boolean;
+  once: boolean;
+  easing?: 'ease-out' | 'spring';
+}
+
+/** Per-section override; empty / 'inherit' uses the site default. */
+export type SectionAnimation = RevealStyle | 'inherit';
+
+export interface SectionStyle {
+  animation?: SectionAnimation;
+  [key: string]: unknown;
+}
+
+/** Header and footer content the doctor controls. Empty values use the built-in copy. */
+export interface SiteChromeSettings {
+  showHeaderCta?: boolean;
+  headerCtaLabel?: string | LocalizedText;
+  headerCtaHref?: string;
+  footerText?: string | LocalizedText;
+  footerDisclaimer?: string | LocalizedText;
+  showFooterSocial?: boolean;
+}
 
 export interface ThemeConfig {
   primaryColor: string;
@@ -37,6 +77,9 @@ export interface ThemeConfig {
   fontBody?: string;
   borderRadius?: string;
   layoutStyle?: LayoutStyle;
+  loadAnimation?: 'none' | 'fade' | 'rise' | 'scale';
+  revealAnimation?: RevealAnimation;
+  chrome?: SiteChromeSettings;
 }
 
 export interface SectionConfig {
@@ -54,6 +97,12 @@ export interface PageConfig {
   isHome?: boolean;
   seoTitle?: string;
   seoDescription?: string;
+  featuredImageUrl?: string;
+  ogImage?: string;
+  heading?: string;
+  content?: string;
+  showInNav?: boolean;
+  isPublished?: boolean;
   sectionIds?: string[];
 }
 
@@ -83,6 +132,7 @@ export interface SiteRenderModel {
   professionalTitle?: string | null;
   specialtyName?: string | null;
   logoUrl?: string | null;
+  faviconUrl?: string | null;
   theme: ThemeConfig;
   layoutStyle: LayoutStyle;
   sections: SectionConfig[];
@@ -91,7 +141,12 @@ export interface SiteRenderModel {
   currentPath: string;
   locale?: 'en' | 'bn';
   contactPhone?: string | null;
+  whatsappEnabled?: boolean;
+  whatsappNumber?: string | null;
+  mapsEnabled?: boolean;
+  mapsApiKey?: string | null;
   demoSlug?: string | null;
+  basePath?: string | null;
   seo?: {
     title?: string;
     description?: string;
@@ -99,12 +154,18 @@ export interface SiteRenderModel {
   };
   isPreview?: boolean;
   apiUrl?: string;
-  chambers?: Array<{ id: string; name: string }>;
+  chambers?: Array<{ id: string; name: string; openDays?: number[]; fee?: string | null }>;
   blogPost?: {
     title: string;
     content: string;
     excerpt?: string;
     publishedAt?: string | null;
+  } | null;
+  guidePost?: {
+    title: string;
+    content: string;
+    excerpt?: string;
+    category?: string;
   } | null;
 }
 

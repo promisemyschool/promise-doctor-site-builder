@@ -8,6 +8,10 @@ import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { User } from '../users/entities/user.entity';
 import { RefreshToken } from './entities/refresh-token.entity';
+import { AuthToken } from './entities/auth-token.entity';
+import { OtpCode } from './entities/otp-code.entity';
+import { OtpService } from './otp.service';
+import { QueuesModule } from '../queues/queues.module';
 
 @Module({
   imports: [
@@ -23,10 +27,11 @@ import { RefreshToken } from './entities/refresh-token.entity';
         },
       }),
     }),
-    TypeOrmModule.forFeature([User, RefreshToken]),
+    TypeOrmModule.forFeature([User, RefreshToken, AuthToken, OtpCode]),
+    QueuesModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, OtpService, JwtStrategy],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

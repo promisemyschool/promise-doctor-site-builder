@@ -1,4 +1,5 @@
-import { DoctorSidebar } from '@/components/doctor-sidebar';
+import { DoctorShell } from '@/components/doctor-shell';
+import { LoadingBlock } from '@/components/empty-state';
 import { RoleGate } from '@/components/role-gate';
 
 export default function DoctorDashboardLayout({
@@ -7,16 +8,18 @@ export default function DoctorDashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <RoleGate allow="doctor">
-      <div className="flex min-h-screen bg-[#f8fafb]">
-        <DoctorSidebar />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-10 border-b border-slate-200/80 bg-white/90 px-6 py-4 backdrop-blur">
-            <h1 className="text-sm font-medium text-slate-500">Doctor Portal</h1>
-          </header>
-          <main className="flex-1 p-6">{children}</main>
+    <RoleGate
+      allow="doctor"
+      fallback={
+        <div className="flex min-h-screen bg-[#f8fafb]">
+          <div className="hidden w-64 border-r border-slate-200 bg-white md:block" />
+          <div className="flex-1 p-6">
+            <LoadingBlock />
+          </div>
         </div>
-      </div>
+      }
+    >
+      <DoctorShell>{children}</DoctorShell>
     </RoleGate>
   );
 }

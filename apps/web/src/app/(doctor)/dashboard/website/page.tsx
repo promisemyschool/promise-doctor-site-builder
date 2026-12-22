@@ -1,19 +1,22 @@
 'use client';
 
+import { isWebsitePublished } from '@/lib/doctor-profile';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { templates as localTemplates } from '@doctorsite/template-engine';
 import { apiFetch } from '@/lib/api';
+import { errorMessage, useFeedback } from '@/components/feedback';
 import {
   listTemplatesClient,
   listWebsitesClient,
   type WebsiteSummary,
 } from '@/lib/site-api';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/empty-state';
+import { DoctorProfileLink } from '@/components/doctor-profile-link';
 
 type DoctorMe = {
   specialty?: { name: string; slug?: string } | null;
@@ -22,6 +25,8 @@ type DoctorMe = {
 export default function WebsitePage() {
   const qc = useQueryClient();
   const [name, setName] = useState('');
+  const [search, setSearch] = useState('');
+  const [shown, setShown] = useState(12);
   const [filter, setFilter] = useState('all');
 
   const websitesQuery = useQuery({
@@ -41,13 +46,18 @@ export default function WebsitePage() {
 
   const website = websitesQuery.data?.[0] as WebsiteSummary | undefined;
 
+  const feedback = useFeedback();
   const createMutation = useMutation({
     mutationFn: (websiteName: string) =>
       apiFetch<WebsiteSummary>('/websites', {
         method: 'POST',
         body: JSON.stringify({ name: websiteName }),
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['websites'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['websites'] });
+      feedback.success('Website created.');
+    },
+    onError: (e) => feedback.error(`Could not create website: ${errorMessage(e)}`),
   });
 
   const applyTemplateMutation = useMutation({
@@ -56,7 +66,11 @@ export default function WebsitePage() {
         method: 'POST',
         body: JSON.stringify({ templateId }),
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['websites'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['websites'] });
+      feedback.success('Template applied.');
+    },
+    onError: (e) => feedback.error(`Could not apply template: ${errorMessage(e)}`),
   });
 
   const specialtyKey = (
@@ -77,7 +91,14 @@ export default function WebsitePage() {
       pediatrics: ['pediatrics', 'pediatrician'],
       gynecology: ['gynecology', 'gynecologist'],
       orthopedic: ['orthopedic', 'orthopedic-surgeon'],
-      medicine: ['medicine', 'medicine-specialist', 'general-physician'],
+      medicine: ['medicine', 'medicine-specialist'],
+      general: ['general', 'general-physician'],
+      dental: ['dental', 'dentist'],
+      surgery: ['surgery', 'general-surgeon'],
+      ophthalmology: ['ophthalmology', 'ophthalmologist'],
+      psychiatry: ['psychiatry', 'psychiatrist'],
+      ent: ['ent', 'ent-specialist'],
+      neurology: ['neurology', 'neurologist'],
     };
     if (filter === 'specialty' && specialtyKey) {
       return allTemplates.filter((t) => {
@@ -95,6 +116,13 @@ export default function WebsitePage() {
     const aliases = specialtyMap[filter] || [filter];
     return allTemplates.filter((t) => aliases.includes(t.specialty.toLowerCase()));
   }, [allTemplates, filter, specialtyKey]);
+
+  const needle = search.trim().toLowerCase();
+  const visible = needle
+    ? filtered.filter((t) =>
+        `${t.name} ${t.specialty} ${t.description}`.toLowerCase().includes(needle),
+      )
+    : filtered;
 
   if (websitesQuery.isLoading) return <LoadingBlock />;
   if (websitesQuery.isError) {
@@ -147,25 +175,29 @@ export default function WebsitePage() {
             Website
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            {website.name} · status{' '}
-            <span className="capitalize">{website.status || 'draft'}</span>
+            {website.name} ·{' '}
+            {isWebsitePublished(website.status) ? (
+              <>
+                <span className="font-medium text-teal-800">Live</span>. Edit in
+                the builder and publish again to update your site.
+              </>
+            ) : (
+              <>
+                <span className="font-medium text-slate-800">Draft</span>. Create
+                and edit now; publish after buying website maintenance.
+              </>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href={`/preview/${website.id}`}>
-            <Button variant="outline">Preview</Button>
-          </Link>
-          <Link href="/dashboard/website/builder">
-            <Button>Open builder</Button>
-          </Link>
-          <Link href="/dashboard/website/pages">
-            <Button variant="outline">Pages</Button>
-          </Link>
-          <Link href="/dashboard/website/domains">
-            <Button variant="outline">Domains</Button>
-          </Link>
+          <Link href={`/preview/${website.id}`} className={buttonClass('outline', 'md')}>Preview</Link>
+          <Link href="/dashboard/website/builder" className={buttonClass('primary', 'md')}>Open builder</Link>
+          <Link href="/dashboard/website/pages" className={buttonClass('outline', 'md')}>Pages</Link>
+          <Link href="/dashboard/website/domains" className={buttonClass('outline', 'md')}>Domains</Link>
         </div>
       </div>
+
+      <DoctorProfileLink website={website} />
 
       <Card>
         <CardHeader>
@@ -182,6 +214,13 @@ export default function WebsitePage() {
               'gynecology',
               'orthopedic',
               'medicine',
+              'general',
+              'dental',
+              'surgery',
+              'ophthalmology',
+              'psychiatry',
+              'ent',
+              'neurology',
             ].map((key) => (
               <button
                 key={key}
@@ -198,20 +237,27 @@ export default function WebsitePage() {
             ))}
           </div>
 
+          <Input
+            aria-label="Search templates"
+            placeholder="Search templates by name or specialty"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+
           {templatesQuery.isError ? (
             <p className="text-sm text-amber-700">
               Templates API unavailable — showing local registry ({localTemplates.length}).
             </p>
           ) : null}
 
-          {filtered.length === 0 ? (
+          {visible.length === 0 ? (
             <EmptyState
               title="No templates in this filter"
               description="Try another specialty or show all templates."
             />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {filtered.map((t) => {
+              {visible.slice(0, shown).map((t) => {
                 const active = website.templateId === t.id || website.templateId === t.slug;
                 return (
                   <div
@@ -255,13 +301,18 @@ export default function WebsitePage() {
                         {t.description}
                       </p>
                       <div className="flex gap-2 pt-1">
-                        <Link href={`/site-demo/${t.slug}`} target="_blank">
-                          <Button size="sm" variant="outline">
+                        <Link href={`/site-demo/${t.slug}`} target="_blank" className={buttonClass('outline', 'sm')}>
                             Demo
-                          </Button>
-                        </Link>
+                          </Link>
                         <Button
                           size="sm"
+                          title={
+                            active
+                              ? 'This template is already on your website'
+                              : !/^[0-9a-f-]{36}$/i.test(t.id)
+                                ? 'Templates could not be loaded from the server. Reload the page.'
+                                : undefined
+                          }
                           disabled={
                             applyTemplateMutation.isPending ||
                             active ||
@@ -278,6 +329,12 @@ export default function WebsitePage() {
               })}
             </div>
           )}
+
+          {visible.length > shown ? (
+            <Button variant="outline" onClick={() => setShown((n) => n + 12)}>
+              Show more templates ({visible.length - shown} left)
+            </Button>
+          ) : null}
 
           {applyTemplateMutation.isError ? (
             <ErrorState

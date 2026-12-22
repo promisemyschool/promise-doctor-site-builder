@@ -10,11 +10,24 @@ export const UI_COPY = {
     book: 'Request appointment',
     call: 'Call for serial',
     viewClinics: 'View clinics',
+    heroCarousel: 'Featured highlights',
+    previousSlide: 'Previous slide',
+    nextSlide: 'Next slide',
+    pauseSlides: 'Pause slideshow',
+    playSlides: 'Play slideshow',
+    playVideo: 'Play video',
+    visitingHours: 'Visiting hours',
     languageBn: 'বাংলা',
     languageEn: 'EN',
     menu: 'Menu',
     aboutCredentials: 'About & credentials',
-    education: 'Education & qualifications',
+    education: 'Education',
+    guides: 'Patient guides',
+    videos: 'Videos',
+    social: 'Social platforms',
+    readGuide: 'Read guide',
+    openProfile: 'Open profile',
+    viewChannel: 'View the YouTube channel',
     experience: 'Clinical experience',
     medicalServices: 'Medical services',
     clinicsHours: 'Clinics & visiting hours',
@@ -25,6 +38,10 @@ export const UI_COPY = {
     bangladeshTime: 'Bangladesh time',
     directions: 'Directions',
     whatsapp: 'WhatsApp',
+    whatsappChat: 'Chat on WhatsApp',
+    whatsappIntro: 'Send a message and the chamber will reply on WhatsApp.',
+    whatsappOpen: 'Open WhatsApp',
+    whatsappClose: 'Close',
     aboutTheDoctor: 'About the doctor',
     languages: 'Languages',
     yearsExperience: 'years experience',
@@ -41,7 +58,17 @@ export const UI_COPY = {
     message: 'Message',
     sendMessage: 'Send message',
     chooseSlot: 'Choose a slot',
+    notesHint: 'Briefly, why you are visiting. Do not add ID numbers or full medical records.',
+    consultationFee: 'Consultation fee',
     selectDateFirst: 'Select a date first',
+    loadingSlots: 'Loading times…',
+    noSlots: 'No times available',
+    slotsClosed: 'This chamber is closed on that day.',
+    slotsFull: 'All times are booked for that day. Please pick another date.',
+    slotsPast: 'That date has passed. Please pick a future date.',
+    slotsError: 'Could not load times. Please try again or call the chamber.',
+    openDays: 'Open',
+    weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     sending: 'Sending…',
     bookingUnavailable: 'Booking is available on a published doctor site.',
     bookingIncomplete:
@@ -50,6 +77,15 @@ export const UI_COPY = {
     contactThanks: 'Thank you. Your message has been received.',
     contactError: 'Could not send your message. Please try again.',
     contactFailed: 'Could not send message',
+    consentLabel:
+      'I agree that my details are shared with this doctor to handle my request, as described in the',
+    privacyNotice: 'privacy notice',
+    consentRequired: 'Please confirm you agree to share your details.',
+    captchaRequired: 'Please complete the security check.',
+    medicalDisclaimer:
+      'Information on this website is general and is not a substitute for a medical consultation. In an emergency, call 999 or go to the nearest hospital.',
+    privacy: 'Privacy',
+    terms: 'Terms',
   },
   bn: {
     home: 'হোম',
@@ -60,11 +96,24 @@ export const UI_COPY = {
     book: 'অ্যাপয়েন্টমেন্ট নিন',
     call: 'সিরিয়ালের জন্য কল',
     viewClinics: 'চেম্বার দেখুন',
+    heroCarousel: 'বিশেষ হাইলাইট',
+    previousSlide: 'আগের স্লাইড',
+    nextSlide: 'পরের স্লাইড',
+    pauseSlides: 'স্লাইডশো থামান',
+    playSlides: 'স্লাইডশো চালু করুন',
+    playVideo: 'ভিডিও চালান',
+    visitingHours: 'সাক্ষাতের সময়',
     languageBn: 'বাংলা',
     languageEn: 'EN',
     menu: 'মেনু',
     aboutCredentials: 'পরিচিতি ও যোগ্যতা',
-    education: 'শিক্ষা ও যোগ্যতা',
+    education: 'শিক্ষা',
+    guides: 'রোগীর গাইড',
+    videos: 'ভিডিও',
+    social: 'সামাজিক মাধ্যম',
+    readGuide: 'গাইড পড়ুন',
+    openProfile: 'প্রোফাইল খুলুন',
+    viewChannel: 'ইউটিউব চ্যানেল দেখুন',
     experience: 'ক্লিনিক্যাল অভিজ্ঞতা',
     medicalServices: 'চিকিৎসা সেবাসমূহ',
     clinicsHours: 'চেম্বার ও সময়সূচি',
@@ -75,6 +124,10 @@ export const UI_COPY = {
     bangladeshTime: 'বাংলাদেশ সময়',
     directions: 'ম্যাপ',
     whatsapp: 'হোয়াটসঅ্যাপ',
+    whatsappChat: 'হোয়াটসঅ্যাপে চ্যাট',
+    whatsappIntro: 'একটি বার্তা পাঠান, চেম্বার হোয়াটসঅ্যাপে উত্তর দেবে।',
+    whatsappOpen: 'হোয়াটসঅ্যাপ খুলুন',
+    whatsappClose: 'বন্ধ করুন',
     aboutTheDoctor: 'চিকিৎসক সম্পর্কে',
     languages: 'ভাষা',
     yearsExperience: 'বছরের অভিজ্ঞতা',
@@ -91,7 +144,17 @@ export const UI_COPY = {
     message: 'বার্তা',
     sendMessage: 'বার্তা পাঠান',
     chooseSlot: 'সময় বেছে নিন',
+    notesHint: 'সংক্ষেপে সমস্যা লিখুন। পরিচয়পত্র নম্বর বা পুরো মেডিকেল রিপোর্ট লিখবেন না।',
+    consultationFee: 'পরামর্শ ফি',
     selectDateFirst: 'আগে তারিখ বেছে নিন',
+    loadingSlots: 'সময় লোড হচ্ছে…',
+    noSlots: 'কোনো সময় খালি নেই',
+    slotsClosed: 'এই দিনে চেম্বার বন্ধ থাকে।',
+    slotsFull: 'এই দিনের সব সময় বুক হয়ে গেছে। অন্য তারিখ বেছে নিন।',
+    slotsPast: 'এই তারিখ পার হয়ে গেছে। সামনের একটি তারিখ বেছে নিন।',
+    slotsError: 'সময় লোড করা যায়নি। আবার চেষ্টা করুন বা চেম্বারে কল করুন।',
+    openDays: 'খোলা',
+    weekdays: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'],
     sending: 'পাঠানো হচ্ছে…',
     bookingUnavailable: 'প্রকাশিত চিকিৎসক সাইটে বুকিং করা যায়।',
     bookingIncomplete: 'চেম্বার, তারিখ, সময়, নাম এবং ফোন পূরণ করুন।',
@@ -99,6 +162,15 @@ export const UI_COPY = {
     contactThanks: 'ধন্যবাদ। আপনার বার্তা গ্রহণ করা হয়েছে।',
     contactError: 'বার্তা পাঠানো যায়নি। আবার চেষ্টা করুন।',
     contactFailed: 'বার্তা পাঠানো যায়নি',
+    consentLabel:
+      'আমার অনুরোধ পরিচালনার জন্য আমার তথ্য এই চিকিৎসকের সাথে শেয়ার করতে আমি সম্মত, যেমনটি বর্ণিত আছে',
+    privacyNotice: 'গোপনীয়তা নোটিশে',
+    consentRequired: 'আপনার তথ্য শেয়ার করতে সম্মতি নিশ্চিত করুন।',
+    captchaRequired: 'নিরাপত্তা যাচাই সম্পন্ন করুন।',
+    medicalDisclaimer:
+      'এই ওয়েবসাইটের তথ্য সাধারণ এবং চিকিৎসকের পরামর্শের বিকল্প নয়। জরুরি অবস্থায় ৯৯৯-এ কল করুন বা নিকটস্থ হাসপাতালে যান।',
+    privacy: 'গোপনীয়তা',
+    terms: 'শর্তাবলি',
   },
 } as const;
 
@@ -108,4 +180,16 @@ export function normalizeLocale(value?: string | null): SiteLocale {
 
 export function ui(locale: SiteLocale) {
   return UI_COPY[locale];
+}
+
+/** A doctor-written label wins; an empty one falls back to the built-in, translated copy. */
+export function pickText(value: unknown, fallback: string): string {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return text || fallback;
+}
+
+/** Arrow labels shared by every section slider. */
+export function sliderLabels(locale: SiteLocale | string | null | undefined) {
+  const copy = ui(normalizeLocale(locale));
+  return { prev: copy.previousSlide, next: copy.nextSlide };
 }

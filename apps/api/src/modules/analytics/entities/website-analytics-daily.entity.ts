@@ -29,6 +29,10 @@ export class WebsiteAnalyticsDaily {
   @Column({ name: 'appointment_requests', type: 'int', default: 0 })
   appointmentRequests!: number;
 
+  /** Visit counts by coarse traffic source. */
+  @Column({ type: 'jsonb', default: () => "'{}'" })
+  sources!: Record<string, number>;
+
   @ManyToOne(() => Website, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'website_id' })
   website!: Website;

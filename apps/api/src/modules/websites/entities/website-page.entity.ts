@@ -60,6 +60,12 @@ export class WebsitePage {
   })
   featuredImageUrl!: string | null;
 
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  heading!: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  content!: string | null;
+
   @ManyToOne(() => Website, (website) => website.pages, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'website_id' })
   website!: Website;

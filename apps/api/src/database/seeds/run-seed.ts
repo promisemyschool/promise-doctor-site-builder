@@ -10,7 +10,11 @@ import { User } from '../../modules/users/entities/user.entity';
 import { UserRole } from '../../modules/roles/entities/user-role.entity';
 import { Specialty } from '../../modules/specialties/entities/specialty.entity';
 import { SubscriptionPlan } from '../../modules/billing/entities/subscription-plan.entity';
-import { PlanCode } from '../../modules/billing/entities/billing.enums';
+import { Subscription } from '../../modules/billing/entities/subscription.entity';
+import {
+  PlanCode,
+  SubscriptionStatus,
+} from '../../modules/billing/entities/billing.enums';
 import { Template } from '../../modules/templates/entities/template.entity';
 import {
   TemplateFamily,
@@ -92,6 +96,18 @@ const SPECIALTIES = [
   'Oncologist',
   'Ophthalmologist',
   'ENT Specialist',
+  'General Surgeon',
+  'Urologist',
+  'Nephrologist',
+  'Gastroenterologist',
+  'Endocrinologist',
+  'Pulmonologist',
+  'Rheumatologist',
+  'Hepatologist',
+  'Hematologist',
+  'Physiotherapist',
+  'Nutritionist',
+  'Other',
 ];
 
 function slugify(name: string): string {
@@ -101,61 +117,60 @@ function slugify(name: string): string {
     .replace(/(^-|-$)/g, '');
 }
 
+const ALL_PLAN_FEATURES = [
+  'All templates',
+  'Custom domain',
+  'Unlimited blog',
+  'Unlimited chambers',
+  'WhatsApp CTA',
+  'Analytics',
+  'Bilingual content',
+  'Advanced SEO',
+  'Priority support',
+];
+
+const ALL_PLAN_LIMITS = {
+  websites: -1,
+  customDomains: -1,
+  blogPosts: -1,
+  chambers: -1,
+  removeBranding: true,
+  staffSeats: -1,
+};
+
 const PLANS = [
   {
     code: PlanCode.FREE,
     name: 'Free',
     priceMonthly: '0',
     priceYearly: '0',
-    features: ['1 website', 'Subdomain only', 'Basic template', 'Appointments'],
+    features: ['Draft website'],
     limits: {
       websites: 1,
       customDomains: 0,
-      blogPosts: 5,
+      blogPosts: 0,
       chambers: 1,
       removeBranding: false,
     },
+    isActive: false,
   },
   {
     code: PlanCode.PROFESSIONAL,
-    name: 'Professional',
+    name: 'Doctor Pages',
     priceMonthly: '1499',
     priceYearly: '14990',
-    features: [
-      'Custom domain',
-      'All templates',
-      'Unlimited blog',
-      'WhatsApp CTA',
-      'Analytics',
-    ],
-    limits: {
-      websites: 1,
-      customDomains: 1,
-      blogPosts: -1,
-      chambers: 5,
-      removeBranding: true,
-    },
+    features: ALL_PLAN_FEATURES,
+    limits: ALL_PLAN_LIMITS,
+    isActive: true,
   },
   {
     code: PlanCode.PREMIUM,
     name: 'Premium',
     priceMonthly: '2999',
     priceYearly: '29990',
-    features: [
-      'Multiple chambers',
-      'Priority support',
-      'Advanced SEO',
-      'Bilingual',
-      'Staff seats',
-    ],
-    limits: {
-      websites: 3,
-      customDomains: 3,
-      blogPosts: -1,
-      chambers: -1,
-      removeBranding: true,
-      staffSeats: 5,
-    },
+    features: ALL_PLAN_FEATURES,
+    limits: ALL_PLAN_LIMITS,
+    isActive: false,
   },
 ];
 
@@ -165,7 +180,14 @@ const FAMILY_SPECIALTY: Record<TemplateFamily, string[]> = {
   [TemplateFamily.PEDIATRICS]: ['pediatrician'],
   [TemplateFamily.GYNECOLOGY]: ['gynecologist'],
   [TemplateFamily.ORTHOPEDIC]: ['orthopedic-surgeon'],
-  [TemplateFamily.MEDICINE]: ['medicine-specialist', 'general-physician'],
+  [TemplateFamily.MEDICINE]: ['medicine-specialist'],
+  [TemplateFamily.GENERAL]: ['general-physician'],
+  [TemplateFamily.DENTAL]: ['dentist'],
+  [TemplateFamily.SURGERY]: ['general-surgeon'],
+  [TemplateFamily.OPHTHALMOLOGY]: ['ophthalmologist'],
+  [TemplateFamily.PSYCHIATRY]: ['psychiatrist'],
+  [TemplateFamily.ENT]: ['ent-specialist'],
+  [TemplateFamily.NEUROLOGY]: ['neurologist'],
 };
 
 type SpecialtyTemplateSeed = {
@@ -267,6 +289,9 @@ async function run() {
     const adminEmail = process.env.SEED_ADMIN_EMAIL;
     const adminPassword = process.env.SEED_ADMIN_PASSWORD;
     const adminName = process.env.SEED_ADMIN_NAME || 'Platform Admin';
+    if (adminPassword) {
+      assertSafeSeedPassword('SEED_ADMIN_PASSWORD', adminPassword);
+    }
 
     if (adminEmail && adminPassword) {
       let admin = await userRepo.findOne({
@@ -311,21 +336,35 @@ async function run() {
       if (!existing) {
         existing = await planRepo.save(planRepo.create(plan));
         console.log(`Created plan ${plan.code}`);
+      } else if (plan.code === PlanCode.PROFESSIONAL) {
+        existing.isActive = true;
+        existing.currency = 'BDT';
+        existing.name = plan.name;
+        existing.limits = ALL_PLAN_LIMITS;
+        if (!existing.features?.length) existing.features = plan.features;
+        await planRepo.save(existing);
       } else {
-        Object.assign(existing, {
-          name: plan.name,
-          priceMonthly: plan.priceMonthly,
-          priceYearly: plan.priceYearly,
-          features: plan.features,
-          limits: plan.limits,
-          isActive: true,
-          currency: 'BDT',
-        });
+        existing.isActive = false;
         await planRepo.save(existing);
       }
     }
 
-    // 36 templates: 6 families × 6 layouts
+    const paidPlan = await planRepo.findOne({
+      where: { code: PlanCode.PROFESSIONAL },
+    });
+    const premiumPlan = await planRepo.findOne({
+      where: { code: PlanCode.PREMIUM },
+    });
+    if (paidPlan && premiumPlan) {
+      await queryRunner.manager
+        .createQueryBuilder()
+        .update(Subscription)
+        .set({ planId: paidPlan.id })
+        .where('plan_id = :premiumId', { premiumId: premiumPlan.id })
+        .execute();
+    }
+
+    // 78 templates: 13 families × 6 layouts
     const templateRepo = queryRunner.manager.getRepository(Template);
     const allSpecialties = await specialtyRepo.find();
     const specialtyBySlug = new Map(allSpecialties.map((s) => [s.slug, s]));
@@ -408,13 +447,30 @@ async function run() {
   }
 }
 
+/** Passwords once published in the README; never allowed in production. */
+const LEAKED_PASSWORDS = new Set(['ChangeMeAdmin123!', 'DoctorSite123!']);
+
+function assertSafeSeedPassword(name: string, value: string) {
+  if (process.env.NODE_ENV !== 'production') return;
+  if (LEAKED_PASSWORDS.has(value) || value.length < 12) {
+    throw new Error(
+      `${name} is a published default or shorter than 12 characters; refusing to seed production`,
+    );
+  }
+}
+
 async function seedDemoDoctor(
   queryRunner: ReturnType<typeof AppDataSource.createQueryRunner>,
 ) {
   const email = (
     process.env.SEED_DOCTOR_EMAIL || 'doctor@doctorsite.app'
   ).toLowerCase();
-  const password = process.env.SEED_DOCTOR_PASSWORD || 'DoctorSite123!';
+  const password = process.env.SEED_DOCTOR_PASSWORD;
+  if (!password) {
+    console.warn('SEED_DOCTOR_PASSWORD not set; skipping demo doctor');
+    return;
+  }
+  assertSafeSeedPassword('SEED_DOCTOR_PASSWORD', password);
   const manager = queryRunner.manager;
 
   const specialty = await manager.findOne(Specialty, {
@@ -440,14 +496,14 @@ async function seedDemoDoctor(
       manager.create(User, {
         email,
         passwordHash: await bcrypt.hash(password, 12),
-        fullName: 'Dr. Ayesha Rahman',
+        fullName: 'Dr. Rahim Chowdhury',
         phone: '+8801700000001',
         isActive: true,
       }),
     );
     console.log(`Created demo doctor user ${email}`);
   } else {
-    user.fullName = user.fullName || 'Dr. Ayesha Rahman';
+    user.fullName = 'Dr. Rahim Chowdhury';
     user.isActive = true;
     user.deletedAt = null;
     await manager.save(user);
@@ -468,14 +524,14 @@ async function seedDemoDoctor(
   if (!tenant) {
     tenant = await manager.save(
       manager.create(Tenant, {
-        name: 'Ayesha Cardiology',
+        name: 'Rahim Cardiology',
         slug: 'ayesha-cardiology',
         status: TenantStatus.ACTIVE,
       }),
     );
   } else {
     tenant.status = TenantStatus.ACTIVE;
-    tenant.name = 'Ayesha Cardiology';
+    tenant.name = 'Rahim Cardiology';
     await manager.save(tenant);
   }
 
@@ -502,7 +558,7 @@ async function seedDemoDoctor(
         professionalTitle: 'Consultant Cardiologist',
         bmdcNumber: 'A-12345',
         biography:
-          'Dr. Ayesha Rahman provides preventive cardiology, hypertension care, and long-term follow-up in Bangla and English.',
+          'Dr. Rahim Chowdhury provides preventive cardiology, hypertension care, and long-term follow-up in Bangla and English.',
         yearsExperience: 14,
         photoUrl: '/templates/cardiology/portrait.webp?v=20261219',
         qualifications: [
@@ -526,8 +582,7 @@ async function seedDemoDoctor(
     doctor.professionalTitle =
       doctor.professionalTitle || 'Consultant Cardiologist';
     doctor.biography =
-      doctor.biography ||
-      'Dr. Ayesha Rahman provides preventive cardiology, hypertension care, and long-term follow-up in Bangla and English.';
+      'Dr. Rahim Chowdhury provides preventive cardiology, hypertension care, and long-term follow-up in Bangla and English.';
     doctor.photoUrl =
       doctor.photoUrl || '/templates/cardiology/portrait.webp?v=20261219';
     doctor.verificationStatus = VerificationStatus.APPROVED;
@@ -554,6 +609,7 @@ async function seedDemoDoctor(
     {
       name: 'Dhanmondi chamber',
       address: 'Road 8, Dhanmondi, Dhaka · Floor 2, Room 205',
+      mapsUrl: 'Road 8, Dhanmondi, Dhaka',
       phone: '+8801700000001',
       days: [6, 1, 3],
       openTime: '17:00:00',
@@ -562,6 +618,7 @@ async function seedDemoDoctor(
     {
       name: 'Uttara chamber',
       address: 'Road 7, Sector 4, Uttara, Dhaka · Floor 3, Room 302',
+      mapsUrl: 'Road 7, Sector 4, Uttara, Dhaka',
       phone: '+8801700000002',
       days: [0, 2, 4],
       openTime: '16:00:00',
@@ -578,10 +635,10 @@ async function seedDemoDoctor(
           doctorId: doctor.id,
           tenantId: tenant.id,
           name: seed.name,
-          hospitalName: 'Ayesha Cardiology',
+          hospitalName: 'Rahim Cardiology',
           address: seed.address,
           city: 'Dhaka',
-          mapsUrl: null,
+          mapsUrl: seed.mapsUrl,
           phone: seed.phone,
           consultationFee: '1500.00',
           appointmentDurationMinutes: 30,
@@ -599,8 +656,9 @@ async function seedDemoDoctor(
           }),
         );
       }
-    } else if (chamber.address !== seed.address) {
+    } else if (chamber.address !== seed.address || !chamber.mapsUrl) {
       chamber.address = seed.address;
+      chamber.mapsUrl = seed.mapsUrl;
       await manager.save(chamber);
     }
   }
@@ -647,7 +705,7 @@ async function seedDemoDoctor(
         tenantId: tenant.id,
         doctorId: doctor.id,
         templateId: template.id,
-        name: 'Dr. Ayesha Rahman',
+        name: 'Dr. Rahim Chowdhury',
         subdomain: 'ayesha-cardiology',
         status: WebsiteStatus.DRAFT,
         theme: template.theme,
@@ -739,6 +797,64 @@ async function seedDemoDoctor(
     console.log('Created demo doctor website');
   }
 
+  const renameDemoDoctor = (value: unknown): unknown => {
+    if (typeof value === 'string') {
+      return value
+        .replaceAll('Dr. Ayesha Rahman', 'Dr. Rahim Chowdhury')
+        .replaceAll('Ayesha Rahman', 'Rahim Chowdhury')
+        .replaceAll('Ayesha Cardiology', 'Rahim Cardiology')
+        .replaceAll('ডা. আয়েশা রহমান', 'ডা. রহিম চৌধুরী')
+        .replaceAll('আয়েশা রহমান', 'রহিম চৌধুরী');
+    }
+    if (Array.isArray(value)) return value.map(renameDemoDoctor);
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(
+        Object.entries(value as Record<string, unknown>).map(([key, item]) => [
+          key,
+          renameDemoDoctor(item),
+        ]),
+      );
+    }
+    return value;
+  };
+
+  website.name = 'Dr. Rahim Chowdhury';
+  website.draftConfig = renameDemoDoctor(website.draftConfig) as Record<string, unknown>;
+  const existingSections = await manager.find(WebsiteSection, {
+    where: { websiteId: website.id },
+  });
+  for (const section of existingSections) {
+    section.data = renameDemoDoctor(section.data) as Record<string, unknown>;
+    await manager.save(section);
+  }
+  const existingPages = await manager.find(WebsitePage, {
+    where: { websiteId: website.id },
+  });
+  for (const page of existingPages) {
+    page.title = String(renameDemoDoctor(page.title));
+    page.seoTitle = page.seoTitle ? String(renameDemoDoctor(page.seoTitle)) : page.seoTitle;
+    page.seoDescription = page.seoDescription
+      ? String(renameDemoDoctor(page.seoDescription))
+      : page.seoDescription;
+    await manager.save(page);
+  }
+  const existingNavigation = await manager.find(WebsiteNavigation, {
+    where: { websiteId: website.id },
+  });
+  for (const item of existingNavigation) {
+    item.label = String(renameDemoDoctor(item.label));
+    await manager.save(item);
+  }
+  const existingChambers = await manager.find(Chamber, {
+    where: { doctorId: doctor.id },
+  });
+  for (const chamber of existingChambers) {
+    if (chamber.hospitalName === 'Ayesha Cardiology') {
+      chamber.hospitalName = 'Rahim Cardiology';
+      await manager.save(chamber);
+    }
+  }
+
   const publishedPages = await manager.find(WebsitePage, {
     where: { websiteId: website.id },
   });
@@ -784,6 +900,37 @@ async function seedDemoDoctor(
     }),
   );
   console.log('Demo doctor website published at ayesha-cardiology.doctorsite.localhost');
+
+  const professional = await manager.findOne(SubscriptionPlan, {
+    where: { code: PlanCode.PROFESSIONAL },
+  });
+  if (professional) {
+    const now = new Date();
+    const periodEnd = new Date(now);
+    periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+    let subscription = await manager.findOne(Subscription, {
+      where: { tenantId: tenant.id },
+      order: { currentPeriodEnd: 'DESC' },
+    });
+    if (!subscription) {
+      subscription = manager.create(Subscription, {
+        tenantId: tenant.id,
+        planId: professional.id,
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodStart: now,
+        currentPeriodEnd: periodEnd,
+        cancelAt: null,
+      });
+    } else {
+      subscription.planId = professional.id;
+      subscription.status = SubscriptionStatus.ACTIVE;
+      subscription.currentPeriodStart = now;
+      subscription.currentPeriodEnd = periodEnd;
+      subscription.cancelAt = null;
+    }
+    await manager.save(subscription);
+    console.log('Demo doctor professional subscription is active');
+  }
 }
 
 void run();

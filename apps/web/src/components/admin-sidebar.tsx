@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  CreditCard,
   Globe2,
   LayoutDashboard,
   LayoutTemplate,
@@ -22,6 +23,7 @@ const nav = [
   { href: '/admin/specialties', label: 'Specialties', icon: Stethoscope },
   { href: '/admin/templates', label: 'Templates', icon: LayoutTemplate },
   { href: '/admin/websites', label: 'Websites', icon: Globe2 },
+  { href: '/admin/services', label: 'Services & pricing', icon: CreditCard },
 ];
 
 export function AdminSidebar() {
@@ -36,7 +38,7 @@ export function AdminSidebar() {
           <ShieldCheck className="h-5 w-5 text-emerald-400" />
           <div>
             <p className="font-[family-name:var(--font-display)] text-lg font-semibold">
-              DoctorSite
+              Doctor Pages
             </p>
             <p className="text-xs text-slate-400">Super Admin</p>
           </div>

@@ -1,12 +1,24 @@
 import { z } from 'zod';
 
+/** Bangladesh mobile: 01XXXXXXXXX, with or without +880 / 880. */
+export const bdMobileSchema = z
+  .string()
+  .trim()
+  .refine(
+    (v) => /^1[3-9]\d{8}$/.test(v.replace(/\D/g, '').replace(/^(00)?880/, '').replace(/^0/, '')),
+    'Enter a valid Bangladesh mobile number (01XXXXXXXXX)',
+  );
+
+export const otpCodeSchema = z.string().regex(/^\d{4}$/, 'Enter the 4-digit code');
+
+/** Password sign-in with a mobile number or an email address. */
 export const loginSchema = z.object({
-  email: z.string().email(),
+  identifier: z.string().trim().min(3, 'Enter your mobile number or email'),
   password: z.string().min(8).max(128),
 });
 
 export const registerDoctorSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email().optional().or(z.literal('')),
   password: z
     .string()
     .min(8)
@@ -18,7 +30,7 @@ export const registerDoctorSchema = z.object({
   clinicName: z.string().min(2).max(160),
   specialtyId: z.string().uuid(),
   professionalTitle: z.string().min(2).max(120).optional().or(z.literal('')),
-  phone: z.string().min(6).max(30).optional().or(z.literal('')),
+  phone: bdMobileSchema,
   bmdcNumber: z.string().min(2).max(40).optional().or(z.literal('')),
 });
 

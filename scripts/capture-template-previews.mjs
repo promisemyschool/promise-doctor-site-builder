@@ -18,6 +18,13 @@ const specialties = [
   'gynecology',
   'orthopedic',
   'medicine',
+  'general',
+  'dental',
+  'surgery',
+  'ophthalmology',
+  'psychiatry',
+  'ent',
+  'neurology',
 ];
 const slugs =
   process.argv.slice(2).length > 0

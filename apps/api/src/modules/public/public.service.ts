@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
 import { Website } from '../websites/entities/website.entity';
@@ -16,16 +17,23 @@ import { Inquiry } from '../inquiries/entities/inquiry.entity';
 import { AuditLog } from '../audit/entities/audit-log.entity';
 import {
   DomainStatus,
+  DomainType,
+  SslStatus,
   WebsiteStatus,
 } from '../websites/entities/website-status.enum';
 import { BlogPostStatus } from '../blog/entities/blog-status.enum';
 import { RedisService } from '../../redis/redis.service';
+import { AnalyticsService } from '../analytics/analytics.service';
 import { ContactDto } from './dto/public.dto';
+import { isGoogleMapsKey } from '@doctorsite/template-engine/server';
+import { decryptSecret } from '../../common/crypto/secret-box';
 
 @Injectable()
 export class PublicService {
   constructor(
     private readonly redis: RedisService,
+    private readonly analytics: AnalyticsService,
+    private readonly config: ConfigService,
     @InjectRepository(Website)
     private readonly websitesRepo: Repository<Website>,
     @InjectRepository(WebsiteDomain)
@@ -54,6 +62,65 @@ export class PublicService {
     private readonly auditRepo: Repository<AuditLog>,
   ) {}
 
+  private resolveMapsApiKey(encrypted: string | null | undefined) {
+    const fallback = this.config.get<string>('maps.apiKey') || null;
+    if (!encrypted) return fallback;
+    const secret =
+      this.config.get<string>('security.dataEncryptionKey') ||
+      this.config.get<string>('jwt.accessSecret') ||
+      '';
+    try {
+      const key = decryptSecret(encrypted, secret);
+      // The key is sent to every visitor, so never pass on a value that is not one.
+      return isGoogleMapsKey(key) ? key : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  private platformSubdomain(host: string): string | null {
+    const suffixes = [
+      this.config.get<string>('platform.domain') || 'doctorpages.site',
+      'doctorpages.site',
+      'doctorsite.app',
+      this.config.get<string>('platform.localDomain') || 'doctorsite.localhost',
+    ];
+    for (const suffix of suffixes) {
+      const normalizedSuffix = suffix.toLowerCase();
+      if (!host.endsWith(`.${normalizedSuffix}`)) continue;
+      const sub = host.slice(0, -(normalizedSuffix.length + 1));
+      if (!sub || sub.includes('.') || sub === 'www' || sub === 'app') return null;
+      return sub;
+    }
+    return null;
+  }
+
+  private async findPublishedByPlatformSubdomain(host: string) {
+    const subdomain = this.platformSubdomain(host);
+    if (!subdomain) return null;
+    return this.websitesRepo.findOne({
+      where: { subdomain, status: WebsiteStatus.PUBLISHED },
+    });
+  }
+
+  /**
+   * Canonical custom domain for SEO: a verified custom domain with active SSL,
+   * preferring the one marked primary. Null means the platform subdomain is canonical.
+   */
+  private async findPrimaryCustomHost(websiteId: string): Promise<string | null> {
+    const domains = await this.domainsRepo.find({
+      where: {
+        websiteId,
+        type: DomainType.CUSTOM,
+        status: DomainStatus.VERIFIED,
+        sslStatus: SslStatus.ACTIVE,
+      },
+      order: { createdAt: 'ASC' },
+    });
+    const chosen = domains.find((d) => d.isPrimary) ?? domains[0];
+    return chosen ? this.normalizeHost(chosen.hostname) : null;
+  }
+
   private normalizeHost(host: string): string {
     return host
       .toLowerCase()
@@ -80,19 +147,38 @@ export class PublicService {
         status: DomainStatus.VERIFIED,
       },
     });
-    if (!domain) throw new NotFoundException('Site not found for host');
 
-    const website = await this.websitesRepo.findOne({
-      where: {
-        id: domain.websiteId,
-        status: WebsiteStatus.PUBLISHED,
-      },
-    });
-    if (!website) throw new NotFoundException('Website not published');
+    const website = domain
+      ? await this.websitesRepo.findOne({
+          where: {
+            id: domain.websiteId,
+            status: WebsiteStatus.PUBLISHED,
+          },
+        })
+      : await this.findPublishedByPlatformSubdomain(normalized);
+    if (!website) throw new NotFoundException('Site not found for host');
 
-    const payload = await this.buildPublishedPayload(website.id);
+    const payload = await this.loadPublishedPayload(website.id);
     try {
-      await this.redis.set(cacheKey, JSON.stringify(payload), 60);
+      await this.redis.set(cacheKey, JSON.stringify(payload), 300);
+    } catch {
+      // ignore
+    }
+    return payload;
+  }
+
+  private async loadPublishedPayload(websiteId: string) {
+    const payloadKey = `site:payload:${websiteId}`;
+    try {
+      const cached = await this.redis.get(payloadKey);
+      if (cached) return JSON.parse(cached);
+    } catch {
+      // cache miss / redis down
+    }
+
+    const payload = await this.buildPublishedPayload(websiteId);
+    try {
+      await this.redis.set(payloadKey, JSON.stringify(payload), 300);
     } catch {
       // ignore
     }
@@ -157,6 +243,11 @@ export class PublicService {
       }),
     ]);
 
+    const measurementId = await this.analytics.measurementIdForWebsite(
+      website.id,
+    );
+    const primaryHost = await this.findPrimaryCustomHost(website.id);
+
     return {
       website: {
         id: website.id,
@@ -169,6 +260,10 @@ export class PublicService {
         theme: website.theme,
         publishedConfig: website.publishedConfig,
         publishedAt: website.publishedAt,
+        primaryHost,
+      },
+      analytics: {
+        measurementId,
       },
       doctor: doctor
         ? {
@@ -196,7 +291,25 @@ export class PublicService {
       pages,
       sections,
       navigation,
-      settings,
+      settings: settings
+        ? {
+            whatsappNumber: settings.whatsappNumber,
+            whatsappEnabled: settings.whatsappEnabled,
+            mapsEnabled: settings.mapsEnabled !== false,
+            mapsApiKey: this.resolveMapsApiKey(settings.mapsApiKeyEnc),
+            phone: settings.phone,
+            email: settings.email,
+            showBranding: settings.showBranding,
+            logoUrl: settings.logoUrl,
+            faviconUrl: settings.faviconUrl,
+            locale: settings.locale,
+            bilingualEnabled: settings.bilingualEnabled,
+            customCss: settings.customCss,
+          }
+        : {
+            mapsEnabled: true,
+            mapsApiKey: this.resolveMapsApiKey(null),
+          },
       services,
       chambers,
       testimonials,
@@ -205,6 +318,14 @@ export class PublicService {
   }
 
   async getPage(websiteId: string, slug?: string) {
+    const cacheKey = `site:page:${websiteId}:${slug || '_home'}`;
+    try {
+      const cached = await this.redis.get(cacheKey);
+      if (cached) return JSON.parse(cached);
+    } catch {
+      // cache miss / redis down
+    }
+
     const website = await this.websitesRepo.findOne({
       where: { id: websiteId, status: WebsiteStatus.PUBLISHED },
     });
@@ -228,7 +349,13 @@ export class PublicService {
       order: { sortOrder: 'ASC' },
     });
 
-    return { page, sections, theme: website.theme };
+    const payload = { page, sections, theme: website.theme };
+    try {
+      await this.redis.set(cacheKey, JSON.stringify(payload), 300);
+    } catch {
+      // ignore
+    }
+    return payload;
   }
 
   async contact(websiteId: string, dto: ContactDto) {

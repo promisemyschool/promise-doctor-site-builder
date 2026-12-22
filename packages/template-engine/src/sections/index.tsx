@@ -16,6 +16,11 @@ import {
   SpecialtiesSection,
   TestimonialsSection,
 } from './ContentSections';
+import {
+  PatientGuidesSection,
+  SocialPlatformsSection,
+  VideosSection,
+} from './ExtraSections';
 import { HeroSection } from './HeroSection';
 import {
   AppointmentBookingSection,
@@ -34,6 +39,10 @@ export function SectionRenderer({
   specialty,
   locale,
   demoSlug,
+  mapsEnabled,
+  mapsApiKey,
+  isPreview,
+  hidePhoto,
 }: {
   type: SectionType | string;
   data: unknown;
@@ -45,6 +54,10 @@ export function SectionRenderer({
   specialty?: string | null;
   locale?: SiteLocale | string | null;
   demoSlug?: string | null;
+  mapsEnabled?: boolean;
+  mapsApiKey?: string | null;
+  isPreview?: boolean;
+  hidePhoto?: boolean;
 }) {
   const mapped = normalizeSectionType(String(type));
   if (!mapped) return null;
@@ -59,22 +72,30 @@ export function SectionRenderer({
           specialty={specialty}
           locale={locale}
           demoSlug={demoSlug}
+          isPreview={isPreview}
         />
       );
     case 'doctor-profile':
-      return <DoctorProfileSection data={safe} locale={locale} />;
+      return <DoctorProfileSection data={safe} locale={locale} hidePhoto={hidePhoto} />;
     case 'qualifications':
       return <QualificationsSection data={safe} />;
     case 'experience':
       return <ExperienceSection data={safe} />;
     case 'specialties':
-      return <SpecialtiesSection data={safe} />;
+      return <SpecialtiesSection data={safe} locale={locale} />;
     case 'services':
       return <ServicesSection data={safe} />;
     case 'hospital-affiliations':
       return <HospitalAffiliationsSection data={safe} />;
     case 'chambers':
-      return <ChambersSection data={safe} locale={locale} />;
+      return (
+        <ChambersSection
+          data={safe}
+          locale={locale}
+          mapsEnabled={mapsEnabled}
+          mapsApiKey={mapsApiKey}
+        />
+      );
     case 'appointment-booking':
       return (
         <AppointmentBookingSection
@@ -86,7 +107,7 @@ export function SectionRenderer({
         />
       );
     case 'testimonials':
-      return <TestimonialsSection data={safe} />;
+      return <TestimonialsSection data={safe} locale={locale} />;
     case 'blog-posts':
       return (
         <BlogPostsSection
@@ -99,7 +120,20 @@ export function SectionRenderer({
     case 'faq':
       return <FaqSection data={safe} />;
     case 'gallery':
-      return <GallerySection data={safe} />;
+      return <GallerySection data={safe} locale={locale} />;
+    case 'videos':
+      return <VideosSection data={safe} locale={locale} />;
+    case 'patient-guides':
+      return (
+        <PatientGuidesSection
+          data={safe}
+          locale={locale}
+          demoSlug={demoSlug}
+          linkComponent={linkComponent}
+        />
+      );
+    case 'social-platforms':
+      return <SocialPlatformsSection data={safe} />;
     case 'contact':
       return (
         <ContactSection
@@ -120,3 +154,4 @@ export * from './ContentSections';
 export * from './HeroSection';
 export * from './shared';
 export * from './InteractiveSections';
+export * from './ExtraSections';
