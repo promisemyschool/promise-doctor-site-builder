@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import type { Application, NextFunction, Request, Response } from 'express';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
+import { friendlyValidationError } from './common/pipes/friendly-validation';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 async function bootstrap() {
@@ -69,6 +70,7 @@ async function bootstrap() {
       whitelist: true,
       transform: true,
       forbidNonWhitelisted: true,
+      exceptionFactory: friendlyValidationError,
     }),
   );
   app.useGlobalFilters(new HttpExceptionFilter());
