@@ -19,10 +19,18 @@ export function chamberMapQuery(input: {
   return (input.address || input.name || '').trim();
 }
 
+/** Google browser keys are "AIza" plus 35 characters. Anything else is a typo or an autofilled password. */
+export function isGoogleMapsKey(value?: string | null) {
+  return /^AIza[\w-]{35}$/.test(value?.trim() ?? '');
+}
+
+export const MAPS_KEY_PROBLEM =
+  'That is not a Google Maps API key. Keys start with "AIza" and are 39 characters long.';
+
 export function chamberMapEmbedSrc(query: string, apiKey?: string | null) {
   const place = query.trim();
   if (!place) return '';
-  if (apiKey?.trim()) {
+  if (apiKey && isGoogleMapsKey(apiKey)) {
     return `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(
       apiKey.trim(),
     )}&q=${encodeURIComponent(place)}`;

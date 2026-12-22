@@ -25,6 +25,7 @@ import { BlogPostStatus } from '../blog/entities/blog-status.enum';
 import { RedisService } from '../../redis/redis.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { ContactDto } from './dto/public.dto';
+import { isGoogleMapsKey } from '@doctorsite/template-engine/server';
 import { decryptSecret } from '../../common/crypto/secret-box';
 
 @Injectable()
@@ -69,7 +70,9 @@ export class PublicService {
       this.config.get<string>('jwt.accessSecret') ||
       '';
     try {
-      return decryptSecret(encrypted, secret) || fallback;
+      const key = decryptSecret(encrypted, secret);
+      // The key is sent to every visitor, so never pass on a value that is not one.
+      return isGoogleMapsKey(key) ? key : fallback;
     } catch {
       return fallback;
     }

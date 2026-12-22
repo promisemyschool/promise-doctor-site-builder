@@ -17,6 +17,8 @@ import {
   normalizeLocale,
   normalizeTheme,
   resolveReveal,
+  isGoogleMapsKey,
+  MAPS_KEY_PROBLEM,
   isLocalizedText,
   setLocalized,
   type SectionConfig,
@@ -478,6 +480,10 @@ export default function WebsiteBuilderPage() {
   const saveMutation = useMutation({
     mutationFn: async () => {
       if (!websiteId) throw new Error('No website');
+      // Check first, so a bad key does not leave the draft half saved.
+      if (settings.mapsApiKey.trim() && !isGoogleMapsKey(settings.mapsApiKey)) {
+        throw new Error(MAPS_KEY_PROBLEM);
+      }
       await apiFetch(`/websites/${websiteId}`, {
         method: 'PATCH',
         body: JSON.stringify({ name: siteName }),

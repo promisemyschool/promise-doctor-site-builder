@@ -10,6 +10,8 @@ import { ConfigService } from '@nestjs/config';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import {
+  isGoogleMapsKey,
+  MAPS_KEY_PROBLEM,
   normalizeSectionType,
   validateSectionData,
   validateTheme,
@@ -412,6 +414,8 @@ export class WebsitesService {
         mapsApiKey = '';
       }
     }
+    // Older saves could hold an autofilled password; treat those as no key.
+    if (!isGoogleMapsKey(mapsApiKey)) mapsApiKey = '';
     const { mapsApiKeyEnc: _mapsApiKeyEnc, ...rest } = settings;
     return {
       ...rest,
@@ -557,6 +561,9 @@ export class WebsitesService {
     }
     if (dto.mapsApiKey !== undefined) {
       const trimmed = dto.mapsApiKey.trim();
+      if (trimmed && !isGoogleMapsKey(trimmed)) {
+        throw new BadRequestException(MAPS_KEY_PROBLEM);
+      }
       settings.mapsApiKeyEnc = trimmed
         ? encryptSecret(trimmed, this.encryptionSecret())
         : null;

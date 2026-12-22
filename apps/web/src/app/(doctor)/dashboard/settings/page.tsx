@@ -16,6 +16,7 @@ import {
   TwoStepCard,
 } from '@/components/settings/account-security';
 import { useMe } from '@/lib/use-me';
+import { isGoogleMapsKey } from '@doctorsite/template-engine';
 import { MapsSettingsFields } from '@/components/maps-settings';
 import { Button, buttonClass } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -89,18 +90,22 @@ function OwnerSettings({ staffOnly = false }: { staffOnly?: boolean }) {
   });
 
   const mapsMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (removeKey: boolean) =>
       apiFetch(`/websites/${websiteId}/settings`, {
         method: 'PATCH',
         body: JSON.stringify({
-          mapsEnabled,
-          ...(mapsApiKey.trim() ? { mapsApiKey: mapsApiKey.trim() } : {}),
+          ...(removeKey
+            ? { mapsApiKey: '' }
+            : {
+                mapsEnabled,
+                ...(mapsApiKey.trim() ? { mapsApiKey: mapsApiKey.trim() } : {}),
+              }),
         }),
       }),
-    onSuccess: () => {
+    onSuccess: (_, removeKey) => {
       setMapsApiKey('');
       qc.invalidateQueries({ queryKey: ['website-settings', websiteId] });
-      feedback.success('Map settings saved.');
+      feedback.success(removeKey ? 'Maps key removed.' : 'Map settings saved.');
     },
     onError: (e) => feedback.error(`Could not save map settings: ${errorMessage(e)}`),
   });
@@ -222,11 +227,17 @@ function OwnerSettings({ staffOnly = false }: { staffOnly?: boolean }) {
                   defaultMapsKeyConfigured={settingsQuery.data?.defaultMapsKeyConfigured}
                   onEnabledChange={setMapsEnabled}
                   onKeyChange={setMapsApiKey}
+                  onRemoveKey={() => mapsMutation.mutate(true)}
+                  removing={mapsMutation.isPending}
                 />
                 <Button
                   variant="outline"
-                  disabled={!settingsQuery.data || mapsMutation.isPending}
-                  onClick={() => mapsMutation.mutate()}
+                  disabled={
+                    !settingsQuery.data ||
+                    mapsMutation.isPending ||
+                    (!!mapsApiKey.trim() && !isGoogleMapsKey(mapsApiKey))
+                  }
+                  onClick={() => mapsMutation.mutate(false)}
                 >
                   {mapsMutation.isPending ? 'Saving…' : 'Save map settings'}
                 </Button>
