@@ -1,3 +1,4 @@
+import { isProfileUrl } from '../display';
 import {
   patientGuidesSchema,
   socialPlatformsSchema,
@@ -123,6 +124,8 @@ export function PatientGuidesSection({
 
 export function SocialPlatformsSection({ data }: { data: unknown }) {
   const d = socialPlatformsSchema.parse(data ?? {});
+  // Placeholder links (facebook.com/) are left out; hide the section if none remain.
+  if (!d.items.some((item) => isProfileUrl(item.url || ''))) return null;
   return (
     <SectionShell id="social" tone="muted">
       <SectionHeading title={d.title} />
@@ -133,7 +136,7 @@ export function SocialPlatformsSection({ data }: { data: unknown }) {
       ) : null}
       <div className="ds-social-grid">
         {d.items
-          .filter((item) => item.url)
+          .filter((item) => isProfileUrl(item.url || ''))
           .map((item, index) => (
             <a
               key={`${item.platform}-${index}`}

@@ -21,6 +21,7 @@ import {
 } from './shared';
 import { normalizeLocale, pickText, ui, type SiteLocale } from '../i18n';
 import { withLang } from '../href';
+import { formatPostDate } from '../display';
 import { isSafeMediaUrl } from '../media';
 import { chamberMapEmbedSrc, chamberMapLink, chamberMapQuery } from '../maps';
 
@@ -528,7 +529,7 @@ export function BlogPostsSection({
                   color: 'var(--ds-muted)',
                 }}
               >
-                {item.publishedAt}
+                {formatPostDate(item.publishedAt || '', locale)}
               </p>
               <h3
                 style={{

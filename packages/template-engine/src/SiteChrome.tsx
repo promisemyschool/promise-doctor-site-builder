@@ -5,6 +5,7 @@ import type { SiteRenderModel } from './types';
 import { normalizeLocale, pickText, ui, UI_COPY } from './i18n';
 import { ctaHref, homeHref, languageHref, navHref, safeUserHref } from './href';
 import { platformUrl } from './security';
+import { isProfileUrl } from './display';
 
 type NavKey = 'home' | 'about' | 'services' | 'clinics' | 'education';
 
@@ -141,7 +142,7 @@ function socialLinks(sections: SiteRenderModel['sections']) {
         label: (item.label || item.platform || url).toString(),
       };
     })
-    .filter((link) => /^https?:\/\//i.test(link.url));
+    .filter((link) => isProfileUrl(link.url));
 }
 
 export function SiteFooter({

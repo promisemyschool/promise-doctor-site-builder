@@ -19,6 +19,7 @@ type Service = {
   description?: string | null;
   price?: string | null;
   sortOrder: number;
+  isActive?: boolean;
 };
 
 type Draft = { title: string; description: string; price: string };
@@ -230,7 +231,14 @@ export default function ServicesPage() {
                 ) : (
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="font-semibold">{s.title}</h3>
+                      <h3 className="font-semibold">
+                        {s.title}
+                        {s.isActive === false ? (
+                          <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-normal text-slate-600">
+                            Hidden from website
+                          </span>
+                        ) : null}
+                      </h3>
                       {s.description ? (
                         <p className="mt-1 text-sm text-slate-600">{s.description}</p>
                       ) : null}
@@ -256,6 +264,19 @@ export default function ServicesPage() {
                         onClick={() => move(index, 1)}
                       >
                         <ArrowDown className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={updateMutation.isPending}
+                        onClick={() =>
+                          updateMutation.mutate({
+                            id: s.id,
+                            patch: { isActive: s.isActive === false },
+                          })
+                        }
+                      >
+                        {s.isActive === false ? 'Show' : 'Hide'}
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => startEdit(s)}>
                         Edit

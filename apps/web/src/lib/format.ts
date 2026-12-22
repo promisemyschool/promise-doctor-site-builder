@@ -68,7 +68,7 @@ export function slugify(text: string): string {
   return text
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-') // keeps Bangla titles
     .replace(/^-+|-+$/g, '')
     .slice(0, 80);
 }

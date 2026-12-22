@@ -450,12 +450,13 @@ export function toSiteRenderModel(
             ? currentPath === '/' || currentPath === ''
             : currentPath === page.slug || currentPath.startsWith(`${page.slug}/`),
         ) || pages[0];
+      const isHome = !current || current.isHome || current.slug === '/';
       return {
         title:
           current?.seoTitle ||
-          website.seoTitle ||
-          current?.title ||
-          website.name,
+          (isHome
+            ? website.seoTitle || current?.title || website.name
+            : `${current.title} | ${website.name}`),
         description:
           current?.seoDescription ||
           website.seoDescription ||

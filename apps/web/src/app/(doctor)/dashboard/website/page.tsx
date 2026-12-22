@@ -25,6 +25,7 @@ type DoctorMe = {
 export default function WebsitePage() {
   const qc = useQueryClient();
   const [name, setName] = useState('');
+  const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
 
   const websitesQuery = useQuery({
@@ -114,6 +115,13 @@ export default function WebsitePage() {
     const aliases = specialtyMap[filter] || [filter];
     return allTemplates.filter((t) => aliases.includes(t.specialty.toLowerCase()));
   }, [allTemplates, filter, specialtyKey]);
+
+  const needle = search.trim().toLowerCase();
+  const visible = needle
+    ? filtered.filter((t) =>
+        `${t.name} ${t.specialty} ${t.description}`.toLowerCase().includes(needle),
+      )
+    : filtered;
 
   if (websitesQuery.isLoading) return <LoadingBlock />;
   if (websitesQuery.isError) {
@@ -236,20 +244,27 @@ export default function WebsitePage() {
             ))}
           </div>
 
+          <Input
+            aria-label="Search templates"
+            placeholder="Search templates by name or specialty"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+
           {templatesQuery.isError ? (
             <p className="text-sm text-amber-700">
               Templates API unavailable — showing local registry ({localTemplates.length}).
             </p>
           ) : null}
 
-          {filtered.length === 0 ? (
+          {visible.length === 0 ? (
             <EmptyState
               title="No templates in this filter"
               description="Try another specialty or show all templates."
             />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {filtered.map((t) => {
+              {visible.map((t) => {
                 const active = website.templateId === t.id || website.templateId === t.slug;
                 return (
                   <div
@@ -300,6 +315,13 @@ export default function WebsitePage() {
                         </Link>
                         <Button
                           size="sm"
+                          title={
+                            active
+                              ? 'This template is already on your website'
+                              : !/^[0-9a-f-]{36}$/i.test(t.id)
+                                ? 'Templates could not be loaded from the server. Reload the page.'
+                                : undefined
+                          }
                           disabled={
                             applyTemplateMutation.isPending ||
                             active ||
