@@ -264,13 +264,24 @@ export class AppointmentsService {
     });
     if (!chamber) throw new NotFoundException('Chamber not found');
 
-    const dayOfWeek = new Date(`${date}T00:00:00`).getDay();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
+      throw new BadRequestException('Choose a valid date');
+    }
+    const today = this.today();
+    const empty = (reason: 'past' | 'closed' | 'full') => ({
+      date,
+      chamberId,
+      slots: [] as string[],
+      reason,
+    });
+    if (date < today) return empty('past');
+
+    // Weekday of the calendar date itself, independent of the server's timezone.
+    const dayOfWeek = new Date(`${date}T00:00:00Z`).getUTCDay();
     const schedule = await this.schedulesRepo.findOne({
       where: { chamberId, dayOfWeek },
     });
-    if (!schedule || schedule.isClosed) {
-      return { date, chamberId, slots: [] as string[] };
-    }
+    if (!schedule || schedule.isClosed) return empty('closed');
 
     const duration = chamber.appointmentDurationMinutes || 30;
     const open = this.timeToMinutes(schedule.openTime);
@@ -295,11 +306,24 @@ export class AppointmentsService {
       booked.map((b) => this.normalizeTime(b.startTime).slice(0, 5)),
     );
 
-    return {
-      date,
-      chamberId,
-      slots: allSlots.filter((s) => !bookedStarts.has(s)),
-    };
+    // Today, hide start times that have already passed in Bangladesh.
+    const nowMinutes =
+      date === today ? this.timeToMinutes(this.nowClock()) : -1;
+    const slots = allSlots.filter(
+      (s) => !bookedStarts.has(s) && this.timeToMinutes(s) > nowMinutes,
+    );
+    if (!slots.length) return empty('full');
+    return { date, chamberId, slots, reason: null };
+  }
+
+  /** Current time as HH:MM in Bangladesh. */
+  private nowClock(): string {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Dhaka',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(new Date());
   }
 
   async createPublic(websiteId: string, dto: CreatePublicAppointmentDto) {

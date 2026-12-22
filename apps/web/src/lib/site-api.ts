@@ -477,6 +477,9 @@ export function toSiteRenderModel(
     chambers: (resolved.chambers || []).map((c) => ({
       id: c.id,
       name: c.name,
+      openDays: (c.schedules || [])
+        .filter((s) => !s.isClosed)
+        .map((s) => s.dayOfWeek),
     })),
   };
 }

@@ -67,7 +67,7 @@ export class PublicController {
   @ApiOperation({ summary: 'Available appointment slots' })
   slots(
     @Param('websiteId', ParseUUIDPipe) websiteId: string,
-    @Query('chamberId') chamberId: string,
+    @Query('chamberId', ParseUUIDPipe) chamberId: string,
     @Query('date') date: string,
   ) {
     return this.appointmentsService.getAvailableSlots(

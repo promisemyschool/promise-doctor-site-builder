@@ -13,7 +13,14 @@ import {
   turnstileSiteKey,
 } from '../security';
 
-export type BookingChamber = { id: string; name: string };
+export type BookingChamber = { id: string; name: string; openDays?: number[] };
+
+type SlotState = 'idle' | 'loading' | 'ready' | 'closed' | 'full' | 'past' | 'error';
+
+/** Today's date (YYYY-MM-DD) in Bangladesh, for the date picker's minimum. */
+function todayInDhaka(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date());
+}
 
 export function AppointmentBookingSection({
   data,
@@ -33,6 +40,7 @@ export function AppointmentBookingSection({
   const [chamberId, setChamberId] = useState(chambers[0]?.id || '');
   const [date, setDate] = useState('');
   const [slots, setSlots] = useState<string[]>([]);
+  const [slotState, setSlotState] = useState<SlotState>('idle');
   const [startTime, setStartTime] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -51,21 +59,35 @@ export function AppointmentBookingSection({
   useEffect(() => {
     if (!websiteId || !api || !chamberId || !date) {
       setSlots([]);
+      setSlotState('idle');
       return;
     }
     let cancelled = false;
+    setSlots([]);
+    setStartTime('');
+    setSlotState('loading');
     fetch(
       `${api}/public/sites/${websiteId}/slots?chamberId=${encodeURIComponent(chamberId)}&date=${encodeURIComponent(date)}`,
     )
-      .then((r) => (r.ok ? r.json() : { slots: [] }))
+      .then((r) => {
+        if (!r.ok) throw new Error(`slots ${r.status}`);
+        return r.json();
+      })
       .then((body) => {
-        if (!cancelled) {
-          setSlots(Array.isArray(body.slots) ? body.slots : []);
-          setStartTime('');
-        }
+        if (cancelled) return;
+        const list: string[] = Array.isArray(body.slots) ? body.slots : [];
+        setSlots(list);
+        const reason = body.reason;
+        setSlotState(
+          list.length
+            ? 'ready'
+            : reason === 'closed' || reason === 'past'
+              ? reason
+              : 'full',
+        );
       })
       .catch(() => {
-        if (!cancelled) setSlots([]);
+        if (!cancelled) setSlotState('error');
       });
     return () => {
       cancelled = true;
@@ -125,6 +147,26 @@ export function AppointmentBookingSection({
     }
   }
 
+  const openDays = chambers.find((c) => c.id === chamberId)?.openDays ?? [];
+  const week = [6, 0, 1, 2, 3, 4, 5]; // Bangladesh week starts on Saturday
+  const openDaysText = openDays.length
+    ? `${copy.openDays}: ${[...new Set(openDays)]
+        .sort((a, b) => week.indexOf(a) - week.indexOf(b))
+        .map((d) => copy.weekdays[d])
+        .join(', ')}`
+    : '';
+  const slotProblem =
+    slotState === 'closed'
+      ? copy.slotsClosed
+      : slotState === 'full'
+        ? copy.slotsFull
+        : slotState === 'past'
+          ? copy.slotsPast
+          : slotState === 'error'
+            ? copy.slotsError
+            : '';
+  const slotHint = [slotProblem, openDaysText].filter(Boolean).join(' ');
+
   return (
     <SectionShell id="appointment" tone="surface">
       <SectionHeading title={d.title} description={d.description} />
@@ -183,6 +225,7 @@ export function AppointmentBookingSection({
           <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.dateLabel, copy.date)}</span>
           <input
             type="date"
+            min={todayInDhaka()}
             value={date}
             onChange={(e) => setDate(e.target.value)}
             style={inputStyle}
@@ -193,15 +236,37 @@ export function AppointmentBookingSection({
           <select
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
+            disabled={!slots.length}
+            aria-describedby="ds-slot-hint"
             style={{ ...inputStyle, padding: '0 0.8rem' }}
           >
-            <option value="">{slots.length ? copy.chooseSlot : copy.selectDateFirst}</option>
+            <option value="">
+              {slotState === 'ready'
+                ? copy.chooseSlot
+                : slotState === 'loading'
+                  ? copy.loadingSlots
+                  : slotState === 'idle'
+                    ? copy.selectDateFirst
+                    : copy.noSlots}
+            </option>
             {slots.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
             ))}
           </select>
+          {slotHint ? (
+            <span
+              id="ds-slot-hint"
+              role="status"
+              style={{
+                fontSize: '0.82rem',
+                color: slotState === 'ready' || slotState === 'idle' ? 'var(--ds-muted)' : '#b45309',
+              }}
+            >
+              {slotHint}
+            </span>
+          ) : null}
         </label>
         <label style={{ display: 'grid', gap: '0.35rem' }}>
           <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.notesLabel, copy.notes)}</span>
