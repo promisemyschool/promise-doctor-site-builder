@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
+import { useUnsavedWarning } from '@/lib/use-unsaved-warning';
 import { formatMoney } from '@/lib/format';
 import { errorMessage, useFeedback } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
@@ -44,7 +45,7 @@ function ServiceForm({
   return (
     <div className="grid gap-3 md:grid-cols-2">
       <div className="md:col-span-2">
-        <Label className="mb-1 block">Title</Label>
+        <Label className="mb-1 block">Title *</Label>
         <Input
           value={draft.title}
           onChange={(e) => onChange({ ...draft, title: e.target.value })}
@@ -147,6 +148,8 @@ export default function ServicesPage() {
       },
     );
   }
+
+  useUnsavedWarning(!!(form.title || form.description || form.price) || !!editingId);
 
   async function remove(s: Service) {
     const ok = await feedback.confirm({

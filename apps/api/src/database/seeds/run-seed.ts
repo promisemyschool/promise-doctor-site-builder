@@ -97,6 +97,17 @@ const SPECIALTIES = [
   'Ophthalmologist',
   'ENT Specialist',
   'General Surgeon',
+  'Urologist',
+  'Nephrologist',
+  'Gastroenterologist',
+  'Endocrinologist',
+  'Pulmonologist',
+  'Rheumatologist',
+  'Hepatologist',
+  'Hematologist',
+  'Physiotherapist',
+  'Nutritionist',
+  'Other',
 ];
 
 function slugify(name: string): string {

@@ -15,6 +15,7 @@ import { SiteEffects, WhatsAppWidget } from './SiteEffects';
 import { ScrollToSection } from './ScrollToSection';
 import { ctaHref, standardSectionId } from './href';
 import { findSectionPost } from './section-post';
+import { formatPostDate } from './display';
 import { getSpecialtyMedia, specialtyMediaKey } from './media';
 import { normalizeLocale } from './i18n';
 import { localizeSiteModel } from './localize';
@@ -235,9 +236,7 @@ export function SiteRenderer({
           <article className="ds-wrap ds-main">
             <p style={{ color: 'var(--ds-muted)', fontSize: '0.9rem' }}>
               {blogPost.publishedAt
-                ? new Date(blogPost.publishedAt).toLocaleDateString(
-                    locale === 'bn' ? 'bn-BD' : 'en-GB',
-                  )
+                ? formatPostDate(blogPost.publishedAt, locale)
                 : ''}
             </p>
             <h1>{blogPost.title}</h1>

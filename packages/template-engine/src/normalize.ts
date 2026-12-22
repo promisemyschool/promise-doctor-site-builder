@@ -108,5 +108,6 @@ export function normalizeApiPage(raw: Record<string, unknown>): PageConfig {
     heading: (raw.heading as string) || undefined,
     content: (raw.content as string) || undefined,
     showInNav: raw.showInNav !== false,
+    isPublished: raw.isPublished !== false,
   };
 }

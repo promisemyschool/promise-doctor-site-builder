@@ -8,7 +8,7 @@ import { clearTokens } from '@/lib/auth-storage';
 import { listWebsitesClient } from '@/lib/site-api';
 import { errorMessage, useFeedback } from '@/components/feedback';
 import { MapsSettingsFields } from '@/components/maps-settings';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -163,11 +163,9 @@ export default function SettingsPage() {
               Patients get an SMS (and an email if they gave one) when you accept, reject or
               reschedule. Turning these on or off per channel is not available yet.
             </p>
-            <Link href="/dashboard/appointments">
-              <Button variant="outline" size="sm" className="mt-1">
+            <Link href="/dashboard/appointments" className={buttonClass('outline', 'sm', 'mt-1')}>
                 Review requests
-              </Button>
-            </Link>
+              </Link>
           </CardContent>
         </Card>
 
@@ -207,15 +205,9 @@ export default function SettingsPage() {
           <CardContent className="space-y-3 text-sm text-slate-600">
             <p>Claim a subdomain, verify a custom domain, or connect Google Analytics.</p>
             <div className="flex flex-wrap gap-2">
-              <Link href="/dashboard/website/domains">
-                <Button variant="outline">Domains</Button>
-              </Link>
-              <Link href="/dashboard/analytics">
-                <Button variant="outline">Analytics setup</Button>
-              </Link>
-              <Link href="/dashboard/profile">
-                <Button variant="outline">Edit profile</Button>
-              </Link>
+              <Link href="/dashboard/website/domains" className={buttonClass('outline', 'md')}>Domains</Link>
+              <Link href="/dashboard/analytics" className={buttonClass('outline', 'md')}>Analytics setup</Link>
+              <Link href="/dashboard/profile" className={buttonClass('outline', 'md')}>Edit profile</Link>
             </div>
           </CardContent>
         </Card>

@@ -12,7 +12,7 @@ import {
   listWebsitesClient,
   type WebsiteSummary,
 } from '@/lib/site-api';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/empty-state';
@@ -26,6 +26,7 @@ export default function WebsitePage() {
   const qc = useQueryClient();
   const [name, setName] = useState('');
   const [search, setSearch] = useState('');
+  const [shown, setShown] = useState(12);
   const [filter, setFilter] = useState('all');
 
   const websitesQuery = useQuery({
@@ -189,18 +190,10 @@ export default function WebsitePage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href={`/preview/${website.id}`}>
-            <Button variant="outline">Preview</Button>
-          </Link>
-          <Link href="/dashboard/website/builder">
-            <Button>Open builder</Button>
-          </Link>
-          <Link href="/dashboard/website/pages">
-            <Button variant="outline">Pages</Button>
-          </Link>
-          <Link href="/dashboard/website/domains">
-            <Button variant="outline">Domains</Button>
-          </Link>
+          <Link href={`/preview/${website.id}`} className={buttonClass('outline', 'md')}>Preview</Link>
+          <Link href="/dashboard/website/builder" className={buttonClass('primary', 'md')}>Open builder</Link>
+          <Link href="/dashboard/website/pages" className={buttonClass('outline', 'md')}>Pages</Link>
+          <Link href="/dashboard/website/domains" className={buttonClass('outline', 'md')}>Domains</Link>
         </div>
       </div>
 
@@ -264,7 +257,7 @@ export default function WebsitePage() {
             />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {visible.map((t) => {
+              {visible.slice(0, shown).map((t) => {
                 const active = website.templateId === t.id || website.templateId === t.slug;
                 return (
                   <div
@@ -308,11 +301,9 @@ export default function WebsitePage() {
                         {t.description}
                       </p>
                       <div className="flex gap-2 pt-1">
-                        <Link href={`/site-demo/${t.slug}`} target="_blank">
-                          <Button size="sm" variant="outline">
+                        <Link href={`/site-demo/${t.slug}`} target="_blank" className={buttonClass('outline', 'sm')}>
                             Demo
-                          </Button>
-                        </Link>
+                          </Link>
                         <Button
                           size="sm"
                           title={
@@ -338,6 +329,12 @@ export default function WebsitePage() {
               })}
             </div>
           )}
+
+          {visible.length > shown ? (
+            <Button variant="outline" onClick={() => setShown((n) => n + 12)}>
+              Show more templates ({visible.length - shown} left)
+            </Button>
+          ) : null}
 
           {applyTemplateMutation.isError ? (
             <ErrorState

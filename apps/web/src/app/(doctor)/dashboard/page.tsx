@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { listWebsitesClient, type WebsiteSummary } from '@/lib/site-api';
-import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErrorState, LoadingBlock } from '@/components/empty-state';
 import { DoctorProfileLink } from '@/components/doctor-profile-link';
@@ -206,45 +206,33 @@ export default function DoctorDashboardPage() {
             <CardTitle>Quick actions</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            <Link href="/dashboard/profile">
-              <Button variant="outline" className="w-full justify-start">
+            <Link href="/dashboard/profile" className={buttonClass('outline', 'md', 'w-full justify-start')}>
                 <UserRound className="h-4 w-4" />
                 Edit profile
-              </Button>
-            </Link>
-            <Link href="/dashboard/website/builder">
-              <Button variant="outline" className="w-full justify-start">
+              </Link>
+            <Link href="/dashboard/website/builder" className={buttonClass('outline', 'md', 'w-full justify-start')}>
                 <PencilLine className="h-4 w-4" />
                 Edit website
-              </Button>
-            </Link>
+              </Link>
             {website ? (
-              <Link href={`/preview/${website.id}`}>
-                <Button variant="outline" className="w-full justify-start">
+              <Link href={`/preview/${website.id}`} className={buttonClass('outline', 'md', 'w-full justify-start')}>
                   <Globe2 className="h-4 w-4" />
                   Preview website
-                </Button>
-              </Link>
+                </Link>
             ) : (
-              <Link href="/dashboard/website">
-                <Button variant="outline" className="w-full justify-start">
+              <Link href="/dashboard/website" className={buttonClass('outline', 'md', 'w-full justify-start')}>
                   <Globe2 className="h-4 w-4" />
                   Create website
-                </Button>
-              </Link>
+                </Link>
             )}
-            <Link href="/dashboard/appointments">
-              <Button variant="outline" className="w-full justify-start">
+            <Link href="/dashboard/appointments" className={buttonClass('outline', 'md', 'w-full justify-start')}>
                 <CalendarDays className="h-4 w-4" />
                 Manage appointments
-              </Button>
-            </Link>
-            <Link href="/dashboard/blog">
-              <Button variant="outline" className="w-full justify-start">
+              </Link>
+            <Link href="/dashboard/blog" className={buttonClass('outline', 'md', 'w-full justify-start')}>
                 <FileText className="h-4 w-4" />
                 Add blog post
-              </Button>
-            </Link>
+              </Link>
           </CardContent>
         </Card>
       </div>

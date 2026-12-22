@@ -247,21 +247,21 @@ export default function AppointmentsPage() {
           <CardContent className="space-y-3">
             <div className="grid gap-3 md:grid-cols-2">
               <div>
-                <Label className="mb-1 block">Patient name</Label>
+                <Label className="mb-1 block">Patient name *</Label>
                 <Input
                   value={manual.patientName}
                   onChange={(e) => setManual({ ...manual, patientName: e.target.value })}
                 />
               </div>
               <div>
-                <Label className="mb-1 block">Phone</Label>
+                <Label className="mb-1 block">Phone *</Label>
                 <Input
                   value={manual.patientPhone}
                   onChange={(e) => setManual({ ...manual, patientPhone: e.target.value })}
                 />
               </div>
               <div>
-                <Label className="mb-1 block">Chamber</Label>
+                <Label className="mb-1 block">Chamber *</Label>
                 <select
                   className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
                   value={manual.chamberId}
@@ -277,7 +277,7 @@ export default function AppointmentsPage() {
               </div>
               <div className="flex gap-2">
                 <div className="flex-1">
-                  <Label className="mb-1 block">Date</Label>
+                  <Label className="mb-1 block">Date *</Label>
                   <Input
                     type="date"
                     value={manual.scheduledDate}
@@ -285,7 +285,7 @@ export default function AppointmentsPage() {
                   />
                 </div>
                 <div className="flex-1">
-                  <Label className="mb-1 block">Time</Label>
+                  <Label className="mb-1 block">Time *</Label>
                   <Input
                     type="time"
                     value={manual.startTime}

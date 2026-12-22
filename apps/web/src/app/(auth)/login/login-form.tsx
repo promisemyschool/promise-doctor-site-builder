@@ -32,6 +32,7 @@ function errorText(err: unknown, fallback: string) {
 
 export function LoginForm() {
   const finish = useAuthRedirect();
+  const [remember, setRemember] = useState(true);
   const [mode, setMode] = useState<Mode>('otp');
   const [channel, setChannel] = useState<Channel>('sms');
   const [phone, setPhone] = useState('');
@@ -101,7 +102,7 @@ export function LoginForm() {
         method: 'POST',
         body: JSON.stringify({ ...target, code: value }),
       });
-      finish(data);
+      finish(data, undefined, remember);
     } catch (err) {
       setError(errorText(err, 'That code did not work.'));
       setCode('');
@@ -126,7 +127,7 @@ export function LoginForm() {
           password,
         }),
       });
-      finish(data);
+      finish(data, undefined, remember);
     } catch (err) {
       setError(errorText(err, 'Sign in failed.'));
       setBusy(false);
@@ -299,6 +300,16 @@ export function LoginForm() {
             ) : null}
           </form>
         )}
+
+        <label className="flex items-center gap-2 text-sm text-[var(--color-ink-soft)]">
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-[var(--color-primary)]"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+          />
+          Remember me on this device
+        </label>
 
         {SHOW_DEMO ? (
           <div className="flex flex-wrap justify-center gap-2 pt-1">

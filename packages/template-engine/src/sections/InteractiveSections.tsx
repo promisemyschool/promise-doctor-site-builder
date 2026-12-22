@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { appointmentBookingSchema, contactSchema } from '../validators';
 import { normalizeLocale, pickText, ui, type SiteLocale } from '../i18n';
 import { isSafeEmbedUrl } from '../localize';
+import { formatPostDate } from '../display';
 import { SectionHeading, SectionShell } from './shared';
 import {
   CaptchaWidget,
@@ -47,6 +48,7 @@ export function AppointmentBookingSection({
   const [notes, setNotes] = useState('');
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [tried, setTried] = useState(false);
   const [consent, setConsent] = useState(false);
   const [captcha, setCaptcha] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
@@ -101,6 +103,7 @@ export function AppointmentBookingSection({
       return;
     }
     if (!chamberId || !date || !startTime || !name || !phone) {
+      setTried(true);
       setStatus(copy.bookingIncomplete);
       return;
     }
@@ -136,6 +139,7 @@ export function AppointmentBookingSection({
         );
       }
       setStatus(d.successMessage);
+      setTried(false);
       setName('');
       setPhone('');
       setNotes('');
@@ -218,7 +222,8 @@ export function AppointmentBookingSection({
             aria-required
             autoComplete="name"
             onChange={(e) => setName(e.target.value)}
-            style={inputStyle}
+            aria-invalid={(tried && !name) || undefined}
+            style={tried && !name ? invalidStyle : inputStyle}
           />
         </label>
         <label style={{ display: 'grid', gap: '0.35rem' }}>
@@ -230,7 +235,8 @@ export function AppointmentBookingSection({
             autoComplete="tel"
             placeholder="01XXXXXXXXX"
             onChange={(e) => setPhone(e.target.value)}
-            style={inputStyle}
+            aria-invalid={(tried && !phone) || undefined}
+            style={tried && !phone ? invalidStyle : inputStyle}
           />
         </label>
         <label style={{ display: 'grid', gap: '0.35rem' }}>
@@ -240,8 +246,14 @@ export function AppointmentBookingSection({
             min={todayInDhaka()}
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            style={inputStyle}
+            aria-invalid={(tried && !date) || undefined}
+            style={tried && !date ? invalidStyle : inputStyle}
           />
+          {date ? (
+            <span style={{ fontSize: '0.82rem', color: 'var(--ds-muted)' }}>
+              {formatPostDate(`${date}T06:00:00Z`, locale)}
+            </span>
+          ) : null}
         </label>
         <label style={{ display: 'grid', gap: '0.35rem' }}>
           <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.timeLabel, copy.time)} <span aria-hidden>*</span></span>
@@ -250,7 +262,8 @@ export function AppointmentBookingSection({
             onChange={(e) => setStartTime(e.target.value)}
             disabled={!slots.length}
             aria-describedby="ds-slot-hint"
-            style={{ ...inputStyle, padding: '0 0.8rem' }}
+            aria-invalid={(tried && !startTime) || undefined}
+            style={{ ...(tried && !startTime ? invalidStyle : inputStyle), padding: '0 0.8rem' }}
           >
             <option value="">
               {slotState === 'ready'
@@ -284,6 +297,7 @@ export function AppointmentBookingSection({
           <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{pickText(d.notesLabel, copy.notes)}</span>
           <textarea
             rows={3}
+            placeholder={copy.notesHint}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             style={{
@@ -415,10 +429,11 @@ export function ContactSection({
             <p style={{ margin: 0, color: 'var(--ds-muted)' }}>{d.hours}</p>
           ) : null}
           <form onSubmit={onSubmit} style={{ display: 'grid', gap: '0.6rem', marginTop: '0.5rem' }}>
-            <input placeholder={pickText(d.namePlaceholder, copy.yourName)} value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
-            <input placeholder={pickText(d.emailPlaceholder, copy.email)} value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
-            <input placeholder={pickText(d.phonePlaceholder, copy.phone)} value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} />
+            <input aria-label={pickText(d.namePlaceholder, copy.yourName)} placeholder={pickText(d.namePlaceholder, copy.yourName)} value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
+            <input aria-label={pickText(d.emailPlaceholder, copy.email)} placeholder={pickText(d.emailPlaceholder, copy.email)} value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
+            <input aria-label={pickText(d.phonePlaceholder, copy.phone)} placeholder={pickText(d.phonePlaceholder, copy.phone)} value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} />
             <textarea
+              aria-label={pickText(d.messagePlaceholder, copy.message)}
               placeholder={pickText(d.messagePlaceholder, copy.message)}
               rows={4}
               value={message}
@@ -492,3 +507,5 @@ const inputStyle: React.CSSProperties = {
   padding: '0 0.8rem',
   font: 'inherit',
 };
+
+const invalidStyle: React.CSSProperties = { ...inputStyle, border: '1px solid #dc2626' };

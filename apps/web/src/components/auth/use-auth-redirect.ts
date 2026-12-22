@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { setTokens } from '@/lib/auth-storage';
+import { setRememberMe, setTokens } from '@/lib/auth-storage';
 
 export type AuthResponse = {
   accessToken: string;
@@ -17,7 +17,8 @@ export function useAuthRedirect() {
   const router = useRouter();
   const params = useSearchParams();
   const queryClient = useQueryClient();
-  return (data: AuthResponse, fallbackOverride?: string) => {
+  return (data: AuthResponse, fallbackOverride?: string, remember = true) => {
+    setRememberMe(remember);
     setTokens(data.accessToken, data.refreshToken);
     queryClient.clear();
     const isAdmin = !!data.user.roles?.some((r) =>

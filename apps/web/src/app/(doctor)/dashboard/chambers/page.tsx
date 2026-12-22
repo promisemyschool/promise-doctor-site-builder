@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useUnsavedWarning } from '@/lib/use-unsaved-warning';
 import { errorMessage, useFeedback } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -117,26 +118,26 @@ function ChamberForm({
   return (
     <div className="grid gap-3 md:grid-cols-2">
       <div>
-        <Label className="mb-1 block">Chamber name</Label>
+        <Label className="mb-1 block">Chamber name *</Label>
         <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
       </div>
       <div>
-        <Label className="mb-1 block">Hospital / clinic</Label>
+        <Label className="mb-1 block">Hospital / clinic *</Label>
         <Input
           value={form.hospitalName}
           onChange={(e) => setForm({ ...form, hospitalName: e.target.value })}
         />
       </div>
       <div>
-        <Label className="mb-1 block">City</Label>
+        <Label className="mb-1 block">City *</Label>
         <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
       </div>
       <div>
-        <Label className="mb-1 block">Phone</Label>
+        <Label className="mb-1 block">Phone *</Label>
         <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
       </div>
       <div className="md:col-span-2">
-        <Label className="mb-1 block">Address</Label>
+        <Label className="mb-1 block">Address *</Label>
         <Textarea
           rows={2}
           value={form.address}
@@ -281,6 +282,8 @@ export default function ChambersPage() {
     },
     onError: (e) => feedback.error(`Could not delete chamber: ${errorMessage(e)}`),
   });
+
+  useUnsavedWarning((adding && !!(form.name || form.address || form.phone)) || !!editingId);
 
   async function remove(c: Chamber) {
     const ok = await feedback.confirm({

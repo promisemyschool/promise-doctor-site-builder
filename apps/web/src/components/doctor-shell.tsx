@@ -114,7 +114,9 @@ export function DoctorShell({ children }: { children: React.ReactNode }) {
         </header>
         <PlanReminder />
         <EmailVerifyBanner />
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main className="flex-1 p-4 md:p-6">
+          <div className="max-w-6xl">{children}</div>
+        </main>
       </div>
     </div>
     </FeedbackProvider>

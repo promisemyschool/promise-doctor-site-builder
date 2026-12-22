@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { apiFetch } from '@/lib/api';
-import { Button } from '@/components/ui/button';
+import { buttonClass } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 type AdminStats = {
@@ -77,15 +77,9 @@ export default function AdminDashboardPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Link href="/admin/templates">
-            <Button variant="outline">Templates</Button>
-          </Link>
-          <Link href="/admin/websites">
-            <Button variant="outline">Websites</Button>
-          </Link>
-          <Link href="/admin/doctors">
-            <Button>Manage doctors</Button>
-          </Link>
+          <Link href="/admin/templates" className={buttonClass('outline', 'md')}>Templates</Link>
+          <Link href="/admin/websites" className={buttonClass('outline', 'md')}>Websites</Link>
+          <Link href="/admin/doctors" className={buttonClass('primary', 'md')}>Manage doctors</Link>
         </div>
       </div>
 

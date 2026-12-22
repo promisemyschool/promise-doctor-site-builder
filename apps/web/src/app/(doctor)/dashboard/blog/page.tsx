@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useUnsavedWarning } from '@/lib/use-unsaved-warning';
 import { formatDate, slugify } from '@/lib/format';
 import { renderMarkdown } from '@/lib/markdown';
 import { listWebsitesClient } from '@/lib/site-api';
@@ -66,6 +67,8 @@ export default function BlogPage() {
     enabled: !!websiteId,
     queryFn: () => apiFetch<BlogPost[]>(`/websites/${websiteId}/blog/posts`),
   });
+
+  useUnsavedWarning(!!editing || JSON.stringify(form) !== JSON.stringify(emptyForm));
 
   function reset() {
     setEditing(null);

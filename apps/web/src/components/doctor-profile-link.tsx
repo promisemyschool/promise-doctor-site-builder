@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   isWebsitePublished,
@@ -22,6 +22,7 @@ export function DoctorProfileLink({
     setHref(resolveDoctorProfileHref(website));
   }, [website]);
 
+  const [copied, setCopied] = useState(false);
   const external = href.startsWith('http');
 
   return (
@@ -63,9 +64,27 @@ export function DoctorProfileLink({
               <Button variant="outline">Open profile</Button>
             </Link>
           )}
-          <Link href="/dashboard/website/domains">
-            <Button variant="outline">Manage domains</Button>
-          </Link>
+          {published && external ? (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  void navigator.clipboard.writeText(href).then(() => setCopied(true));
+                }}
+              >
+                {copied ? 'Link copied' : 'Copy link'}
+              </Button>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(href)}`}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonClass('outline')}
+              >
+                Share on WhatsApp
+              </a>
+            </>
+          ) : null}
+          <Link href="/dashboard/website/domains" className={buttonClass('outline', 'md')}>Manage domains</Link>
         </div>
       </CardContent>
     </Card>

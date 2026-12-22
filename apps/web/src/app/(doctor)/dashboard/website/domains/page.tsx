@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { errorMessage, useFeedback } from '@/components/feedback';
 import { listWebsitesClient } from '@/lib/site-api';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -107,9 +107,7 @@ export default function DomainsPage() {
       <EmptyState
         title="Create a website first"
         action={
-          <Link href="/dashboard/website">
-            <Button>Go to website</Button>
-          </Link>
+          <Link href="/dashboard/website" className={buttonClass('primary', 'md')}>Go to website</Link>
         }
       />
     );

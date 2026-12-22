@@ -29,7 +29,7 @@ import {
   mapWebsiteSections,
   type WebsiteDetail,
 } from '@/lib/site-api';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -713,9 +713,7 @@ export default function WebsiteBuilderPage() {
         title="No website yet"
         description="Create a website before opening the builder."
         action={
-          <Link href="/dashboard/website">
-            <Button>Create website</Button>
-          </Link>
+          <Link href="/dashboard/website" className={buttonClass('primary', 'md')}>Create website</Link>
         }
       />
     );
@@ -753,11 +751,9 @@ export default function WebsiteBuilderPage() {
               {v}
             </button>
           ))}
-          <Link href={`/preview/${websiteId}`} target="_blank">
-            <Button variant="outline" size="sm">
+          <Link href={`/preview/${websiteId}`} target="_blank" className={buttonClass('outline', 'sm')}>
               Open preview
-            </Button>
-          </Link>
+            </Link>
           <Button
             variant="outline"
             size="sm"
@@ -775,9 +771,7 @@ export default function WebsiteBuilderPage() {
               {publishMutation.isPending ? 'Publishing…' : 'Publish'}
             </Button>
           ) : (
-            <Link href="/dashboard/billing">
-              <Button size="sm">Purchase a plan to publish</Button>
-            </Link>
+            <Link href="/dashboard/billing" className={buttonClass('primary', 'sm')}>Purchase a plan to publish</Link>
           )}
         </div>
       </div>

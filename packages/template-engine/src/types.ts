@@ -102,6 +102,7 @@ export interface PageConfig {
   heading?: string;
   content?: string;
   showInNav?: boolean;
+  isPublished?: boolean;
   sectionIds?: string[];
 }
 
