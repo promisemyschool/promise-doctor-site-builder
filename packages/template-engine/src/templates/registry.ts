@@ -1049,6 +1049,24 @@ export function listTemplates(specialty?: string): TemplateDefinition[] {
   );
 }
 
+/** The Signature layout draws its week dial from chamber hours, so its demo needs sample ones. */
+const DEMO_HOURS = [
+  [6, 1, 3].map((day) => ({ day, open: '17:00', close: '21:00' })),
+  [0, 2, 4].map((day) => ({ day, open: '16:00', close: '19:00' })),
+];
+
+function demoChambers(template: { layoutStyle: string; defaultSections: Array<{ type: string; data: Record<string, unknown> }> }) {
+  if (template.layoutStyle !== 'signature') return undefined;
+  const items = template.defaultSections.find((s) => s.type === 'chambers')?.data.items;
+  if (!Array.isArray(items)) return undefined;
+  return items.slice(0, DEMO_HOURS.length).map((item, i) => ({
+    id: `demo-chamber-${i + 1}`,
+    name: String(item?.name ?? ''),
+    openDays: DEMO_HOURS[i].map((h) => h.day),
+    hours: DEMO_HOURS[i],
+  }));
+}
+
 export function buildDemoSiteModel(templateSlug: string) {
   const template = getTemplate(templateSlug) || templates[0];
   const doctorName =
@@ -1072,6 +1090,7 @@ export function buildDemoSiteModel(templateSlug: string) {
       template === mazharReferenceTemplate
         ? template.defaultSections
         : withDemoExtras(template.defaultSections),
+    chambers: demoChambers(template),
     pages: template.defaultPages,
     nav: template.defaultPages.map((p) => ({
       label: p.title,

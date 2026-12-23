@@ -38,6 +38,7 @@ export function SignatureHero({
   const copy = ui(loc);
   const media = getSpecialtyMedia(specialty);
   const own = isSafeMediaUrl(d.imageUrl);
+  const stock = !own || String(d.imageUrl).startsWith('/templates/');
   const words = d.headline.split(/\s+/).filter(Boolean);
   const longest = Math.max(6, ...words.map((w) => [...w.replace(/\p{M}/gu, '')].length));
   const phone = typeof d.phone === 'string' ? d.phone : '';
@@ -82,7 +83,7 @@ export function SignatureHero({
             width={962}
             height={1141}
             fetchPriority="high"
-            style={!own && media.portraitFocus ? { objectPosition: media.portraitFocus } : undefined}
+            style={!stock ? undefined : { objectPosition: media.portraitFocus || '50% 0%' }}
           />
         </WeekDial>
       </div>

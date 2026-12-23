@@ -26,7 +26,7 @@ export function MarketingHeader() {
         </Link>
         <nav className="hidden gap-8 md:flex">
           {[
-            ['Example', '/#live-example'],
+            ['Examples', '/#live-example'],
             ['Services', '/#services'],
             ['How it works', '/#process'],
             ['Templates', '/#catalogue'],

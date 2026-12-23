@@ -118,7 +118,7 @@ export default function HomePage() {
                   Create your website <span aria-hidden>→</span>
                 </Link>
                 <Link href="#live-example" className="btn-ghost">
-                  See a live example
+                  See live examples
                 </Link>
               </div>
               <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-[var(--color-rule)] pt-6">

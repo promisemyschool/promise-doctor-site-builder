@@ -6,7 +6,7 @@ import { normalizeLocale, pickText, ui, type SiteLocale } from '../i18n';
 import { isSafeEmbedUrl } from '../localize';
 import { formatPostDate } from '../display';
 import { SectionHeading, SectionShell } from './shared';
-import { dayLabel, localDigits, upcomingVisits, type ChamberHours, type Visit } from '../visits';
+import { dayLabel, localDigits, minutesOf, upcomingVisits, type ChamberHours, type Visit } from '../visits';
 import {
   CaptchaWidget,
   ConsentCheckbox,
@@ -64,12 +64,30 @@ export function AppointmentBookingSection({
   const [captcha, setCaptcha] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
   const api = resolveBrowserApiUrl(apiUrl);
+  // Template demos show sample times and never contact the API.
+  const isDemo = Boolean(websiteId?.startsWith('demo-'));
+  const demoHours = isDemo ? JSON.stringify(chambers.find((c) => c.id === chamberId)?.hours ?? []) : '';
 
   useEffect(() => {
     if (chambers[0]?.id && !chamberId) setChamberId(chambers[0].id);
   }, [chambers, chamberId]);
 
   useEffect(() => {
+    if (demoHours && date) {
+      const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+      const hours = (JSON.parse(demoHours) as ChamberHours[]).filter((h) => h.day === day);
+      const times = hours.flatMap((h) => {
+        const from = minutesOf(h.open);
+        return Array.from({ length: Math.floor((minutesOf(h.close) - from) / 30) }, (_, i) => {
+          const at = from + i * 30;
+          return `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`;
+        });
+      });
+      setStartTime('');
+      setSlots(times);
+      setSlotState(times.length ? 'ready' : 'closed');
+      return;
+    }
     if (!websiteId || !api || !chamberId || !date) {
       setSlots([]);
       setSlotState('idle');
@@ -105,11 +123,11 @@ export function AppointmentBookingSection({
     return () => {
       cancelled = true;
     };
-  }, [websiteId, api, chamberId, date]);
+  }, [websiteId, api, chamberId, date, demoHours]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!websiteId || !api) {
+    if (!websiteId || !api || isDemo) {
       setStatus(copy.bookingUnavailable);
       return;
     }
