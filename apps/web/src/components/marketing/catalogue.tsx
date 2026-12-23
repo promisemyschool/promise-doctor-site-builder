@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { templates } from '@doctorsite/template-engine';
+import { SnapRow } from './snap-row';
 
 const LABELS: Record<string, string> = {
   cardiology: 'Cardiology',
@@ -303,7 +304,8 @@ export function TemplateCatalogue() {
   const close = useCallback(() => setOpen(null), []);
 
   const filtered = active === 'All' ? templates : templates.filter((t) => t.specialty === active);
-  const limit = cols * 2;
+  // On phones the cards are a swipeable row, so nothing needs hiding.
+  const limit = cols === 1 ? filtered.length : cols * 2;
   const visible = expanded ? filtered : filtered.slice(0, limit);
   const hidden = filtered.length - visible.length;
 
@@ -337,10 +339,13 @@ export function TemplateCatalogue() {
           );
         })}
       </div>
-      <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {visible.map((template) => (
-          <TemplateCard key={template.slug} template={template} onOpen={() => setOpen(template)} />
-        ))}
+      <div className="mt-8 md:mt-10">
+        {/* Keyed by filter so a new filter starts from the first card. */}
+        <SnapRow key={active} label="Templates" className="md:grid md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          {visible.map((template) => (
+            <TemplateCard key={template.slug} template={template} onOpen={() => setOpen(template)} />
+          ))}
+        </SnapRow>
       </div>
       {filtered.length > limit ? (
         <div className="mt-10 flex justify-center">

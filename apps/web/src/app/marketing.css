@@ -179,7 +179,6 @@
 }
 
 .ds-marketing .hero-window {
-  container-type: inline-size;
   position: relative;
   overflow: hidden;
   border-radius: 18px;
@@ -188,21 +187,7 @@
   box-shadow: 0 50px 90px -40px rgba(13, 38, 35, 0.45), 0 0 0 8px rgba(255, 255, 255, 0.55);
 }
 
-.ds-marketing .hero-window .frame {
-  position: relative;
-  height: calc(100cqw * 900 / 1280);
-  overflow: hidden;
-  background: #f1efe9;
-}
-
-.ds-marketing .hero-window iframe {
-  width: 1280px;
-  height: 900px;
-  border: 0;
-  transform-origin: 0 0;
-  transform: scale(calc(100cqw / 1280px));
-  pointer-events: none;
-}
+.ds-marketing .hero-window img { width: 100%; height: auto; }
 
 .ds-marketing .float-card {
   position: absolute;
@@ -240,27 +225,6 @@
 .ds-marketing .night .display { color: #fdfbf6; }
 .ds-marketing .night .display em { color: #f19a7f; }
 .ds-marketing .night .eyebrow { color: #9fd3c4; }
-
-.ds-marketing .bento {
-  border-radius: 20px;
-  border: 1px solid var(--color-rule);
-  background: var(--color-paper);
-  padding: 1.6rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.ds-marketing .icon-badge {
-  display: inline-flex;
-  height: 2.5rem;
-  width: 2.5rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  font-size: 1.1rem;
-}
 
 .ds-marketing .spec-pill {
   display: inline-flex;
@@ -585,4 +549,78 @@
   padding: 0 1rem 0.7rem;
   color: var(--color-muted);
   font-size: 12px;
+}
+
+/* Swipeable rows on small screens (see snap-row.tsx) */
+.ds-marketing .snap-controls { display: none; }
+.ds-marketing .service-grid { background: var(--color-rule); }
+
+@media (max-width: 767.98px) {
+  .ds-marketing .snap-track {
+    position: relative;
+    display: flex;
+    gap: 0.85rem;
+    /* Bleeds to the edge of the section, which has 1.5rem of side padding. */
+    margin-inline: -1.5rem;
+    padding: 0.25rem 1.5rem 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 1.5rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .ds-marketing .snap-track::-webkit-scrollbar { display: none; }
+  .ds-marketing .snap-track > * { flex: 0 0 min(82%, 340px); min-width: 0; scroll-snap-align: start; }
+
+  .ds-marketing .snap-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+  }
+  .ds-marketing .snap-progress {
+    position: relative;
+    flex: 1;
+    height: 2px;
+    margin-right: 1rem;
+    overflow: hidden;
+    border-radius: 2px;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+  }
+  .ds-marketing .snap-progress > span {
+    position: absolute;
+    inset-block: 0;
+    min-width: 24px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .ds-marketing .snap-controls button {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: opacity 200ms ease, background 200ms ease;
+  }
+  .ds-marketing .snap-controls button:active { background: color-mix(in srgb, currentColor 14%, transparent); }
+  .ds-marketing .snap-controls button[aria-disabled='true'] { opacity: 0.35; cursor: default; }
+  .ds-marketing .snap-controls button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+  .ds-marketing .service-grid { background: none; }
+  .ds-marketing .service-grid .service-card { border: 1px solid var(--color-rule); border-radius: 20px; }
+
+  /* The line joining the numbered steps continues from card to card. */
+  .ds-marketing .step-track { gap: 0; }
+  .ds-marketing .step-track > li { flex-basis: min(74%, 290px); padding-right: 1.75rem; position: relative; }
+  .ds-marketing .step-track > li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1.3rem;
+    height: 1px;
+    background: rgba(159, 211, 196, 0.3);
+  }
 }

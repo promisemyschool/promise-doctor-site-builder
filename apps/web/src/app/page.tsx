@@ -1,9 +1,12 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { templates } from '@doctorsite/template-engine';
 import { MarketingHeader } from '@/components/marketing/site-header';
 import { MarketingFooter } from '@/components/marketing/site-footer';
 import { TemplateCatalogue } from '@/components/marketing/catalogue';
 import { MarketingPlans } from '@/components/marketing/plans';
+import { PracticeFeatures } from '@/components/marketing/practice-features';
+import { SnapRow } from '@/components/marketing/snap-row';
 import { LiveExample } from '@/components/marketing/live-example';
 import { MARKETING_METADATA } from '@/lib/marketing-metadata';
 import { MARKETING_SERVICES } from '@/lib/marketing-services';
@@ -26,35 +29,6 @@ const SPECIALTY_LABELS: Record<string, string> = {
   ent: 'ENT',
   neurology: 'Neurology',
 };
-
-const FEATURES = [
-  {
-    icon: 'অ',
-    title: 'Bengali and English, side by side',
-    body: 'Every section has both languages. Patients switch with one tap, and chamber hours read naturally in either.',
-    wide: true,
-  },
-  {
-    icon: '⌖',
-    title: 'Every chamber, on the map',
-    body: 'Addresses, hours, and Google Maps links for each practice location.',
-  },
-  {
-    icon: '✦',
-    title: 'Templates by specialty',
-    body: 'Six layouts for each of 13 specialties, written for that practice.',
-  },
-  {
-    icon: '৳',
-    title: 'Pay with bKash, publish instantly',
-    body: 'Build for free. Your site goes live as soon as your maintenance payment succeeds.',
-  },
-  {
-    icon: '◎',
-    title: 'Your own domain',
-    body: 'Start on a Doctor Pages subdomain, then connect a custom domain whenever you are ready.',
-  },
-] as const;
 
 const STEPS = [
   { t: 'Sign in', n: 'Create your doctor account. A draft website is ready in seconds.' },
@@ -137,33 +111,33 @@ export default function HomePage() {
               </dl>
             </div>
 
-            <div className="relative">
-              <Link href="/site-demo/cardiology-01" className="hero-window block" aria-label="Open the cardiology demo site">
+            <div className="relative hidden md:block">
+              <a
+                href="https://milon.doctorpages.site"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hero-window block"
+                aria-label="Visit Dr. Md. Shahidur Rahman Milon's live website (opens in a new tab)"
+              >
                 <div className="ref-chrome" style={{ background: '#fbf9f4' }}>
                   <span className="ref-dot" style={{ background: '#ef4444' }} />
                   <span className="ref-dot" style={{ background: '#f59e0b' }} />
                   <span className="ref-dot" style={{ background: '#10b981' }} />
-                  <span className="ref-host">ayesha-cardiology.doctorpages.site</span>
+                  <span className="ref-host">milon.doctorpages.site</span>
                 </div>
-                <div className="frame">
-                  <iframe
-                    src="/site-demo/cardiology-01?thumb=1&lang=en"
-                    title="Cardiology demo site preview"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                  />
-                </div>
-              </Link>
-              <div className="float-card -left-6 bottom-10 hidden md:block">
+                {/* A screenshot, because live sites do not allow being embedded in a frame. */}
+                <Image src="/marketing/milon-home.webp" alt="" width={1600} height={1066} sizes="(min-width: 1024px) 620px, 100vw" />
+              </a>
+              <div className="float-card -left-6 bottom-10">
                 <div className="flex items-center gap-2">
                   <span className="inline-block h-2 w-2 rounded-full" style={{ background: '#10b981' }} />
                   <span className="font-semibold">Published</span>
                 </div>
                 <div className="mt-1" style={{ color: 'var(--color-muted)' }}>
-                  Paid via bKash · plan active
+                  A real doctor’s site, live now
                 </div>
               </div>
-              <div className="float-card delay -right-4 -top-5 hidden md:block">
+              <div className="float-card delay -right-4 -top-5">
                 <div className="flex items-center gap-2 font-semibold">
                   <span className="rounded-md px-1.5 py-0.5 text-[11px] text-white" style={{ background: 'var(--color-primary)' }}>
                     EN
@@ -198,21 +172,26 @@ export default function HomePage() {
                 Talk to the team
               </Link>
             </div>
-            <div className="grid gap-px overflow-hidden rounded-[20px] border border-[var(--color-rule)] sm:grid-cols-2" style={{ background: 'var(--color-rule)' }}>
-              {MARKETING_SERVICES.map((s) => (
-                <Link key={s.slug} href={`/services/${s.slug}`} className="service-card group">
-                  <div className="typed-label" style={{ color: 'var(--color-secondary-ink)' }}>
-                    {s.group}
-                  </div>
-                  <h3 className="display mt-3 text-[1.3rem]">{s.title}</h3>
-                  <p className="mt-2 text-[14px] leading-relaxed" style={{ color: 'var(--color-ink-soft)' }}>
-                    {s.summary}
-                  </p>
-                  <span className="mt-auto pt-5 text-[13px] font-semibold" style={{ color: 'var(--color-primary)' }}>
-                    View details <span aria-hidden>→</span>
-                  </span>
-                </Link>
-              ))}
+            <div className="min-w-0">
+              <SnapRow
+                label="Promise Lab services"
+                className="service-grid md:grid md:grid-cols-2 md:gap-px md:overflow-hidden md:rounded-[20px] md:border md:border-[var(--color-rule)]"
+              >
+                {MARKETING_SERVICES.map((s) => (
+                  <Link key={s.slug} href={`/services/${s.slug}`} className="service-card group">
+                    <div className="typed-label" style={{ color: 'var(--color-secondary-ink)' }}>
+                      {s.group}
+                    </div>
+                    <h3 className="display mt-3 text-[1.3rem]">{s.title}</h3>
+                    <p className="mt-2 text-[14px] leading-relaxed" style={{ color: 'var(--color-ink-soft)' }}>
+                      {s.summary}
+                    </p>
+                    <span className="mt-auto pt-5 text-[13px] font-semibold" style={{ color: 'var(--color-primary)' }}>
+                      View details <span aria-hidden>→</span>
+                    </span>
+                  </Link>
+                ))}
+              </SnapRow>
             </div>
           </div>
         </section>
@@ -229,34 +208,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Features bento */}
-        <section className="mx-auto w-full max-w-7xl px-6 py-20 md:py-28">
-          <div className="grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
-            <div>
-              <div className="eyebrow">Why doctors choose us</div>
-              <h2 className="display mt-5 text-[clamp(2.2rem,4.4vw,3.6rem)]">
-                Made for how doctors
-                <br />
-                <em>actually</em> practise.
-              </h2>
-            </div>
-            <p className="max-w-md text-[16px] leading-relaxed md:justify-self-end" style={{ color: 'var(--color-ink-soft)' }}>
-              Most specialists in Bangladesh see patients across several chambers and in two languages. Doctor Pages is
-              built around that from the start, not adapted from a generic builder.
-            </p>
-          </div>
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
-            {FEATURES.map((f) => (
-              <article key={f.title} className={`bento lift-card ${'wide' in f && f.wide ? 'md:col-span-2' : ''}`}>
-                <span className="icon-badge">{f.icon}</span>
-                <h3 className="display mt-6 text-[1.5rem]">{f.title}</h3>
-                <p className="mt-2 max-w-md text-[14.5px] leading-relaxed" style={{ color: 'var(--color-ink-soft)' }}>
-                  {f.body}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <PracticeFeatures />
 
         {/* Process — dark band */}
         <section id="process" className="mx-auto w-full max-w-7xl px-4 md:px-6">
@@ -265,21 +217,23 @@ export default function HomePage() {
             <h2 className="display mt-5 max-w-2xl text-[clamp(2.2rem,4.4vw,3.6rem)]">
               Four steps. <em>No developer</em> needed.
             </h2>
-            <ol className="relative mt-14 grid gap-10 md:grid-cols-4 md:gap-6">
-              <div aria-hidden className="absolute left-5 right-5 top-5 hidden h-px md:block" style={{ background: 'rgba(159,211,196,0.3)' }} />
-              {STEPS.map((step, i) => (
-                <li key={step.t}>
-                  <span className="step-dot" style={{ background: 'var(--color-night)', borderColor: '#9fd3c4', color: '#9fd3c4' }}>
-                    {i + 1}
-                  </span>
-                  <div className="display mt-5 text-[1.35rem]">{step.t}</div>
-                  <p className="mt-2 text-[14px] leading-relaxed" style={{ color: 'rgba(231,239,233,0.72)' }}>
-                    {step.n}
-                  </p>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-14 flex flex-wrap gap-3">
+            <div className="mt-10 md:mt-14">
+              <SnapRow as="ol" label="Four steps from sign-up to live" className="step-track md:relative md:grid md:grid-cols-4 md:gap-6">
+                <div aria-hidden className="absolute left-5 right-5 top-5 hidden h-px md:block" style={{ background: 'rgba(159,211,196,0.3)' }} />
+                {STEPS.map((step, i) => (
+                  <li key={step.t}>
+                    <span className="step-dot" style={{ background: 'var(--color-night)', borderColor: '#9fd3c4', color: '#9fd3c4' }}>
+                      {i + 1}
+                    </span>
+                    <div className="display mt-5 text-[1.35rem]">{step.t}</div>
+                    <p className="mt-2 text-[14px] leading-relaxed" style={{ color: 'rgba(231,239,233,0.72)' }}>
+                      {step.n}
+                    </p>
+                  </li>
+                ))}
+              </SnapRow>
+            </div>
+            <div className="mt-10 flex flex-wrap gap-3 md:mt-14">
               <Link href="/register" className="btn-accent">
                 Start building free <span aria-hidden>→</span>
               </Link>
