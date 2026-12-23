@@ -5,6 +5,7 @@
  */
 import { SECTION_FIELDS, ANIMATION_OPTIONS, type FieldDef } from './section-fields';
 import { SECTION_BACKGROUNDS } from './section-style';
+import { CARDIO_LAYOUTS, SPECIALITY_LAYOUTS } from './types';
 import { isLocalizedText } from './localized-text';
 import { isSafeMediaUrl } from './media';
 import { isRevealStyle } from './reveal';
@@ -265,7 +266,7 @@ const THEME_COLOR_KEYS = [
   'textColor',
   'mutedTextColor',
 ];
-const LAYOUTS = ['split-hero', 'centered-hero', 'editorial', 'overlay-hero', 'minimal', 'bold-bands', 'signature'];
+const LAYOUTS = ['split-hero', 'centered-hero', 'editorial', 'overlay-hero', 'minimal', 'bold-bands', 'signature', ...CARDIO_LAYOUTS, ...SPECIALITY_LAYOUTS];
 
 export function validateTheme(theme: unknown): ValidationResult {
   const c = new Collector('theme.');

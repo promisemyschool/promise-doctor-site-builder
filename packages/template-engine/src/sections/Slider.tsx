@@ -14,7 +14,7 @@ import {
 import { ArrowLeftIcon, ArrowRightIcon } from '../icons';
 
 /** How many slides fit at once is decided per kind in site.css (`.ds-slider[data-kind]`). */
-export type SliderKind = 'focus' | 'stories' | 'videos' | 'guides' | 'gallery' | 'posts';
+export type SliderKind = 'focus' | 'stories' | 'videos' | 'guides' | 'gallery' | 'posts' | 'services' | 'chambers';
 
 /**
  * Horizontal slider built on native scroll-snap, so touch swipe, trackpads and
@@ -26,6 +26,7 @@ export function Slider({
   label,
   heading,
   labels,
+  onActive,
   children,
 }: {
   kind: SliderKind;
@@ -33,6 +34,8 @@ export function Slider({
   label: string;
   heading?: ReactNode;
   labels: { prev: string; next: string };
+  /** Called with the slide being read: the first at the start of the row, the last at its end. */
+  onActive?: (index: number) => void;
   children: ReactNode;
 }) {
   const track = useRef<HTMLDivElement>(null);
@@ -41,6 +44,7 @@ export function Slider({
   const swallowClick = useRef(false);
   const [edges, setEdges] = useState({ overflow: false, start: true, end: false });
   const count = Children.count(children);
+  const active = useRef(0);
 
   const measure = useCallback(() => {
     const el = track.current;
@@ -63,7 +67,12 @@ export function Slider({
       line.current.style.width = `${size * 100}%`;
       line.current.style.left = `${at * (1 - size) * 100}%`;
     }
-  }, []);
+    const index = overflow ? Math.round((el.scrollLeft / max) * (el.children.length - 1)) : 0;
+    if (index !== active.current) {
+      active.current = index;
+      onActive?.(index);
+    }
+  }, [onActive]);
 
   useEffect(() => {
     const el = track.current;

@@ -25,7 +25,7 @@ export interface SpecialtyMedia {
 }
 
 const MEDIA_VERSION = '20261219';
-const PREVIEW_VERSION = '20261222p';
+const PREVIEW_VERSION = '20261224a';
 
 function asset(path: string): string {
   return `${path}?v=${MEDIA_VERSION}`;
@@ -39,9 +39,11 @@ function mediaFor(
   key: SpecialtyMediaKey,
   portraitAlt: string,
   heroAlt: string,
+  /** Whose portrait to show; must suit the demo doctor's name. */
+  portraitOf: SpecialtyMediaKey = key,
 ): SpecialtyMedia {
   return {
-    portrait: asset(`/templates/${key}/portrait.webp`),
+    portrait: asset(`/templates/${portraitOf}/portrait.webp`),
     hero: asset(`/templates/${key}/hero.webp`),
     clinic: asset(`/templates/${key}/clinic.webp`),
     consult: asset(`/templates/${key}/consult.webp`),
@@ -93,6 +95,7 @@ const MEDIA: Record<SpecialtyMediaKey, SpecialtyMedia> = {
     'dental',
     'Dentist in a clinical portrait',
     'Dental clinic consultation',
+    'gynecology',
   ),
   surgery: mediaFor(
     'surgery',
@@ -103,11 +106,13 @@ const MEDIA: Record<SpecialtyMediaKey, SpecialtyMedia> = {
     'ophthalmology',
     'Ophthalmologist in a clinical portrait',
     'Eye clinic consultation',
+    'gynecology',
   ),
   psychiatry: mediaFor(
     'psychiatry',
     'Psychiatrist in a clinical portrait',
     'Calm psychiatric consultation room',
+    'gynecology',
   ),
   ent: mediaFor(
     'ent',

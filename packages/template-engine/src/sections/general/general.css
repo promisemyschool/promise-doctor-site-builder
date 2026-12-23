@@ -1,0 +1,202 @@
+/* General practice: the family doctor. Flat shapes in the page's own tints. */
+[data-kit=general] {
+  --gp-1: color-mix(in srgb, var(--ds-primary) 9%, var(--ds-bg));
+  --gp-2: color-mix(in srgb, var(--ds-primary) 20%, var(--ds-bg));
+  --gp-3: color-mix(in srgb, var(--ds-primary) 42%, var(--ds-bg));
+  --gp-4: color-mix(in srgb, var(--ds-primary) 68%, var(--ds-bg));
+  --gp-skin: #c99a7c; --gp-hair: #3c3436; --gp-grey: #d9d6d6;
+}
+[data-kit=general] .cx-visual { position: relative; margin: 0 auto; }
+[data-kit=general] .cx-visual > svg, [data-kit=general] .gp-household { display: block; width: 100%; overflow: visible; }
+[data-kit=general] .cx-visual > svg { position: relative; }
+[data-kit=general] .cx-visual .cx-photo { position: absolute; }
+[data-kit=general] .cx-photo[data-stock] img { object-position: 50% 0; transform-origin: 48% 0; }
+[data-kit=general] :is(.gp-house, .gp-family, .gp-bag, .gp-tree, .gp-town, .gp-household) path { stroke-linecap: round; stroke-linejoin: round; }
+[data-kit=general] .ground { fill: none; stroke: var(--gp-3); stroke-width: 2; }
+
+/* ---------- people ---------- */
+[data-kit=general] .gp-person { --cloth: var(--gp-3); --deep: var(--gp-4); }
+[data-kit=general] .gp-person .skin { fill: var(--gp-skin); }
+[data-kit=general] .gp-person .hair { fill: var(--gp-hair); }
+[data-kit=general] .gp-person .grey { fill: var(--gp-grey); }
+[data-kit=general] .gp-person :is(.pale, .cap, .wrap-baby) { fill: #fff; stroke: var(--gp-2); stroke-width: 1.5; }
+[data-kit=general] .gp-person .cloth { fill: var(--cloth); }
+[data-kit=general] .gp-person .deep { fill: var(--deep); }
+[data-kit=general] .gp-person :is(.sleeve, .arm, .short, .wrap, .line, .detail, .hem, .fold) { fill: none; }
+[data-kit=general] .gp-person .sleeve { stroke: var(--cloth); stroke-width: 18; }
+[data-kit=general] .gp-person .arm { stroke: var(--gp-skin); stroke-width: 14; }
+[data-kit=general] .gp-person .arm.small { stroke-width: 10; }
+[data-kit=general] .gp-person .short { stroke: var(--deep); stroke-width: 19; }
+[data-kit=general] .gp-person .wrap { stroke: #fff; stroke-width: 16; }
+[data-kit=general] .gp-person .line { stroke: var(--gp-4); stroke-width: 4; }
+[data-kit=general] .gp-person .detail { stroke: #ffffff99; stroke-width: 2; }
+[data-kit=general] .gp-person .hem { stroke: var(--gp-4); stroke-width: 4; }
+[data-kit=general] .gp-person .fold { stroke: #ffffff66; stroke-width: 2; }
+[data-kit=general] .gp-person.grandfather { --cloth: var(--gp-2); }
+[data-kit=general] .gp-person.grandfather .detail { stroke: var(--gp-3); }
+[data-kit=general] .gp-person.grandmother .fold { stroke: var(--gp-2); }
+[data-kit=general] .gp-person.mother { --cloth: var(--gp-4); --deep: var(--gp-3); }
+[data-kit=general] .gp-person.mother .hem { stroke: var(--gp-2); }
+[data-kit=general] .gp-person.father { --cloth: var(--gp-3); --deep: var(--gp-4); }
+[data-kit=general] .gp-person.father .short { stroke: var(--cloth); }
+[data-kit=general] .gp-person.girl .hem { stroke: #fff; stroke-width: 3; }
+[data-kit=general] .gp-person.boy { --cloth: var(--gp-2); }
+
+/* ---------- 01 House at dusk ---------- */
+[data-layout=general-01] .cx-hero, .ds-site-root[data-design][data-layout=general-01] .ds-header { background: var(--ds-secondary); color: #fff; }
+.ds-site-root[data-design][data-layout=general-01] .ds-header { --ds-text: #fff; --ds-muted: #b3bfd2; --m-rule: #ffffff24; border-color: transparent; }
+.ds-site-root[data-design][data-layout=general-01] .ds-nav a[data-active="true"], [data-layout=general-01] .cx-eyebrow { color: #f3c37a; }
+.ds-site-root[data-design][data-layout=general-01] .ds-nav.open { background: var(--ds-secondary); color: #fff; }
+[data-layout=general-01] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0 0; }
+[data-layout=general-01] .cx-hero h1 { font-weight: 400; }
+[data-layout=general-01] .cx-visual { width: min(100%, 38rem, 80vh); }
+[data-layout=general-01] .cx-photo { left: 29.375%; top: 32.12%; width: 41.25%; height: 62.12%; border-radius: 999px 999px 0 0; }
+.ds-site-root[data-design][data-kit][data-layout=general-01] #services { --ds-tone-band: color-mix(in srgb, var(--ds-secondary) 7%, var(--ds-bg)); }
+[data-layout=general-01] .cx-next { margin-top: 1.6rem; background: #2b3e5c; }
+
+/* ---------- 02 Three generations ---------- */
+[data-layout=general-02] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 4vw, 3.5rem); }
+[data-layout=general-02] .cx-hero h1 { font-weight: 400; line-height: 1.08; font-size: min(clamp(2.5rem, 1.3rem + 4.1vw, 4.7rem), calc(140vw / var(--longest))); }
+.ds-site-root[data-design][data-layout=general-02] .ds-section h2 { font-weight: 400; line-height: 1.2; }
+[data-layout=general-02] .cx-visual { width: min(100%, 40rem, 76vh); }
+[data-layout=general-02] .cx-photo { left: 21%; top: 0; width: 58%; height: 96%; border-radius: 999px 999px 0 0; }
+[data-layout=general-02] .cx-next { margin-top: 1.6rem; border-radius: 99px; padding-inline: 1.3rem 1.6rem; background: var(--ds-surface); color: var(--ds-text); }
+.ds-site-root[data-design][data-layout=general-02] :is(.ds-btn, .ds-outline) { border-radius: 99px; }
+
+/* ---------- 03 Doctor's bag ---------- */
+[data-layout=general-03] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+[data-layout=general-03] .cx-hero h1 { font-weight: 500; }
+[data-layout=general-03] .cx-visual { width: min(100%, 35rem, 74vh); }
+[data-layout=general-03] .cx-photo { left: 20%; top: 3%; width: 60%; aspect-ratio: 1; border-radius: 50%; }
+[data-layout=general-03] .cx-photo[data-stock] img { transform: scale(1.12); }
+[data-kit=general] .cx-visual > .gp-bag.front { position: absolute; inset: 0; }
+[data-kit=general] .gp-bag .tint-2 { fill: var(--gp-3); } [data-kit=general] .gp-bag .tint-3 { fill: var(--gp-2); }
+[data-kit=general] .gp-bag .fine { stroke: var(--gp-4); stroke-width: 2.5; }
+[data-kit=general] .gp-bag .glass { fill: #fff; stroke: var(--gp-3); stroke-width: 2; }
+[data-kit=general] .gp-bag .mercury { stroke: var(--gp-4); stroke-width: 5; }
+[data-kit=general] .gp-bag .lining { fill: color-mix(in srgb, var(--ds-primary) 86%, var(--ds-bg)); }
+[data-kit=general] .gp-bag .leather { fill: var(--gp-3); } [data-kit=general] .gp-bag .panel { fill: color-mix(in srgb, var(--ds-primary) 52%, var(--ds-bg)); }
+[data-kit=general] .gp-bag .jaw { stroke: var(--gp-4); stroke-width: 14; }
+[data-kit=general] .gp-bag .handle { stroke: var(--gp-4); stroke-width: 15; }
+[data-kit=general] .gp-bag .plus { fill: var(--ds-primary); }
+[data-layout=general-03] .cx-next { margin-top: 1.6rem; }
+
+/* ---------- 04 Family tree ---------- */
+[data-layout=general-04] .cx-hero { padding: 1rem 0 clamp(2.5rem, 5vw, 4rem); text-align: center; }
+[data-layout=general-04] .cx-hero-grid { gap: 0.8rem; justify-items: center; }
+[data-layout=general-04] .cx-hero h1 { font-weight: 800; font-size: min(clamp(2.6rem, 1.4rem + 3.4vw, 4.2rem), calc(150vw / var(--longest))); }
+[data-layout=general-04] .cx-visual { width: min(100%, 44rem, 60vh); }
+[data-layout=general-04] .cx-photo { left: 33.95%; top: 12.5%; width: 32.1%; aspect-ratio: 1; border-radius: 50%; }
+[data-layout=general-04] .cx-photo[data-stock] img { transform: scale(1.2); }
+[data-kit=general] .gp-tree .crown circle { fill: var(--gp-1); }
+[data-kit=general] .gp-tree .trunk { fill: var(--gp-3); }
+[data-kit=general] .gp-tree .limbs path { stroke: var(--gp-3); stroke-width: 9; }
+[data-kit=general] .gp-tree .leaves path, [data-kit=general] .gp-tree .sway { fill: var(--gp-4); }
+[data-kit=general] .gp-tree .disc { fill: #fff; stroke: var(--gp-3); stroke-width: 3; }
+[data-layout=general-04] .cx-about { max-width: 44rem; margin: 0.9rem auto 0; }
+[data-layout=general-04] .cx-actions { justify-content: center; margin-top: 1.3rem; }
+[data-layout=general-04] .cx-actions .cx-call { text-align: left; }
+[data-layout=general-04] .cx-next { margin-top: 1.5rem; padding-inline: 1.3rem 1.6rem; border-radius: 99px; background: var(--ds-surface); color: var(--ds-text); text-align: left; }
+.ds-site-root[data-design][data-layout=general-04] :is(.ds-btn, .ds-outline) { border-radius: 99px; }
+.ds-site-root[data-design][data-layout=general-04] .ds-section h2 { font-weight: 800; }
+
+/* ---------- 05 Health card ---------- */
+[data-layout=general-05] .cx-hero { padding: clamp(2rem, 4vw, 3.5rem) 0 clamp(3rem, 5vw, 4.5rem); }
+[data-layout=general-05] .cx-visual { width: min(100%, 36rem); padding: 1.4rem 0.6rem 0.8rem; }
+[data-layout=general-05] .cx-visual::before { content: ""; position: absolute; inset: 1.4rem 0.6rem 0.8rem; border-radius: 26px; background: var(--gp-2); transform: rotate(-3deg); }
+[data-kit=general] .gp-card { position: relative; display: grid; grid-template-columns: 46% minmax(0, 1fr); gap: 1.1rem 1.5rem; padding: 2.6rem 1.6rem 1.5rem; border-radius: 26px; background: var(--ds-surface); box-shadow: inset 0 0 0 1px var(--gp-2); }
+[data-kit=general] .gp-clip { position: absolute; left: 50%; top: -1rem; width: 9rem; height: 2.3rem; margin-left: -4.5rem; border-radius: 12px; background: var(--gp-4); }
+[data-kit=general] .gp-clip::after { content: ""; position: absolute; left: 50%; top: 0.6rem; width: 1.1rem; height: 1.1rem; margin-left: -0.55rem; border-radius: 50%; background: var(--ds-surface); }
+[data-kit=general] .gp-card-title { grid-column: 1 / -1; margin: 0; color: var(--ds-primary); font: 600 1.35rem/1.3 var(--ds-heading-font); }
+[data-layout=general-05] .cx-visual .cx-photo { position: relative; aspect-ratio: 4 / 5; border-radius: 16px; }
+[data-layout=general-05] .cx-photo[data-stock] img { transform: scale(1.12); }
+[data-kit=general] .gp-card ul { display: grid; margin: 0; padding: 0; list-style: none; }
+[data-kit=general] .gp-card li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) 1.7rem; gap: 0.6rem; align-items: center; border-bottom: 1px solid var(--gp-2); font-weight: 600; line-height: 1.25; }
+[data-kit=general] .gp-card svg { display: block; width: 100%; overflow: visible; }
+[data-kit=general] .gp-card svg :is(path, rect, circle) { fill: none; stroke: var(--gp-4); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+[data-kit=general] .gp-card .tick rect { fill: var(--gp-1); stroke: var(--gp-3); stroke-width: 1.3; }
+[data-kit=general] .gp-card .tick path { stroke: var(--ds-primary); stroke-width: 3.2; }
+[data-kit=general] .gp-card-foot { grid-column: 1 / -1; min-height: 3.9rem; }
+[data-kit=general] .gp-card-foot .cx-next { display: flex; background: var(--gp-1); color: var(--ds-text); }
+
+/* ---------- 06 Neighbourhood ---------- */
+[data-layout=general-06] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0; }
+[data-layout=general-06] .cx-hero h1 { font-weight: 500; }
+[data-layout=general-06] .cx-visual { width: min(100%, 40rem, 80vh); }
+[data-layout=general-06] .cx-photo { left: 33.57%; top: 12.43%; width: 47.14%; aspect-ratio: 1; border-radius: 50%; }
+[data-layout=general-06] .cx-photo[data-stock] img { transform: scale(1.12); }
+[data-kit=general] .gp-town .land { mask: url(#gp-fade); }
+[data-kit=general] .gp-town .earth { fill: var(--gp-1); }
+[data-kit=general] .gp-town .roads path { stroke: var(--ds-surface); stroke-width: 28; }
+[data-kit=general] .gp-town .roads .lane { stroke-width: 14; }
+[data-kit=general] .gp-town .home .body { fill: #fff; } [data-kit=general] .gp-town .home :is(.top, .door) { fill: var(--gp-3); }
+[data-kit=general] .gp-town .home.mine :is(.top, .door) { fill: #d9843b; }
+[data-kit=general] .gp-town .walk-bed { stroke: var(--gp-2); stroke-width: 7; }
+[data-kit=general] .gp-town .walk { stroke: var(--gp-4); stroke-width: 7; }
+[data-kit=general] .gp-town .walker { fill: #d9843b; stroke: #fff; stroke-width: 4; offset-distance: 50%; }
+[data-kit=general] .gp-town .shade { fill: var(--gp-3); opacity: 0.5; }
+[data-kit=general] .gp-town .pin { fill: var(--ds-primary); }
+[data-layout=general-06] .cx-next { margin-top: 1.6rem; }
+
+/* ---------- the household beside the services ---------- */
+[data-kit=general] .gp-household .walls { fill: color-mix(in srgb, var(--ds-primary) 5%, var(--ds-surface)); }
+[data-kit=general] .gp-household .roof { stroke: var(--gp-3); stroke-width: 10; }
+[data-kit=general] .gp-household .cross { fill: var(--gp-4); }
+[data-kit=general] .gp-household .gp-person { transition: opacity 0.8s; }
+[data-kit=general] .gp-household .mark { opacity: 0; transform: translateY(8px); transition: opacity 0.8s, transform 0.8s; }
+[data-kit=general] .gp-household .mark :is(path, circle) { fill: none; stroke: var(--ds-primary); stroke-width: 3; }
+[data-kit=general] .gp-household .mark .solid { fill: var(--ds-primary); }
+[data-kit=general] .gp-household .mark :is(.dial, .glass) { fill: #fff; }
+[data-kit=general] .gp-household .mark .cloth-cool { fill: #fff; stroke-width: 1.5; }
+[data-kit=general] .gp-household .mark .plaster { fill: #f3dcc0; stroke: var(--ds-primary); stroke-width: 1.5; }
+[data-kit=general] .gp-household :is([data-focus=chronic] .chronic, [data-focus=fever] .fever, [data-focus=child] .child, [data-focus=vaccine] .vaccine, [data-focus=injury] .injury) { opacity: 1; transform: none; }
+[data-kit=general] :is([data-focus=chronic], [data-focus=elder]) .gp-person:not(.grandfather),
+[data-kit=general] :is([data-focus=fever], [data-focus=child]) .gp-person:not(.girl),
+[data-kit=general] :is([data-focus=vaccine], [data-focus=women]) .gp-person:not(.mother),
+[data-kit=general] [data-focus=injury] .gp-person:not(.father) { opacity: 0.28; }
+
+@media (min-width: 900px) {
+  :is([data-layout=general-01], [data-layout=general-03], [data-layout=general-06]) .cx-hero-grid { min-height: min(78vh, 46rem); }
+  [data-layout=general-01] .cx-visual { align-self: end; }
+  :is([data-layout=general-02], [data-layout=general-05]) .cx-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); min-height: min(76vh, 44rem); }
+  [data-layout=general-04] .cx-hero-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 899px) {
+  [data-layout=general-01] .cx-hero { padding-bottom: 2.5rem; }
+  [data-layout=general-01] .cx-visual { width: min(100%, 25rem); }
+  :is([data-layout=general-02], [data-layout=general-03]) .cx-visual { width: min(100%, 24rem); }
+  [data-layout=general-04] .cx-visual { width: 118%; max-width: 31rem; margin-inline: -9%; }
+  [data-layout=general-05] .cx-visual { width: min(100%, 27rem); }
+  [data-kit=general] .gp-card { grid-template-columns: 43% minmax(0, 1fr); gap: 0.9rem; padding: 2.2rem 1rem 1rem; }
+  [data-kit=general] .gp-card li { grid-template-columns: 1.4rem minmax(0, 1fr) 1.4rem; gap: 0.45rem; font-size: 0.94rem; }
+  /* the text slides over the map like a sheet */
+  [data-layout=general-06] .cx-visual { width: min(100%, 25rem); }
+  [data-layout=general-06] .cx-copy { margin: -2.5rem -1.5rem 0; padding: 1.8rem 1.5rem 0; border-radius: 28px 28px 0 0; background: var(--ds-bg); }
+  [data-kit=general] .gp-town .land { mask: none; }
+}
+
+/* lines draw once, the portrait opens once, then one small thing keeps moving */
+@media (prefers-reduced-motion: no-preference) {
+  [data-kit=general] .cx-visual .cx-photo { animation: cx-iris 1.2s 0.15s var(--cx-ease) backwards; }
+  [data-kit=general] :is(.gp-house .roof, .gp-bag .handle, .gp-bag .mercury, .gp-tree .limbs path, .gp-town .walk, .gp-card .tick path) { stroke-dasharray: 1; animation: cx-draw 1.6s 0.3s var(--cx-ease) backwards; }
+  [data-kit=general] .gp-house .glow { animation: gp-glow 6s ease-in-out infinite; }
+  [data-kit=general] .gp-family .arrive { animation: gp-rise 1s calc(0.5s + var(--i) * 0.14s) var(--cx-ease) backwards; }
+  [data-kit=general] .gp-bag .tools { animation: gp-tools 1.3s 0.4s var(--cx-ease) backwards; }
+  [data-kit=general] .gp-bag .hammer { animation: gp-tap 6s 2s ease-in-out infinite; }
+  [data-kit=general] .gp-family .baby { transform-origin: 0 -140px; animation: gp-rock 6s 2.5s ease-in-out infinite; }
+  [data-kit=general] .gp-tree .kin { animation: gp-kin 0.9s calc(1s + var(--i) * 0.12s) var(--cx-ease) backwards; }
+  [data-kit=general] .gp-tree .sway { animation: gp-sway 6s ease-in-out infinite; }
+  [data-kit=general] .gp-card .tick path { animation-duration: 0.7s; animation-delay: calc(0.9s + var(--i) * 0.4s); }
+  [data-kit=general] .gp-card .needle { transform-origin: 22px 7px; animation: gp-needle 5s 3s ease-in-out infinite; }
+  [data-kit=general] .gp-town .walk { animation-duration: 2.2s; animation-delay: 0.7s; }
+  [data-kit=general] .gp-town .walker { animation: gp-walk 7s 1.5s ease-in-out infinite backwards; }
+}
+@keyframes gp-glow { 50% { opacity: 0.5; } }
+@keyframes gp-rise { from { opacity: 0; transform: translateY(26px); } }
+@keyframes gp-tools { from { transform: translateY(70px); } }
+@keyframes gp-kin { from { opacity: 0; transform: scale(0.8); } }
+@keyframes gp-sway { 50% { transform: rotate(16deg); } }
+@keyframes gp-tap { 50% { transform: rotate(5deg); } }
+@keyframes gp-rock { 50% { transform: rotate(-4deg); } }
+@keyframes gp-needle { 50% { transform: rotate(-70deg); } }
+@keyframes gp-walk { 0% { offset-distance: 0%; opacity: 0; } 10%, 86% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }

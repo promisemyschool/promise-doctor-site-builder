@@ -1,8 +1,10 @@
 import type {
+  CardioLayout,
   LayoutStyle,
+  SpecialityKit,
+  SpecialityLayout,
   RevealAnimation,
   TemplateDefinition,
-  ThemeConfig,
 } from '../types';
 import {
   defaultPages,
@@ -11,452 +13,14 @@ import {
   specialtyDefaults,
 } from './sample-data';
 import { getSpecialtyMedia, templatePreviewImage } from '../media';
-import { FONT_OPTIONS } from '../fonts';
+import { CARDIO_LAYOUTS, SPECIALITY_KITS, SPECIALITY_LAYOUTS, kitOf } from '../types';
+import { CARDIOLOGY, CARDIOLOGY_SERVICES } from './cardiology';
+import { font } from './pack';
+import { PACKS } from './packs';
 import { withDemoExtras } from './demo-extras';
 import { mazharReferenceTemplate } from './reference-mazhar';
 
-type SpecialtyKey =
-  | 'cardiology'
-  | 'dermatology'
-  | 'pediatrics'
-  | 'gynecology'
-  | 'orthopedic'
-  | 'medicine'
-  | 'general'
-  | 'dental'
-  | 'surgery'
-  | 'ophthalmology'
-  | 'psychiatry'
-  | 'ent'
-  | 'neurology';
-
-const themes: Record<SpecialtyKey, ThemeConfig[]> = {
-  cardiology: [
-    {
-      primaryColor: '#00766b',
-      secondaryColor: '#112f42',
-      accentColor: '#10a997',
-      backgroundColor: '#fffefa',
-      surfaceColor: '#ffffff',
-      textColor: '#112f42',
-      mutedTextColor: '#49616e',
-      borderRadius: '16px',
-    },
-    {
-      primaryColor: '#1d4ed8',
-      secondaryColor: '#1e3a8a',
-      accentColor: '#3b82f6',
-      backgroundColor: '#f8fafc',
-      surfaceColor: '#ffffff',
-      textColor: '#0f172a',
-      mutedTextColor: '#64748b',
-      borderRadius: '10px',
-    },
-    {
-      primaryColor: '#0f766e',
-      secondaryColor: '#115e59',
-      accentColor: '#14b8a6',
-      backgroundColor: '#f4faf8',
-      surfaceColor: '#ffffff',
-      textColor: '#0f172a',
-      mutedTextColor: '#64748b',
-      borderRadius: '16px',
-    },
-  ],
-  dermatology: [
-    {
-      primaryColor: '#9d174d',
-      secondaryColor: '#831843',
-      accentColor: '#db2777',
-      backgroundColor: '#fff7fb',
-      surfaceColor: '#ffffff',
-      textColor: '#1f1230',
-      mutedTextColor: '#6b7280',
-      borderRadius: '18px',
-    },
-    {
-      primaryColor: '#0f766e',
-      secondaryColor: '#115e59',
-      accentColor: '#5eead4',
-      backgroundColor: '#f4faf8',
-      surfaceColor: '#ffffff',
-      textColor: '#134e4a',
-      mutedTextColor: '#64748b',
-      borderRadius: '12px',
-    },
-    {
-      primaryColor: '#be185d',
-      secondaryColor: '#9d174d',
-      accentColor: '#f472b6',
-      backgroundColor: '#fff5f8',
-      surfaceColor: '#ffffff',
-      textColor: '#1f1230',
-      mutedTextColor: '#6b7280',
-      borderRadius: '14px',
-    },
-  ],
-  pediatrics: [
-    {
-      primaryColor: '#059669',
-      secondaryColor: '#047857',
-      accentColor: '#34d399',
-      backgroundColor: '#f3fbf7',
-      surfaceColor: '#ffffff',
-      textColor: '#064e3b',
-      mutedTextColor: '#64748b',
-      borderRadius: '20px',
-    },
-    {
-      primaryColor: '#0284c7',
-      secondaryColor: '#0369a1',
-      accentColor: '#38bdf8',
-      backgroundColor: '#f0f9ff',
-      surfaceColor: '#ffffff',
-      textColor: '#0c4a6e',
-      mutedTextColor: '#64748b',
-      borderRadius: '16px',
-    },
-    {
-      primaryColor: '#0d9488',
-      secondaryColor: '#0f766e',
-      accentColor: '#2dd4bf',
-      backgroundColor: '#f0fdfa',
-      surfaceColor: '#ffffff',
-      textColor: '#134e4a',
-      mutedTextColor: '#64748b',
-      borderRadius: '18px',
-    },
-  ],
-  gynecology: [
-    {
-      primaryColor: '#c2410c',
-      secondaryColor: '#9a3412',
-      accentColor: '#fb923c',
-      backgroundColor: '#fffaf5',
-      surfaceColor: '#ffffff',
-      textColor: '#431407',
-      mutedTextColor: '#78716c',
-      borderRadius: '14px',
-    },
-    {
-      primaryColor: '#9f1239',
-      secondaryColor: '#881337',
-      accentColor: '#fb7185',
-      backgroundColor: '#fff1f2',
-      surfaceColor: '#ffffff',
-      textColor: '#4c0519',
-      mutedTextColor: '#6b7280',
-      borderRadius: '16px',
-    },
-    {
-      primaryColor: '#b45309',
-      secondaryColor: '#92400e',
-      accentColor: '#f59e0b',
-      backgroundColor: '#fffbeb',
-      surfaceColor: '#ffffff',
-      textColor: '#451a03',
-      mutedTextColor: '#78716c',
-      borderRadius: '12px',
-    },
-  ],
-  orthopedic: [
-    {
-      primaryColor: '#334155',
-      secondaryColor: '#1e293b',
-      accentColor: '#64748b',
-      backgroundColor: '#f8fafc',
-      surfaceColor: '#ffffff',
-      textColor: '#0f172a',
-      mutedTextColor: '#64748b',
-      borderRadius: '8px',
-    },
-    {
-      primaryColor: '#b45309',
-      secondaryColor: '#78350f',
-      accentColor: '#d97706',
-      backgroundColor: '#fffbeb',
-      surfaceColor: '#ffffff',
-      textColor: '#1c1917',
-      mutedTextColor: '#78716c',
-      borderRadius: '10px',
-    },
-    {
-      primaryColor: '#166534',
-      secondaryColor: '#14532d',
-      accentColor: '#22c55e',
-      backgroundColor: '#f7fef9',
-      surfaceColor: '#ffffff',
-      textColor: '#052e16',
-      mutedTextColor: '#64748b',
-      borderRadius: '12px',
-    },
-  ],
-  medicine: [
-    {
-      primaryColor: '#0f766e',
-      secondaryColor: '#115e59',
-      accentColor: '#14b8a6',
-      backgroundColor: '#f4faf8',
-      surfaceColor: '#ffffff',
-      textColor: '#0f172a',
-      mutedTextColor: '#64748b',
-      borderRadius: '12px',
-    },
-    {
-      primaryColor: '#1e40af',
-      secondaryColor: '#1e3a8a',
-      accentColor: '#60a5fa',
-      backgroundColor: '#f8fafc',
-      surfaceColor: '#ffffff',
-      textColor: '#0f172a',
-      mutedTextColor: '#64748b',
-      borderRadius: '10px',
-    },
-    {
-      primaryColor: '#0e7490',
-      secondaryColor: '#155e75',
-      accentColor: '#22d3ee',
-      backgroundColor: '#ecfeff',
-      surfaceColor: '#ffffff',
-      textColor: '#083344',
-      mutedTextColor: '#64748b',
-      borderRadius: '14px',
-    },
-  ],
-  general: [
-    {
-      primaryColor: '#2f6b3a',
-      secondaryColor: '#1f4a28',
-      accentColor: '#84a98c',
-      backgroundColor: '#f6faf6',
-      surfaceColor: '#ffffff',
-      textColor: '#1b2e1f',
-      mutedTextColor: '#5c6b60',
-      borderRadius: '12px',
-    },
-    {
-      primaryColor: '#3f6212',
-      secondaryColor: '#365314',
-      accentColor: '#a3e635',
-      backgroundColor: '#f7fee7',
-      surfaceColor: '#ffffff',
-      textColor: '#1a2e05',
-      mutedTextColor: '#4d7c0f',
-      borderRadius: '10px',
-    },
-    {
-      primaryColor: '#0f766e',
-      secondaryColor: '#115e59',
-      accentColor: '#5eead4',
-      backgroundColor: '#f0fdfa',
-      surfaceColor: '#ffffff',
-      textColor: '#134e4a',
-      mutedTextColor: '#64748b',
-      borderRadius: '14px',
-    },
-  ],
-  dental: [
-    {
-      primaryColor: '#0f766e',
-      secondaryColor: '#134e4a',
-      accentColor: '#2dd4bf',
-      backgroundColor: '#f4fbfa',
-      surfaceColor: '#ffffff',
-      textColor: '#042f2e',
-      mutedTextColor: '#5b716e',
-      borderRadius: '16px',
-    },
-    {
-      primaryColor: '#0284c7',
-      secondaryColor: '#075985',
-      accentColor: '#38bdf8',
-      backgroundColor: '#f0f9ff',
-      surfaceColor: '#ffffff',
-      textColor: '#0c4a6e',
-      mutedTextColor: '#64748b',
-      borderRadius: '12px',
-    },
-    {
-      primaryColor: '#1a1a1a',
-      secondaryColor: '#111111',
-      accentColor: '#d6d3d1',
-      backgroundColor: '#fafaf9',
-      surfaceColor: '#ffffff',
-      textColor: '#1c1917',
-      mutedTextColor: '#78716c',
-      borderRadius: '8px',
-    },
-  ],
-  surgery: [
-    {
-      primaryColor: '#0a1733',
-      secondaryColor: '#111827',
-      accentColor: '#c9a227',
-      backgroundColor: '#f8fafc',
-      surfaceColor: '#ffffff',
-      textColor: '#0f172a',
-      mutedTextColor: '#64748b',
-      borderRadius: '8px',
-    },
-    {
-      primaryColor: '#0f766e',
-      secondaryColor: '#115e59',
-      accentColor: '#14b8a6',
-      backgroundColor: '#f8fafc',
-      surfaceColor: '#ffffff',
-      textColor: '#0f172a',
-      mutedTextColor: '#64748b',
-      borderRadius: '10px',
-    },
-    {
-      primaryColor: '#b91c1c',
-      secondaryColor: '#7f1d1d',
-      accentColor: '#f87171',
-      backgroundColor: '#fff5f5',
-      surfaceColor: '#ffffff',
-      textColor: '#450a0a',
-      mutedTextColor: '#7f1d1d',
-      borderRadius: '10px',
-    },
-  ],
-  ophthalmology: [
-    {
-      primaryColor: '#4338ca',
-      secondaryColor: '#312e81',
-      accentColor: '#818cf8',
-      backgroundColor: '#eef2ff',
-      surfaceColor: '#ffffff',
-      textColor: '#1e1b4b',
-      mutedTextColor: '#6366f1',
-      borderRadius: '14px',
-    },
-    {
-      primaryColor: '#1d4ed8',
-      secondaryColor: '#1e3a8a',
-      accentColor: '#60a5fa',
-      backgroundColor: '#f8fafc',
-      surfaceColor: '#ffffff',
-      textColor: '#0f172a',
-      mutedTextColor: '#64748b',
-      borderRadius: '12px',
-    },
-    {
-      primaryColor: '#0e7490',
-      secondaryColor: '#155e75',
-      accentColor: '#22d3ee',
-      backgroundColor: '#ecfeff',
-      surfaceColor: '#ffffff',
-      textColor: '#083344',
-      mutedTextColor: '#64748b',
-      borderRadius: '16px',
-    },
-  ],
-  psychiatry: [
-    {
-      primaryColor: '#0369a1',
-      secondaryColor: '#0c4a6e',
-      accentColor: '#7dd3fc',
-      backgroundColor: '#f0f9ff',
-      surfaceColor: '#ffffff',
-      textColor: '#0c4a6e',
-      mutedTextColor: '#64748b',
-      borderRadius: '20px',
-    },
-    {
-      primaryColor: '#0f766e',
-      secondaryColor: '#115e59',
-      accentColor: '#99f6e4',
-      backgroundColor: '#f4faf8',
-      surfaceColor: '#ffffff',
-      textColor: '#134e4a',
-      mutedTextColor: '#64748b',
-      borderRadius: '18px',
-    },
-    {
-      primaryColor: '#6d28d9',
-      secondaryColor: '#5b21b6',
-      accentColor: '#c4b5fd',
-      backgroundColor: '#f5f3ff',
-      surfaceColor: '#ffffff',
-      textColor: '#2e1065',
-      mutedTextColor: '#6b7280',
-      borderRadius: '16px',
-    },
-  ],
-  ent: [
-    {
-      primaryColor: '#0d9488',
-      secondaryColor: '#115e59',
-      accentColor: '#5eead4',
-      backgroundColor: '#f0fdfa',
-      surfaceColor: '#ffffff',
-      textColor: '#134e4a',
-      mutedTextColor: '#64748b',
-      borderRadius: '14px',
-    },
-    {
-      primaryColor: '#0369a1',
-      secondaryColor: '#0c4a6e',
-      accentColor: '#38bdf8',
-      backgroundColor: '#f0f9ff',
-      surfaceColor: '#ffffff',
-      textColor: '#0c4a6e',
-      mutedTextColor: '#64748b',
-      borderRadius: '12px',
-    },
-    {
-      primaryColor: '#334155',
-      secondaryColor: '#1e293b',
-      accentColor: '#94a3b8',
-      backgroundColor: '#f8fafc',
-      surfaceColor: '#ffffff',
-      textColor: '#0f172a',
-      mutedTextColor: '#64748b',
-      borderRadius: '10px',
-    },
-  ],
-  neurology: [
-    {
-      primaryColor: '#6d28d9',
-      secondaryColor: '#4c1d95',
-      accentColor: '#a78bfa',
-      backgroundColor: '#f5f3ff',
-      surfaceColor: '#ffffff',
-      textColor: '#2e1065',
-      mutedTextColor: '#6b7280',
-      borderRadius: '14px',
-    },
-    {
-      primaryColor: '#1e3a8a',
-      secondaryColor: '#1e40af',
-      accentColor: '#818cf8',
-      backgroundColor: '#eef2ff',
-      surfaceColor: '#ffffff',
-      textColor: '#1e1b4b',
-      mutedTextColor: '#64748b',
-      borderRadius: '12px',
-    },
-    {
-      primaryColor: '#0f172a',
-      secondaryColor: '#1e293b',
-      accentColor: '#38bdf8',
-      backgroundColor: '#f8fafc',
-      surfaceColor: '#ffffff',
-      textColor: '#0f172a',
-      mutedTextColor: '#64748b',
-      borderRadius: '10px',
-    },
-  ],
-};
-
-const layouts: LayoutStyle[] = [
-  'split-hero',
-  'editorial',
-  'centered-hero',
-  'overlay-hero',
-  'minimal',
-  'bold-bands',
-];
+type SpecialtyKey = 'cardiology' | SpecialityKit;
 
 /**
  * What each layout ships with: which hero display it opens on and how content appears on
@@ -496,41 +60,16 @@ export const LAYOUT_DEFAULTS: Record<
     heroDisplay: 'portrait',
     reveal: { style: 'none', duration: 'normal', stagger: false, once: true, easing: 'ease-out' },
   },
+  ...(Object.fromEntries(
+    [...CARDIO_LAYOUTS, ...SPECIALITY_LAYOUTS].map((layout) => [
+      layout,
+      { heroDisplay: 'portrait', reveal: { style: 'fade', duration: 'normal', stagger: false, once: true, easing: 'ease-out' } },
+    ]),
+  ) as Record<CardioLayout | SpecialityLayout, { heroDisplay: 'portrait'; reveal: RevealAnimation }>),
 };
 
-const layoutFonts: Record<
-  LayoutStyle,
-  { heading: string; body: string }
-> = {
-  'split-hero': {
-    heading: FONT_OPTIONS[0].stack,
-    body: FONT_OPTIONS[0].stack,
-  },
-  editorial: {
-    heading: FONT_OPTIONS.find((f) => f.id === 'source-serif')!.stack,
-    body: FONT_OPTIONS.find((f) => f.id === 'source-sans')!.stack,
-  },
-  'centered-hero': {
-    heading: FONT_OPTIONS.find((f) => f.id === 'outfit')!.stack,
-    body: FONT_OPTIONS.find((f) => f.id === 'outfit')!.stack,
-  },
-  'overlay-hero': {
-    heading: FONT_OPTIONS.find((f) => f.id === 'fraunces')!.stack,
-    body: FONT_OPTIONS.find((f) => f.id === 'nunito-sans')!.stack,
-  },
-  minimal: {
-    heading: FONT_OPTIONS.find((f) => f.id === 'libre-baskerville')!.stack,
-    body: FONT_OPTIONS.find((f) => f.id === 'ibm-plex')!.stack,
-  },
-  'bold-bands': {
-    heading: FONT_OPTIONS.find((f) => f.id === 'ibm-plex')!.stack,
-    body: FONT_OPTIONS.find((f) => f.id === 'ibm-plex')!.stack,
-  },
-  signature: {
-    heading: FONT_OPTIONS.find((f) => f.id === 'fraunces')!.stack,
-    body: FONT_OPTIONS.find((f) => f.id === 'dm-sans')!.stack,
-  },
-};
+/** A speciality name inside a sentence: 'cardiology', but 'ENT' stays in capitals. */
+const inSentence = (label: string) => (label === 'ENT' ? label : label.toLowerCase());
 
 const specialtyMeta: Record<
   SpecialtyKey,
@@ -619,11 +158,11 @@ const specialtyMeta: Record<
 function buildSections(
   specialty: SpecialtyKey,
   variant: number,
+  layoutHint: LayoutStyle,
 ): TemplateDefinition['defaultSections'] {
   resetSectionIds();
   const meta = specialtyMeta[specialty];
   const sample = specialtyDefaults(specialty, meta.doctor);
-  const layoutHint = layouts[(variant - 1) % layouts.length];
   const media = getSpecialtyMedia(specialty);
   const firstChamber = sample.chambers[0];
 
@@ -705,7 +244,7 @@ function buildSections(
       'services',
       {
         title: 'Services',
-        items: sample.services,
+        items: specialty === 'cardiology' ? CARDIOLOGY_SERVICES : PACKS[specialty].services,
       },
       3,
     ),
@@ -726,7 +265,7 @@ function buildSections(
           },
         ],
         achievements: [
-          `Specialist training in ${meta.label.toLowerCase()}`,
+          `Specialist training in ${inSentence(meta.label)}`,
           'Hospital-based clinical fellowship',
           'Regular patient education and follow-up',
         ],
@@ -845,11 +384,11 @@ function buildSections(
           'Plain-language guides to common conditions and what to expect at a visit.',
         items: [
           {
-            title: `Understanding ${meta.label.toLowerCase()} warning signs`,
+            title: `Understanding ${inSentence(meta.label)} warning signs`,
             category: meta.label,
-            excerpt: `What patients usually notice first, and when a ${meta.label.toLowerCase()} consultation is useful.`,
+            excerpt: `What patients usually notice first, and when a ${inSentence(meta.label)} consultation is useful.`,
             slug: 'warning-signs',
-            content: `This guide explains common ${meta.label.toLowerCase()} warning signs, what to bring to a consultation, and which symptoms need urgent care. It is educational and does not replace a clinical assessment.`,
+            content: `This guide explains common ${inSentence(meta.label)} warning signs, what to bring to a consultation, and which symptoms need urgent care. It is educational and does not replace a clinical assessment.`,
           },
           {
             title: 'Preparing for your first visit',
@@ -932,91 +471,50 @@ function buildSections(
   ];
 }
 
-/** Templates moved off their numbered layout onto the Signature design. */
-const SIGNATURE_TEMPLATES = new Set(['medicine-01']);
-const signaturePalette = {
-  primaryColor: '#0f766e',
-  secondaryColor: '#0b2420',
-  accentColor: '#e2603f',
-  backgroundColor: '#f6f3ec',
-  surfaceColor: '#fffdf8',
-  textColor: '#0d2623',
-  mutedTextColor: '#566d68',
-  borderRadius: '18px',
+/** The Signature design keeps the first medicine slot. */
+const SIGNATURE_SLUG = 'medicine-01';
+const signatureEntry = {
+  layoutStyle: 'signature' as const,
+  name: 'Internal Medicine Signature',
+  description: 'Portrait set inside a live week dial, procedures through a scope lens, and a printed serial slip.',
+  theme: {
+    primaryColor: '#0f766e',
+    secondaryColor: '#0b2420',
+    accentColor: '#e2603f',
+    backgroundColor: '#f6f3ec',
+    surfaceColor: '#fffdf8',
+    textColor: '#0d2623',
+    mutedTextColor: '#566d68',
+    borderRadius: '18px',
+    fontHeading: font('fraunces'),
+    fontBody: font('dm-sans'),
+  },
 };
 
-function createTemplate(
-  specialty: SpecialtyKey,
-  variant: number,
-): TemplateDefinition {
+function createTemplate(specialty: SpecialtyKey, variant: number): TemplateDefinition {
   const slug = `${specialty}-0${variant}`;
   const meta = specialtyMeta[specialty];
-  const signature = SIGNATURE_TEMPLATES.has(slug);
-  const palette = signature
-    ? signaturePalette
-    : themes[specialty][(variant - 1) % themes[specialty].length];
-  const layoutStyle = signature ? 'signature' : layouts[variant - 1] || 'split-hero';
-  const fonts = layoutFonts[layoutStyle];
-
-  const names = [
-    `${meta.label} Classic`,
-    `${meta.label} Studio`,
-    `${meta.label} Clarity`,
-    `${meta.label} Atelier`,
-    `${meta.label} Ledger`,
-    `${meta.label} Clinic`,
-  ];
-
-  const descriptions = [
-    `Portrait-led clinic layout with chamber hours for ${meta.label.toLowerCase()} practices.`,
-    `Editorial magazine layout with strong typography for ${meta.label.toLowerCase()} clinics.`,
-    `Centered portrait layout with a calm, conversion-focused ${meta.label.toLowerCase()} homepage.`,
-    `Full-bleed photography layout for a premium ${meta.label.toLowerCase()} presence.`,
-    `Minimal ledger layout with quiet type and generous whitespace.`,
-    `Bold color-band layout built for high-contrast ${meta.label.toLowerCase()} clinics.`,
-  ];
-
+  const { layoutStyle, name, description, theme } =
+    slug === SIGNATURE_SLUG
+      ? signatureEntry
+      : specialty === 'cardiology'
+        ? CARDIOLOGY[variant - 1]
+        : { ...PACKS[specialty].templates[variant - 1], layoutStyle: slug as SpecialityLayout };
   return {
     id: slug,
     slug,
-    name: signature ? `${meta.label} Signature` : names[variant - 1],
+    name,
     specialty,
-    description: signature
-      ? 'Portrait set inside a live week dial, procedures through a scope lens, and a printed serial slip.'
-      : descriptions[variant - 1],
+    description,
     layoutStyle,
     previewImage: templatePreviewImage(slug),
-    theme: {
-      ...palette,
-      fontHeading: fonts.heading,
-      fontBody: fonts.body,
-      layoutStyle,
-      revealAnimation: LAYOUT_DEFAULTS[layoutStyle].reveal,
-      borderRadius:
-        layoutStyle === 'editorial' || layoutStyle === 'minimal'
-          ? '6px'
-          : palette.borderRadius,
-    },
-    defaultSections: buildSections(specialty, variant),
+    theme: { ...theme, layoutStyle, revealAnimation: LAYOUT_DEFAULTS[layoutStyle].reveal },
+    defaultSections: buildSections(specialty, variant, layoutStyle),
     defaultPages: defaultPages(meta.doctor),
   };
 }
 
-const specialties: SpecialtyKey[] = [
-  'cardiology',
-  'dermatology',
-  'pediatrics',
-  'gynecology',
-  'orthopedic',
-  'medicine',
-  'general',
-  'dental',
-  'surgery',
-  'ophthalmology',
-  'psychiatry',
-  'ent',
-  'neurology',
-];
+const specialties: SpecialtyKey[] = ['cardiology', ...SPECIALITY_KITS];
 
 export const templates: TemplateDefinition[] = specialties.flatMap((s) =>
   [1, 2, 3, 4, 5, 6].map((v) => createTemplate(s, v)),
@@ -1049,14 +547,14 @@ export function listTemplates(specialty?: string): TemplateDefinition[] {
   );
 }
 
-/** The Signature layout draws its week dial from chamber hours, so its demo needs sample ones. */
+/** Signature and the speciality layouts draw the week from chamber hours, so their demos need sample ones. */
 const DEMO_HOURS = [
   [6, 1, 3].map((day) => ({ day, open: '17:00', close: '21:00' })),
   [0, 2, 4].map((day) => ({ day, open: '16:00', close: '19:00' })),
 ];
 
 function demoChambers(template: { layoutStyle: string; defaultSections: Array<{ type: string; data: Record<string, unknown> }> }) {
-  if (template.layoutStyle !== 'signature') return undefined;
+  if (template.layoutStyle !== 'signature' && !kitOf(template.layoutStyle)) return undefined;
   const items = template.defaultSections.find((s) => s.type === 'chambers')?.data.items;
   if (!Array.isArray(items)) return undefined;
   return items.slice(0, DEMO_HOURS.length).map((item, i) => ({
@@ -1104,3 +602,8 @@ export function buildDemoSiteModel(templateSlug: string) {
     isPreview: true,
   };
 }
+
+/** Speciality layouts for the builder's layout picker. */
+export const SPECIALITY_LAYOUT_OPTIONS = templates
+  .filter((t) => kitOf(t.layoutStyle))
+  .map((t) => ({ value: t.layoutStyle, label: t.name, group: specialtyMeta[t.specialty as SpecialtyKey].label }));

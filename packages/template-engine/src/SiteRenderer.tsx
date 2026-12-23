@@ -1,6 +1,22 @@
 import './site.css';
 import './modern.css';
 import './signature.css';
+import './kit.css';
+import './sections/dermatology/dermatology.css';
+import './sections/pediatrics/pediatrics.css';
+import './sections/gynecology/gynecology.css';
+import './sections/orthopedic/orthopedic.css';
+import './sections/medicine/medicine.css';
+import './sections/general/general.css';
+import './sections/dental/dental.css';
+import './sections/surgery/surgery.css';
+import './sections/ophthalmology/ophthalmology.css';
+import './sections/psychiatry/psychiatry.css';
+import './sections/ent/ent.css';
+import './sections/neurology/neurology.css';
+
+import { kitOf } from './types';
+import { KITS } from './sections/kit/registry';
 import type {
   LinkComponent,
   PageConfig,
@@ -207,6 +223,7 @@ export function SiteRenderer({
   const blogPost =
     localized.blogPost ||
     (isBlogPost ? findSectionPost(localized.sections, currentPath) : undefined);
+  const kit = kitOf(localized.layoutStyle);
   const framed: SiteRenderModel = {
     ...localized,
     locale,
@@ -220,6 +237,7 @@ export function SiteRenderer({
       lang={locale}
       data-specialty={specialtyMediaKey(localized.specialtyName)}
       data-layout={localized.layoutStyle || 'split-hero'}
+      data-kit={kit}
       data-design="modern"
       data-load-animation={localized.theme.loadAnimation || 'none'}
       data-reveal-duration={reveal.duration}
@@ -232,7 +250,7 @@ export function SiteRenderer({
         reveal={reveal}
         isPreview={Boolean(localized.isPreview)}
       />
-      <SiteHeader model={framed} />
+      <SiteHeader model={framed} mark={kit ? KITS[kit].Mark?.() : undefined} />
       <ScrollToSection id={standardSectionId(model.currentPath || '/')} />
       <main>
         {localized.guidePost ? (

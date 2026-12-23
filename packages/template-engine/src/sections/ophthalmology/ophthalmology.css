@@ -1,0 +1,189 @@
+/* Ophthalmology: every hero is about seeing. Lines draw once, the portrait opens, one mark keeps moving. */
+[data-kit="ophthalmology"] { --ey-soft: color-mix(in srgb, var(--ds-primary) 12%, var(--ds-bg)); --ey-mid: color-mix(in srgb, var(--ds-primary) 34%, var(--ds-bg)); --ey-line: color-mix(in srgb, var(--ds-primary) 72%, var(--ds-bg)); }
+[data-kit="ophthalmology"] .cx-visual { position: relative; margin-inline: auto; }
+[data-kit="ophthalmology"] .cx-visual svg { display: block; width: 100%; overflow: visible; }
+[data-kit="ophthalmology"] .cx-visual path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+[data-kit="ophthalmology"] .cx-photo { background: #d2d2d0; }
+[data-kit="ophthalmology"] .cx-photo[data-stock] img { object-position: 50% 0; transform: scale(1.22); transform-origin: 55% 0; }
+[data-kit="ophthalmology"] .cx-visual .cx-next { position: absolute; z-index: 3; white-space: nowrap; }
+[data-kit="ophthalmology"] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+
+/* ---------- 01 the open eye ---------- */
+[data-layout="ophthalmology-01"] .cx-hero h1 { font-weight: 400; }
+[data-layout="ophthalmology-01"] .ey-look { width: min(100%, 42rem, 74vh); }
+[data-layout="ophthalmology-01"] .ey-lids { position: absolute; inset: 0; }
+[data-kit="ophthalmology"] .ey-eye .white { fill: var(--ds-surface); }
+[data-kit="ophthalmology"] .ey-eye .corner { fill: #f0d9d6; }
+[data-kit="ophthalmology"] .ey-eye .iris { fill: color-mix(in srgb, var(--ds-primary) 40%, var(--ds-bg)); }
+[data-kit="ophthalmology"] .ey-eye .rays { stroke: color-mix(in srgb, var(--ds-primary) 62%, var(--ds-bg)); stroke-width: 1.6; }
+[data-kit="ophthalmology"] .ey-eye .limbus { fill: none; stroke: var(--ey-line); stroke-width: 6; }
+[data-kit="ophthalmology"] .ey-eye .shade { fill: color-mix(in srgb, var(--ds-text) 13%, transparent); }
+[data-kit="ophthalmology"] .ey-eye .upper { stroke: var(--ds-secondary); stroke-width: 7; }
+[data-kit="ophthalmology"] .ey-eye .lower { stroke: var(--ey-mid); stroke-width: 2.5; }
+[data-kit="ophthalmology"] .ey-eye .crease { stroke: var(--ey-mid); stroke-width: 2.5; }
+[data-kit="ophthalmology"] .ey-eye .glint { fill: #fff; transform-origin: 400px 262px; }
+[data-layout="ophthalmology-01"] .cx-photo { position: absolute; left: 29.5%; top: 19.6%; width: 41%; aspect-ratio: 1; border-radius: 50%; }
+[data-layout="ophthalmology-01"] .ey-front { display: grid; gap: 1.5rem; }
+:is([data-layout="ophthalmology-01"], [data-layout="ophthalmology-05"]) .cx-copy .cx-next { margin-top: 1.6rem; }
+[data-layout="ophthalmology-05"] .cx-next { border-radius: 99px; padding-inline: 1.2rem 1.5rem; }
+
+/* ---------- 02 the sight chart ---------- */
+[data-layout="ophthalmology-02"] .cx-hero h1 { font-weight: 500; }
+[data-layout="ophthalmology-02"] .ey-room { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: min(100%, 40rem, 88vh); padding-bottom: 4.75rem; }
+[data-layout="ophthalmology-02"] .ey-room > * { border-radius: var(--ds-radius); }
+[data-layout="ophthalmology-02"] .cx-photo { aspect-ratio: 300 / 480; transform: translateY(4.75rem); }
+[data-kit="ophthalmology"] .ey-chart { background: var(--ds-surface); box-shadow: 0 0 0 1px var(--m-rule); }
+[data-kit="ophthalmology"] .ey-chart path { fill: var(--ds-text); }
+[data-kit="ophthalmology"] .ey-chart .blurred { filter: blur(5px); opacity: 0; }
+[data-kit="ophthalmology"] .ey-chart text { fill: var(--ds-muted); font: 500 14px var(--ds-body-font, inherit); }
+[data-kit="ophthalmology"] .ey-chart .reader { fill: var(--ds-primary); }
+[data-layout="ophthalmology-02"] .ey-room .cx-next { right: 0; bottom: 0; }
+
+/* ---------- 03 spectacles ---------- */
+[data-layout="ophthalmology-03"] .cx-hero h1 { font-weight: 400; line-height: 1.08; font-size: min(clamp(2.5rem, 1.3rem + 3.8vw, 4.5rem), calc(140vw / var(--longest))); }
+.ds-site-root[data-design][data-layout="ophthalmology-03"] .ds-section h2 { font-weight: 400; line-height: 1.2; }
+[data-layout="ophthalmology-03"] .ey-pair, [data-layout="ophthalmology-04"] .ey-path { width: 100%; }
+[data-layout="ophthalmology-03"] .ey-pair > svg:not(:first-child) { position: absolute; inset: 0; z-index: 2; }
+[data-layout="ophthalmology-03"] .ey-lens { position: absolute; z-index: 1; left: 3.333%; top: 11.43%; width: 39.72%; height: 77.14%; overflow: hidden; border-radius: 46.15% 46.15% 50% 50% / 41.85% 41.85% 58.15% 58.15%; }
+[data-layout="ophthalmology-03"] .ey-lens .cx-photo { height: 100%; }
+[data-kit="ophthalmology"] .ey-specs .rim { stroke: var(--ds-primary); stroke-width: 9; }
+[data-kit="ophthalmology"] .ey-specs .bridge { stroke: var(--ds-primary); stroke-width: 9; }
+[data-kit="ophthalmology"] .ey-specs .hinge { stroke: var(--ds-primary); stroke-width: 10; }
+[data-kit="ophthalmology"] .ey-specs .pad { stroke: var(--ey-mid); stroke-width: 5; }
+[data-kit="ophthalmology"] .ey-specs .glass { fill: var(--ds-surface); }
+[data-kit="ophthalmology"] .ey-specs .glint { fill: var(--ey-soft); opacity: 0.6; }
+[data-kit="ophthalmology"] .ey-reading text { fill: var(--ds-text); font-weight: 500; }
+[data-kit="ophthalmology"] .ey-reading .blurred { filter: blur(6px); opacity: 0; }
+[data-layout="ophthalmology-03"] .ey-pair .cx-next { left: 3.3%; top: calc(100% + 1rem); }
+
+/* ---------- 04 how the eye sees ---------- */
+[data-layout="ophthalmology-04"] .cx-hero h1 { font-weight: 400; }
+[data-layout="ophthalmology-04"] .ds-section h2 { font-weight: 400; }
+[data-layout="ophthalmology-04"] .cx-photo { position: absolute; left: 0; top: 4%; width: 38.5%; height: 92%; border-radius: 50% 50% 10px 10px / 36% 36% 10px 10px; }
+[data-kit="ophthalmology"] .ey-globe .vitreous { fill: var(--ds-surface); }
+[data-kit="ophthalmology"] .ey-globe .wall { stroke: var(--ey-mid); stroke-width: 9; }
+[data-kit="ophthalmology"] .ey-globe .retina { stroke: var(--ey-line); stroke-width: 2.6; }
+[data-kit="ophthalmology"] .ey-globe .cornea { stroke: var(--ey-mid); stroke-width: 3.5; }
+[data-kit="ophthalmology"] .ey-globe .nerve { stroke: var(--ey-mid); stroke-width: 20; stroke-linecap: butt; opacity: 0.6; }
+[data-kit="ophthalmology"] .ey-lid path:not(.lash) { fill: color-mix(in srgb, var(--ds-primary) 20%, var(--ds-bg)); }
+[data-kit="ophthalmology"] .ey-lid .lash { fill: none; stroke: var(--ey-line); stroke-width: 2; }
+[data-kit="ophthalmology"] .ey-globe .iris { stroke: var(--ey-line); stroke-width: 6; }
+[data-kit="ophthalmology"] .ey-globe .zonule { stroke: var(--ey-mid); stroke-width: 1.5; }
+[data-kit="ophthalmology"] .ey-globe .lens { fill: var(--ey-soft); stroke: var(--ey-line); stroke-width: 1.8; }
+[data-kit="ophthalmology"] .ey-optics .ray { stroke: var(--ds-accent); stroke-width: 2; }
+[data-kit="ophthalmology"] .ey-optics .axis { stroke-width: 1; opacity: 0.6; }
+[data-kit="ophthalmology"] .ey-optics :is(.source, .focus, .light) { fill: var(--ds-accent); }
+[data-kit="ophthalmology"] .ey-optics .light { offset-distance: 30%; }
+[data-layout="ophthalmology-04"] .ey-path .cx-next { right: 0; top: 100%; }
+
+/* ---------- 05 the lens wheel ---------- */
+[data-layout="ophthalmology-05"] .cx-hero h1 { font-weight: 800; font-size: min(clamp(2.7rem, 1.4rem + 4.2vw, 5rem), calc(150vw / var(--longest))); }
+.ds-site-root[data-design][data-layout="ophthalmology-05"] .ds-section h2 { font-weight: 800; }
+.ds-site-root[data-design]:is([data-layout="ophthalmology-05"], [data-layout="ophthalmology-01"], [data-layout="ophthalmology-03"]) :is(.ds-btn, .ds-outline) { border-radius: 99px; }
+[data-layout="ophthalmology-05"] .ey-trial { width: min(100%, 38rem, 78vh); }
+[data-kit="ophthalmology"] .ey-wheel .disc { fill: var(--ey-soft); }
+[data-kit="ophthalmology"] .ey-wheel .inner { fill: var(--ds-bg); }
+[data-kit="ophthalmology"] .ey-wheel .glass { fill: var(--ds-surface); stroke: var(--ey-mid); stroke-width: 2; }
+[data-kit="ophthalmology"] .ey-wheel .turn { transform-origin: 310px 330px; }
+[data-kit="ophthalmology"] .ey-wheel .letter { fill: var(--ds-text); }
+[data-kit="ophthalmology"] .ey-wheel .turn .letter { filter: blur(calc(var(--d) * 0.28px)); opacity: 0.55; }
+[data-kit="ophthalmology"] .ey-wheel .chosen .glass { stroke: var(--ds-primary); stroke-width: 6; }
+[data-kit="ophthalmology"] .ey-wheel .chosen .glint { stroke: var(--ey-mid); stroke-width: 4; }
+[data-kit="ophthalmology"] .ey-wheel text { fill: var(--ds-primary); font: 700 26px var(--ds-body-font, inherit); }
+[data-layout="ophthalmology-05"] .cx-photo { position: absolute; left: 22.8%; top: 25.9%; width: 51.3%; aspect-ratio: 1; border-radius: 50%; }
+
+/* ---------- 06 the iris, on a dark page ---------- */
+[data-layout="ophthalmology-06"] .cx-hero, .ds-site-root[data-design][data-layout="ophthalmology-06"] .ds-header { background: var(--ds-secondary); color: #fff; }
+.ds-site-root[data-design][data-layout="ophthalmology-06"] .ds-header { --ds-text: #fff; --ds-muted: #a9b4c1; --m-rule: #ffffff24; border-color: transparent; }
+.ds-site-root[data-design][data-layout="ophthalmology-06"] .ds-nav a[data-active="true"], [data-layout="ophthalmology-06"] .cx-eyebrow { color: #e6b36a; }
+.ds-site-root[data-design][data-layout="ophthalmology-06"] .ds-nav.open { background: var(--ds-secondary); color: #fff; }
+[data-layout="ophthalmology-06"] .cx-hero h1 { font-weight: 500; }
+[data-layout="ophthalmology-06"] .ey-close { width: min(100%, 44rem, 84vh); }
+[data-kit="ophthalmology"] .ey-iris .base { fill: #4a5c56; }
+[data-kit="ophthalmology"] .ey-iris .warm { fill: #8b7048; }
+[data-kit="ophthalmology"] .ey-iris .fibres { stroke: #9db0a6; stroke-width: 2; opacity: 0.55; }
+[data-kit="ophthalmology"] .ey-iris .near { stroke: #e2c594; }
+[data-kit="ophthalmology"] .ey-iris .limbus { fill: none; stroke: #26342f; stroke-width: 16; }
+[data-kit="ophthalmology"] .ey-iris .pupil { fill: #0a111b; transform-origin: 400px 400px; }
+[data-kit="ophthalmology"] .ey-iris .lid { stroke: #e6d3b4; stroke-width: 4; }
+[data-kit="ophthalmology"] .ey-iris .low { stroke-width: 2; opacity: 0.5; }
+[data-layout="ophthalmology-06"] .cx-photo { position: absolute; left: 25.5%; top: 25.5%; width: 49%; aspect-ratio: 1; border-radius: 50%; }
+[data-layout="ophthalmology-06"] .ey-close .cx-next { right: 0; bottom: -3%; background: #26364a; }
+
+/* ---------- services figure ---------- */
+[data-kit="ophthalmology"] .ey-figure { display: block; width: 100%; overflow: visible; }
+[data-kit="ophthalmology"] .ey-figure path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+[data-kit="ophthalmology"] .ey-figure :is(g, path, circle) { transition: opacity 0.8s ease, transform 0.9s var(--cx-ease); }
+[data-kit="ophthalmology"] .ey-figure .cloud { fill: #a9adb0; opacity: 0; }
+[data-kit="ophthalmology"] .ey-figure .vessels { stroke: var(--ds-primary); stroke-width: 1.8; opacity: 0; }
+[data-kit="ophthalmology"] .ey-figure .pressure { stroke: var(--ds-primary); stroke-width: 2; opacity: 0; }
+[data-kit="ophthalmology"] .ey-figure .light path { stroke: var(--ds-primary); stroke-width: 1.4; opacity: 0.55; }
+[data-kit="ophthalmology"] .ey-figure .light circle { fill: var(--ds-primary); }
+[data-kit="ophthalmology"] .ey-figure .glasses { fill: var(--ey-soft); stroke: var(--ds-primary); stroke-width: 2; opacity: 0; transform: translateX(-16px); }
+[data-kit="ophthalmology"] .ey-figure .sight { stroke: var(--ds-primary); stroke-width: 1.6; stroke-dasharray: 1 6; opacity: 0; }
+[data-kit="ophthalmology"] .ey-figure .tears { opacity: 0; }
+[data-kit="ophthalmology"] .ey-figure .tears path { stroke: var(--ds-primary); stroke-width: 2.4; }
+[data-kit="ophthalmology"] .ey-figure .drop { fill: var(--ey-soft); transform: translateY(-14px); }
+[data-kit="ophthalmology"] [data-focus="cataract"] .ey-figure .cloud { opacity: 0.85; }
+[data-kit="ophthalmology"] [data-focus="cataract"] .ey-figure .light { opacity: 0.35; }
+[data-kit="ophthalmology"] :is([data-focus="glasses"], [data-focus="exam"]) .ey-figure .glasses { opacity: 1; transform: none; }
+[data-kit="ophthalmology"] [data-focus="glaucoma"] .ey-figure .pressure, [data-kit="ophthalmology"] [data-focus="retina"] .ey-figure .vessels, [data-kit="ophthalmology"] [data-focus="child"] .ey-figure .sight { opacity: 1; }
+[data-kit="ophthalmology"] :is([data-focus="glaucoma"], [data-focus="retina"], [data-focus="child"], [data-focus="dry"], [data-focus="red"]) .ey-figure .light { opacity: 0; }
+[data-kit="ophthalmology"] [data-focus="glaucoma"] .ey-figure .nerve { opacity: 1; stroke: var(--ey-line); }
+[data-kit="ophthalmology"] [data-focus="child"] .ey-figure .ey-globe { transform: rotate(16deg); }
+[data-kit="ophthalmology"] :is([data-focus="dry"], [data-focus="red"], [data-focus="cornea"]) .ey-figure .tears { opacity: 1; }
+[data-kit="ophthalmology"] :is([data-focus="dry"], [data-focus="red"], [data-focus="cornea"]) .ey-figure .drop { transform: none; }
+
+@media (min-width: 900px) {
+  [data-layout="ophthalmology-01"] .ey-front { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: end; }
+  [data-layout="ophthalmology-01"] .ey-look { grid-column: 1 / -1; }
+  [data-layout="ophthalmology-01"] .cx-about { margin-top: 0; }
+  :is([data-layout="ophthalmology-02"], [data-layout="ophthalmology-04"], [data-layout="ophthalmology-05"], [data-layout="ophthalmology-06"]) .cx-hero-grid { min-height: min(76vh, 44rem); }
+  [data-layout="ophthalmology-03"] .cx-hero-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); min-height: min(76vh, 44rem); }
+  [data-layout="ophthalmology-04"] .cx-hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 3vw, 3rem); }
+}
+@media (max-width: 899px) {
+  [data-layout="ophthalmology-01"] .ey-look { width: 122%; max-width: 34rem; margin-inline: -11%; }
+  [data-layout="ophthalmology-01"] .cx-about { margin-top: 0; }
+  [data-layout="ophthalmology-02"] .ey-room { gap: 0.6rem; width: min(100%, 26rem); padding-bottom: 0; margin-bottom: 5rem; }
+  [data-layout="ophthalmology-02"] .cx-photo { transform: none; }
+  [data-layout="ophthalmology-02"] .ey-room .cx-next { bottom: auto; top: calc(100% + 0.8rem); }
+  [data-kit="ophthalmology"] .ey-chart text { font-size: 24px; }
+  [data-kit="ophthalmology"] .ey-chart text[data-minor] { display: none; }
+  [data-layout="ophthalmology-03"] .ey-pair { width: 138%; margin: 0 0 5rem; }
+  [data-layout="ophthalmology-04"] .ey-path { width: 112%; max-width: 34rem; margin: 0 0 5rem; }
+  [data-layout="ophthalmology-04"] .ey-path .cx-next { right: auto; left: 0; top: calc(100% + 0.8rem); }
+  [data-layout="ophthalmology-05"] .ey-trial { width: min(100%, 24rem); }
+  [data-layout="ophthalmology-06"] .ey-close { width: min(100%, 24rem); margin-bottom: 3.5rem; }
+  [data-layout="ophthalmology-06"] .cx-visual .cx-next { bottom: auto; top: calc(100% + 0.6rem); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-kit="ophthalmology"] .ey-lids path, [data-kit="ophthalmology"] .ey-iris .lid, [data-kit="ophthalmology"] .ey-specs :is(.rim, .bridge), [data-kit="ophthalmology"] .ey-optics .ray, [data-kit="ophthalmology"] .ey-optics .retina { stroke-dasharray: 1; animation: ey-draw 1.8s 0.3s var(--cx-ease) backwards; }
+  [data-kit="ophthalmology"] .ey-specs .bridge { animation-delay: 1.1s; }
+  [data-kit="ophthalmology"] .ey-optics .ray { animation-delay: 0.9s; }
+  [data-kit="ophthalmology"] .ey-optics .focus { transform-origin: 696px 236px; animation: ey-in 0.8s 2s ease-out backwards; }
+  [data-kit="ophthalmology"] .ey-open { animation: ey-lids 1.5s 0.25s cubic-bezier(0.4, 0, 0.15, 1) backwards; }
+  :is([data-layout="ophthalmology-02"], [data-layout="ophthalmology-03"], [data-layout="ophthalmology-04"], [data-layout="ophthalmology-05"], [data-layout="ophthalmology-06"]) .cx-photo { animation: cx-iris 1.2s 0.15s var(--cx-ease) backwards; }
+  [data-kit="ophthalmology"] .ey-chart .sharp, [data-kit="ophthalmology"] .ey-reading .sharp { animation: ey-in 1.6s 0.9s ease-in-out backwards; }
+  [data-kit="ophthalmology"] .ey-chart .blurred, [data-kit="ophthalmology"] .ey-reading .blurred { animation: ey-out 1.6s 0.9s ease-in-out backwards; }
+  [data-kit="ophthalmology"] .ey-wheel .turn { animation: ey-turn 2.2s 0.2s cubic-bezier(0.3, 0, 0.15, 1) backwards; }
+  [data-kit="ophthalmology"] .ey-wheel .chosen { animation: ey-in 1s 1.7s ease-out backwards; }
+  [data-kit="ophthalmology"] .ey-iris :is(.fibres, .warm) { animation: ey-in 1.8s 0.4s ease-out backwards; }
+
+  [data-kit="ophthalmology"] .ey-eye .glint { animation: ey-sway 6s 2s ease-in-out infinite alternate; }
+  [data-kit="ophthalmology"] .ey-chart .reader { animation: ey-read 7s 2.5s ease-in-out infinite alternate; }
+  [data-kit="ophthalmology"] .ey-reading .glint { animation: ey-pass 7s 2.5s ease-in-out infinite alternate; }
+  [data-kit="ophthalmology"] .ey-optics .light { animation: cx-travel 6s 2.4s ease-in-out infinite backwards; }
+  [data-kit="ophthalmology"] .ey-wheel .chosen .glint { animation: ey-sway 6s 2.6s ease-in-out infinite alternate; }
+  [data-kit="ophthalmology"] .ey-iris .pupil { animation: ey-pupil 6s 2s ease-in-out infinite alternate; }
+}
+@keyframes ey-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ey-in { from { opacity: 0; } }
+@keyframes ey-out { from { opacity: 0.8; } }
+@keyframes ey-lids { from { clip-path: ellipse(52% 0% at 50% 56%); } to { clip-path: ellipse(75% 75% at 50% 56%); } }
+@keyframes ey-sway { to { transform: rotate(24deg); } }
+@keyframes ey-read { to { transform: translateY(366px); } }
+@keyframes ey-pass { to { transform: translateX(150px); } }
+@keyframes ey-turn { from { transform: rotate(-98deg); } }
+@keyframes ey-pupil { to { transform: scale(1.055); } }

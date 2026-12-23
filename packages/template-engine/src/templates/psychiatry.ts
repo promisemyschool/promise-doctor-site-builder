@@ -1,0 +1,106 @@
+import type { SpecialityPack } from './pack';
+import { font } from './pack';
+
+export const PSYCHIATRY: SpecialityPack = {
+  templates: [
+    {
+      name: 'Psychiatry Untangle',
+      description: 'A tangled thread leaves a calm profile and settles into one smooth ring around the portrait.',
+      theme: {
+        primaryColor: '#6b3f6e', secondaryColor: '#2f1b33', accentColor: '#6b3f6e',
+        backgroundColor: '#f6f2f6', surfaceColor: '#ffffff', textColor: '#2a1a2d', mutedTextColor: '#6a586c',
+        fontHeading: font('fraunces'), fontBody: font('dm-sans'), borderRadius: '16px',
+      },
+    },
+    {
+      name: 'Psychiatry Breath',
+      description: 'The portrait inside a slow breathing guide, four seconds in and six seconds out.',
+      theme: {
+        primaryColor: '#2b5c8a', secondaryColor: '#14304a', accentColor: '#2b5c8a',
+        backgroundColor: '#eef4f9', surfaceColor: '#ffffff', textColor: '#13293d', mutedTextColor: '#4e6678',
+        fontHeading: font('nunito-sans'), fontBody: font('nunito-sans'), borderRadius: '26px',
+      },
+    },
+    {
+      name: 'Psychiatry Consulting Room',
+      description: 'Two armchairs, a cup of tea and the portrait in the window of a quiet room.',
+      theme: {
+        primaryColor: '#1f6462', secondaryColor: '#123836', accentColor: '#c08a2b',
+        backgroundColor: '#eaf2f0', surfaceColor: '#ffffff', textColor: '#122b2a', mutedTextColor: '#4b6361',
+        fontHeading: font('outfit'), fontBody: font('outfit'), borderRadius: '12px',
+      },
+    },
+    {
+      name: 'Psychiatry Mind Garden',
+      description: 'Leaves and flowers grow once from the crown of a profile that holds the portrait.',
+      theme: {
+        primaryColor: '#4a6426', secondaryColor: '#25331a', accentColor: '#b25a7a',
+        backgroundColor: '#f4f7ec', surfaceColor: '#ffffff', textColor: '#1f2a16', mutedTextColor: '#576349',
+        fontHeading: font('source-serif'), fontBody: font('source-sans'), borderRadius: '8px',
+      },
+    },
+    {
+      name: 'Psychiatry Clear Sky',
+      description: 'The portrait rises like the sun as a cloud moves aside, with two people sharing a bench.',
+      theme: {
+        primaryColor: '#a03a57', secondaryColor: '#43192a', accentColor: '#e0a13c',
+        backgroundColor: '#fdf0f0', surfaceColor: '#ffffff', textColor: '#381824', mutedTextColor: '#7a5461',
+        fontHeading: font('libre-baskerville'), fontBody: font('dm-sans'), borderRadius: '20px',
+      },
+    },
+    {
+      name: 'Psychiatry Conversation',
+      description: 'On a dark evening page, the portrait in a speech bubble asks how you have been feeling.',
+      theme: {
+        primaryColor: '#85580f', secondaryColor: '#1d2829', accentColor: '#85580f',
+        backgroundColor: '#f3f4f2', surfaceColor: '#ffffff', textColor: '#1b2425', mutedTextColor: '#586465',
+        fontHeading: font('ibm-plex'), fontBody: font('ibm-plex'), borderRadius: '14px',
+      },
+    },
+  ],
+  services: [
+    { name: 'Anxiety and panic care', description: 'Understanding worry, panic attacks and stress, and learning ways to settle them.', duration: '30–45 min', fee: '' },
+    { name: 'Depression treatment', description: 'Talking therapy, medicine or both, reviewed regularly until you feel like yourself.', duration: '30–45 min', fee: '' },
+    { name: 'Sleep problems', description: 'Finding out why sleep is difficult and building a steadier night routine.', duration: '30 min', fee: '' },
+    { name: 'Child and adolescent mental health', description: 'Support with behaviour, attention, school worries and mood, together with parents.', duration: '45 min', fee: '' },
+    { name: 'Addiction recovery support', description: 'A private, respectful plan for stopping safely and staying well afterwards.', duration: '45 min', fee: '' },
+    { name: 'Counselling and psychotherapy', description: 'Unhurried sessions to talk things through in complete confidence.', duration: '50 min', fee: '' },
+  ],
+  bn: {
+    'Anxiety and panic care': 'উদ্বেগ ও প্যানিকের চিকিৎসা',
+    'Understanding worry, panic attacks and stress, and learning ways to settle them.': 'দুশ্চিন্তা, প্যানিক অ্যাটাক ও মানসিক চাপের কারণ বোঝা এবং তা সামলানোর উপায় শেখা।',
+    'Depression treatment': 'বিষণ্নতার চিকিৎসা',
+    'Talking therapy, medicine or both, reviewed regularly until you feel like yourself.': 'কথা বলার থেরাপি, ওষুধ বা দুটোই, স্বাভাবিক বোধ না করা পর্যন্ত নিয়মিত পর্যালোচনাসহ।',
+    'Sleep problems': 'ঘুমের সমস্যা',
+    'Finding out why sleep is difficult and building a steadier night routine.': 'ঘুম না হওয়ার কারণ খোঁজা এবং রাতের নিয়মিত অভ্যাস গড়ে তোলা।',
+    'Child and adolescent mental health': 'শিশু ও কিশোরদের মানসিক স্বাস্থ্য',
+    'Support with behaviour, attention, school worries and mood, together with parents.': 'আচরণ, মনোযোগ, স্কুলের দুশ্চিন্তা ও মেজাজের সমস্যায় মা-বাবাকে সঙ্গে নিয়ে সহায়তা।',
+    'Addiction recovery support': 'আসক্তি থেকে সেরে ওঠার সহায়তা',
+    'A private, respectful plan for stopping safely and staying well afterwards.': 'গোপনীয়তা ও সম্মান বজায় রেখে নিরাপদে ছাড়া এবং পরে সুস্থ থাকার পরিকল্পনা।',
+    'Counselling and psychotherapy': 'কাউন্সেলিং ও সাইকোথেরাপি',
+    'Unhurried sessions to talk things through in complete confidence.': 'সম্পূর্ণ গোপনীয়তায়, সময় নিয়ে মনের কথা বলার সুযোগ।',
+    '45 min': '৪৫ মিনিট',
+    '50 min': '৫০ মিনিট',
+    Psychiatry: 'মনোরোগ',
+    'Dr. Nabila Haque': 'ডা. নাবিলা হক',
+    'Psychiatry and therapy with a steady, respectful approach.': 'ধৈর্য ও সম্মানের সঙ্গে মানসিক রোগের চিকিৎসা ও থেরাপি।',
+    'MBBS, FCPS, MD (Psychiatry)': 'এমবিবিএস, এফসিপিএস, এমডি (সাইকিয়াট্রি)',
+    'MD (Psychiatry)': 'এমডি (সাইকিয়াট্রি)',
+    'Senior Consultant, Psychiatry': 'সিনিয়র কনসালট্যান্ট, মনোরোগ',
+    'Consultant Psychiatry': 'কনসালট্যান্ট, মনোরোগ',
+    'Consultant psychiatry': 'কনসালট্যান্ট, মনোরোগ',
+    'Specialist training in psychiatry': 'মনোরোগবিদ্যায় বিশেষজ্ঞ প্রশিক্ষণ',
+    'Psychiatric assessment': 'মানসিক স্বাস্থ্য মূল্যায়ন',
+    'Therapy planning': 'থেরাপি পরিকল্পনা',
+    'Medication follow-up': 'ওষুধের ফলোআপ',
+    'Personalized psychiatric assessment with clear next steps.': 'স্পষ্ট পরবর্তী ধাপসহ ব্যক্তিগত মানসিক স্বাস্থ্য মূল্যায়ন।',
+    'Personalized therapy planning with clear next steps.': 'স্পষ্ট পরবর্তী ধাপসহ ব্যক্তিগত থেরাপি পরিকল্পনা।',
+    'Personalized medication follow-up with clear next steps.': 'স্পষ্ট পরবর্তী ধাপসহ নিয়মিত ওষুধ পর্যালোচনা।',
+    'Dr. Nabila Haque provides psychiatry care with a focus on clear communication and evidence-based treatment.': 'ডা. নাবিলা হক স্পষ্ট যোগাযোগ ও প্রমাণভিত্তিক চিকিৎসার মাধ্যমে মনোরোগের সেবা দেন।',
+    'Psychiatrist in a clinical portrait': 'ক্লিনিক্যাল প্রতিকৃতিতে মনোরোগ বিশেষজ্ঞ',
+    'Calm psychiatric consultation room': 'মনোরোগ পরামর্শের শান্ত কক্ষ',
+    'Psychiatry clinic': 'মনোরোগ ক্লিনিক',
+    'Psychiatry consultation': 'মনোরোগ পরামর্শ',
+    'Understanding psychiatry warning signs': 'মানসিক রোগের সতর্ক সংকেত বোঝা',
+  },
+};

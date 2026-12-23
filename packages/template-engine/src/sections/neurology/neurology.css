@@ -1,0 +1,177 @@
+/* Neurology */
+[data-kit="neurology"] {
+  --nr-1: color-mix(in srgb, var(--ds-primary) 14%, var(--ds-bg));
+  --nr-2: color-mix(in srgb, var(--ds-primary) 24%, var(--ds-bg));
+  --nr-3: color-mix(in srgb, var(--ds-primary) 34%, var(--ds-bg));
+  --nr-4: color-mix(in srgb, var(--ds-primary) 58%, var(--ds-bg));
+}
+[data-kit="neurology"] .cx-visual { position: relative; width: 100%; margin: 0 auto; }
+[data-kit="neurology"] .cx-visual > .cx-next { position: absolute; z-index: 2; white-space: nowrap; }
+[data-kit="neurology"] .cx-photo[data-stock] { background: linear-gradient(90deg, #abacab, #c1c3c2 15%, #cecece 30%, #d7d7d7 50%, #dcdcdc 70%); }
+[data-kit="neurology"] .cx-photo[data-stock] img { transform: translateY(8%) scale(1.1); transform-origin: 48% 0; -webkit-mask: linear-gradient(transparent, #000 5%); mask: linear-gradient(transparent, #000 5%); }
+[data-kit="neurology"] .cx-hero svg[class^="nr-"] { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* the brain, seen from its left side */
+[data-kit="neurology"] .nr-brain path { stroke-linecap: round; stroke-linejoin: round; }
+[data-kit="neurology"] .nr-brain { --paper: var(--ds-bg); display: block; width: 100%; overflow: visible; }
+[data-kit="neurology"] #services .nr-brain { --paper: var(--ds-tone-band); }
+[data-kit="neurology"] .nr-brain .lobe path { fill: var(--nr-2); stroke: var(--paper); stroke-width: 8; }
+[data-kit="neurology"] .nr-brain .parietal path { fill: var(--nr-1); }
+[data-kit="neurology"] .nr-brain .temporal path { fill: var(--nr-3); }
+[data-kit="neurology"] .nr-brain .lobe .lit { fill: var(--nr-4); opacity: 0; transition: opacity 0.9s; }
+[data-kit="neurology"] .nr-brain :is(.sulci, .leaves) { fill: none; stroke: var(--paper); stroke-width: 6; }
+[data-kit="neurology"] .nr-brain .cerebellum { fill: var(--nr-3); }
+[data-kit="neurology"] .nr-brain .stem { fill: var(--nr-1); }
+[data-kit="neurology"] .nr-brain :is(.cerebellum, .stem) { transition: fill 0.9s; }
+
+/* beside the services: one part answers to each kind of care */
+[data-kit="neurology"] .nr-figure .mark { opacity: 0; transition: opacity 0.9s; }
+[data-kit="neurology"] .nr-figure .mark :is(path, circle) { fill: none; stroke: var(--ds-primary); stroke-width: 3.5; }
+[data-kit="neurology"] .nr-figure .mark.headache path + path { opacity: 0.45; }
+[data-kit="neurology"] .nr-figure .stroke circle, [data-kit="neurology"] .nr-figure .epilepsy .dot { fill: var(--ds-primary); stroke: none; }
+[data-kit="neurology"] .nr-figure .epilepsy circle:last-child { opacity: 0.45; }
+[data-kit="neurology"] .nr-figure .mark .strip { stroke-width: 20; opacity: 0.75; }
+[data-kit="neurology"] .nr-figure .mark .patch { fill: var(--ds-primary); stroke: none; opacity: 0.2; }
+[data-kit="neurology"] [data-focus="headache"] .nr-figure .headache, [data-kit="neurology"] [data-focus="stroke"] .nr-figure .stroke, [data-kit="neurology"] [data-focus="epilepsy"] .nr-figure .epilepsy,
+[data-kit="neurology"] [data-focus="movement"] .nr-figure .movement, [data-kit="neurology"] [data-focus="memory"] .nr-figure .memory, [data-kit="neurology"] :is([data-focus="nerve"], [data-focus="spine"]) .nr-figure .nerve { opacity: 1; }
+[data-kit="neurology"] :is([data-focus="movement"], [data-focus="balance"]) .nr-figure .cerebellum { fill: var(--nr-4); }
+[data-kit="neurology"] :is([data-focus="nerve"], [data-focus="spine"], [data-focus="balance"], [data-focus="sleep"]) .nr-figure .stem { fill: var(--nr-3); }
+[data-kit="neurology"] :is([data-focus="test"], [data-focus="report"], [data-focus="brain"]) .nr-figure .lit { opacity: 0.35; }
+
+/* ---------- 01 Lobes ---------- */
+[data-layout="neurology-01"] .cx-hero-grid { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+[data-layout="neurology-01"] :is(.cx-hero h1, .ds-section h2) { font-weight: 400; }
+[data-layout="neurology-01"] .nr-lobes { max-width: min(44rem, 88vh); }
+[data-layout="neurology-01"] .cx-photo { position: absolute; left: 30%; top: 14%; width: 42%; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 9px var(--ds-bg); }
+[data-layout="neurology-01"] .cx-next { left: 6%; bottom: 3%; border-radius: 99px; padding-inline: 1.2rem 1.5rem; }
+
+/* ---------- 02 Neuron ---------- */
+[data-layout="neurology-02"] .cx-hero { padding: 1.5rem 0 clamp(2.5rem, 4vw, 3.5rem); }
+[data-layout="neurology-02"] .nr-long { position: relative; }
+[data-kit="neurology"] .nr-cell { position: relative; }
+[data-kit="neurology"] .nr-neuron .cell { fill: var(--nr-2); }
+[data-kit="neurology"] .nr-neuron .axon path, [data-kit="neurology"] .nr-neuron .core { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+[data-kit="neurology"] .nr-neuron :is(.core, .ends) { stroke: var(--nr-4); stroke-width: 5; }
+[data-kit="neurology"] .nr-neuron .axon .myelin { stroke: var(--nr-2); stroke-width: 32; stroke-dasharray: 74 52; stroke-dashoffset: -80; }
+[data-kit="neurology"] .nr-neuron .axon circle { fill: var(--nr-4); }
+[data-kit="neurology"] .nr-neuron .signal { fill: var(--ds-accent); offset-distance: 52%; }
+[data-layout="neurology-02"] .cx-photo { position: absolute; left: 9.9%; top: 24.7%; width: 18.9%; aspect-ratio: 1; border-radius: 50%; }
+[data-layout="neurology-02"] .cx-hero h1 { font-weight: 500; }
+[data-layout="neurology-02"] .nr-below { display: grid; gap: 1.2rem; margin-top: 1rem; }
+[data-layout="neurology-02"] .cx-about { margin-top: 0; }
+[data-layout="neurology-02"] .cx-next { background: var(--ds-surface); color: var(--ds-text); }
+
+/* ---------- 03 One line ---------- */
+[data-layout="neurology-03"] .cx-hero-grid { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+[data-layout="neurology-03"] .cx-hero h1 { font-weight: 400; line-height: 1.06; font-size: min(clamp(2.4rem, 1.2rem + 3.9vw, 4.5rem), calc(140vw / var(--longest))); }
+.ds-site-root[data-design][data-layout="neurology-03"] .ds-section h2 { font-weight: 400; line-height: 1.2; }
+[data-layout="neurology-03"] .nr-facing { display: grid; grid-template-columns: 46fr 50fr; gap: 4%; align-items: end; max-width: min(42rem, 88vh); }
+[data-layout="neurology-03"] .cx-photo { aspect-ratio: 5 / 8; border-radius: 99rem 99rem var(--ds-radius) var(--ds-radius); }
+[data-kit="neurology"] .nr-line .head { fill: none; stroke: var(--ds-primary); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+[data-kit="neurology"] .nr-line .pen { fill: var(--ds-primary); transform-origin: 338px 168px; }
+[data-layout="neurology-03"] .cx-next { left: 0; bottom: 0; }
+
+/* ---------- 04 Pathway ---------- */
+[data-layout="neurology-04"] .cx-hero-grid { padding: clamp(1.5rem, 3vw, 2.25rem) 0 clamp(2.5rem, 4vw, 3.5rem); }
+[data-layout="neurology-04"] .cx-hero h1 { font-weight: 600; }
+[data-layout="neurology-04"] .nr-pathway { display: grid; grid-template-columns: 300fr 330fr; gap: 6%; align-items: end; max-width: min(37rem, 78vh); }
+[data-layout="neurology-04"] .cx-photo { height: 88%; border-radius: var(--ds-radius); }
+[data-kit="neurology"] .nr-body path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+[data-kit="neurology"] .nr-body .figure > * { fill: var(--tone); stroke: var(--tone); --tone: color-mix(in srgb, var(--ds-surface) 65%, var(--ds-bg)); }
+[data-kit="neurology"] .nr-body .figure path:not(:nth-child(3)) { fill: none; }
+[data-kit="neurology"] .nr-body .figure ellipse { stroke: none; }
+[data-kit="neurology"] .nr-body .nerves path { stroke: var(--nr-4); stroke-width: 2.6; }
+[data-kit="neurology"] .nr-body .nerves .fine { stroke-width: 1.6; }
+[data-kit="neurology"] .nr-body .nerves .cord { stroke: var(--ds-primary); stroke-width: 6.5; }
+[data-kit="neurology"] .nr-body .mind path { fill: var(--nr-3); stroke: var(--ds-primary); stroke-width: 1.8; }
+[data-kit="neurology"] .nr-body .impulse { fill: var(--ds-accent); offset-distance: 60%; }
+[data-layout="neurology-04"] .cx-next { right: 0; bottom: 0; }
+
+/* ---------- 05 MRI ---------- */
+[data-layout="neurology-05"] .cx-hero, .ds-site-root[data-design][data-layout="neurology-05"] .ds-header { background: var(--ds-secondary); color: #fff; }
+.ds-site-root[data-design][data-layout="neurology-05"] .ds-header { --ds-text: #fff; --ds-muted: #a7b6bd; --m-rule: #ffffff24; border-color: transparent; }
+.ds-site-root[data-design][data-layout="neurology-05"] .ds-nav a[data-active="true"], [data-layout="neurology-05"] .cx-eyebrow { color: #8fcbe0; }
+.ds-site-root[data-design][data-layout="neurology-05"] .ds-nav.open { background: var(--ds-secondary); color: #fff; }
+[data-layout="neurology-05"] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); text-align: center; }
+[data-layout="neurology-05"] :is(.cx-hero h1, .ds-section h2) { font-weight: 400; }
+[data-layout="neurology-05"] .nr-scan { display: grid; grid-template: "film photo" auto "copy copy" auto / 1fr 1fr; gap: 1.75rem 1rem; align-items: center; }
+[data-layout="neurology-05"] .cx-copy { grid-area: copy; }
+[data-layout="neurology-05"] .cx-about { margin-inline: auto; }
+[data-layout="neurology-05"] .cx-actions { justify-content: center; }
+[data-layout="neurology-05"] .cx-actions .cx-call, [data-layout="neurology-05"] .cx-next { text-align: left; }
+[data-layout="neurology-05"] .cx-next { margin-top: 1.6rem; background: #223039; }
+[data-layout="neurology-05"] .cx-photo { grid-area: photo; aspect-ratio: 372 / 464; border-radius: 50%; }
+[data-kit="neurology"] .nr-film { grid-area: film; position: relative; }
+[data-kit="neurology"] .nr-slice .skull { fill: #2c3942; }
+[data-kit="neurology"] .nr-slice .gap, [data-kit="neurology"] .nr-slice .fluid { fill: var(--ds-secondary); }
+[data-kit="neurology"] .nr-slice .cortex, [data-kit="neurology"] .nr-slice .nucleus { fill: #7d929d; }
+[data-kit="neurology"] .nr-slice .white { fill: #a9bac3; }
+[data-kit="neurology"] .nr-slice .folds { fill: none; stroke: var(--ds-secondary); stroke-width: 5; stroke-linecap: round; }
+[data-kit="neurology"] .nr-slice .scan { stroke: #8fcbe0; stroke-width: 1.8; }
+
+/* ---------- 06 Stroke signs ---------- */
+[data-layout="neurology-06"] .cx-hero-grid { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+[data-layout="neurology-06"] :is(.cx-hero h1, .ds-section h2) { font-weight: 800; }
+[data-layout="neurology-06"] .nr-fast { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5%; align-items: center; max-width: 41rem; }
+[data-layout="neurology-06"] .cx-photo { aspect-ratio: 5 / 8; border-radius: var(--ds-radius); }
+[data-kit="neurology"] .nr-signs p { margin: 0 0 1rem; font-weight: 700; font-size: 1.1rem; line-height: 1.3; }
+[data-kit="neurology"] .nr-signs ul { display: grid; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+[data-kit="neurology"] .nr-signs li { display: grid; grid-template-columns: clamp(3rem, 5.6vw, 4.9rem) minmax(0, 1fr); gap: 1rem; align-items: center; }
+[data-kit="neurology"] .nr-signs b { display: block; font-size: 1.2rem; line-height: 1.25; }
+[data-kit="neurology"] .nr-signs small { display: block; margin-top: 0.15rem; color: var(--ds-muted); font-size: 0.98rem; line-height: 1.35; }
+[data-kit="neurology"] .nr-sign :is(path, circle) { fill: none; stroke: var(--ds-text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[data-kit="neurology"] .nr-sign .tint { fill: var(--nr-1); stroke: none; }
+[data-kit="neurology"] .nr-sign .hot { stroke: var(--ds-accent); stroke-width: 2.4; }
+[data-kit="neurology"] .nr-sign .hand { transform-origin: 32px 32px; }
+[data-layout="neurology-06"] .cx-next { left: 1rem; bottom: 1rem; }
+.ds-site-root[data-design]:is([data-layout="neurology-01"], [data-layout="neurology-06"]) :is(.ds-btn, .ds-outline) { border-radius: 99px; }
+
+@media (min-width: 900px) {
+  [data-layout="neurology-02"] .nr-below { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; align-items: end; }
+  [data-layout="neurology-02"] .cx-next { position: absolute; right: 0; top: 0; }
+  [data-kit="neurology"] .cx-hero-grid { min-height: min(80vh, 46rem); }
+  [data-layout="neurology-01"] .cx-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  :is([data-layout="neurology-03"], [data-layout="neurology-06"]) .cx-hero-grid { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
+  [data-layout="neurology-05"] .nr-scan { grid-template: "film copy photo" minmax(min(74vh, 40rem), auto) / minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); }
+  [data-layout="neurology-05"] .cx-hero h1 { font-size: min(clamp(2.8rem, 1rem + 3.4vw, 4.6rem), calc(46vw / var(--longest))); line-height: 1.02; }
+}
+@media (max-width: 899px) {
+  [data-kit="neurology"] .cx-visual { order: -1; }
+  [data-kit="neurology"]:not([data-layout="neurology-01"]) .cx-visual { padding-bottom: 5rem; }
+  [data-kit="neurology"] .cx-visual > .cx-next { left: 0; right: auto; bottom: 0.4rem; }
+  [data-layout="neurology-01"] .nr-lobes { max-width: 25rem; }
+  [data-kit="neurology"] .nr-lobes > .cx-next { bottom: -1rem; }
+  [data-layout="neurology-02"] .nr-cell { width: 46rem; margin-left: -0.5rem; }
+  [data-layout="neurology-02"] .cx-next { margin-top: 1.6rem; }
+  :is([data-layout="neurology-03"] .nr-facing, [data-layout="neurology-04"] .nr-pathway) { max-width: 23rem; }
+  [data-kit="neurology"] .nr-signs small { display: none; }
+  [data-kit="neurology"] .nr-signs li { grid-template-columns: 3.1rem minmax(0, 1fr); gap: 0.8rem; }
+  [data-kit="neurology"] .nr-signs ul { gap: 0.8rem; }
+}
+
+/* ---------- motion: lines draw once, the portrait opens, one mark keeps moving ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-kit="neurology"] .cx-photo { animation: cx-iris 1.2s 0.15s var(--cx-ease) backwards; }
+  [data-kit="neurology"] .nr-lobes .lit { animation: nr-lit 24s 2s ease-in-out infinite; }
+  [data-kit="neurology"] .nr-lobes .parietal .lit { animation-delay: 8s; }
+  [data-kit="neurology"] .nr-lobes .occipital .lit { animation-delay: 14s; }
+  [data-kit="neurology"] .nr-lobes .temporal .lit { animation-delay: 20s; }
+  [data-kit="neurology"] .nr-neuron .cell { transform-origin: 240px 230px; animation: nr-grow 1.3s var(--cx-ease) backwards; }
+  [data-kit="neurology"] .nr-neuron :is(.axon, .core) { animation: nr-unroll 2.2s 0.6s cubic-bezier(0.5, 0, 0.2, 1) backwards; }
+  [data-kit="neurology"] .nr-neuron .signal { animation: cx-travel 6s 3s ease-in-out infinite backwards; }
+  [data-kit="neurology"] .nr-line .head { stroke-dasharray: 1; animation: cx-draw 4.2s 0.3s cubic-bezier(0.45, 0, 0.2, 1) backwards; }
+  [data-kit="neurology"] .nr-line .pen { animation: nr-breathe 5s 4.4s ease-in-out infinite backwards; }
+  [data-kit="neurology"] .nr-body .nerves { animation: nr-descend 2.4s 0.4s cubic-bezier(0.5, 0, 0.2, 1) backwards; }
+  [data-kit="neurology"] .nr-body .impulse { animation: cx-travel 7s 2.8s ease-in-out infinite backwards; }
+  [data-kit="neurology"] .nr-slice { animation: nr-descend 2.4s 0.2s ease-in-out backwards; }
+  [data-kit="neurology"] .nr-slice .scan { animation: nr-slide 7s 2.6s ease-in-out infinite; }
+  [data-kit="neurology"] .nr-signs li { animation: cx-soft 0.9s calc(0.4s + var(--i, 0) * 0.15s) ease-out backwards; }
+  [data-kit="neurology"] .nr-sign .hand { animation: nr-turn 7s 2s ease-in-out infinite; }
+}
+@keyframes nr-lit { 0%, 26%, 100% { opacity: 0; } 10%, 16% { opacity: 0.6; } }
+@keyframes nr-grow { from { opacity: 0; transform: scale(0.8); } }
+@keyframes nr-unroll { from { clip-path: inset(-60px 100% -60px 0); } to { clip-path: inset(-60px 0); } }
+@keyframes nr-descend { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes nr-breathe { from { opacity: 0; transform: scale(0.6); } 12%, 100% { opacity: 1; transform: none; } 56% { opacity: 1; transform: scale(1.5); } }
+@keyframes nr-slide { 0%, 100% { transform: translateY(-105px); } 50% { transform: translateY(105px); } }
+@keyframes nr-turn { to { transform: rotate(360deg); } }

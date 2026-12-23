@@ -20,7 +20,7 @@ import {
   SectionShell,
 } from './shared';
 import { Slider } from './Slider';
-import { ClockIcon, PulseIcon } from '../icons';
+import { ClockIcon } from '../icons';
 import { normalizeLocale, pickText, sliderLabels, ui, type SiteLocale } from '../i18n';
 import { withLang } from '../href';
 import { formatPostDate } from '../display';
@@ -163,26 +163,24 @@ export function SpecialtiesSection({
   );
 }
 
-export function ServicesSection({ data }: { data: unknown }) {
+export function ServicesSection({ data, locale }: { data: unknown; locale?: SiteLocale | string | null }) {
   const d = servicesSchema.parse(data ?? {});
   return (
     <SectionShell id="services" tone="surface">
-      <SectionHeading title={d.title} />
-      <div className="ds-grid ds-services">
+      <Slider kind="services" label={d.title} labels={sliderLabels(locale)} heading={<SectionHeading title={d.title} />}>
         {d.items.map((item, i) => (
-          <div key={`${item.name}-${i}`} className="ds-card ds-service">
-            <div className="ds-icon" aria-hidden>
-              <PulseIcon />
-            </div>
-            <div>
-              <h3>{item.name}</h3>
-              <p>{item.description}</p>
-              {item.duration ? <p className="ds-service-time">{item.duration}</p> : null}
-            </div>
-            {item.fee ? <span className="ds-service-fee">{item.fee}</span> : null}
+          <div key={`${item.name}-${i}`} className="ds-tile ds-service">
+            <h3>{item.name}</h3>
+            <p>{item.description}</p>
+            {item.duration || item.fee ? (
+              <p className="ds-service-meta">
+                {item.duration}
+                {item.fee ? <b>{item.fee}</b> : null}
+              </p>
+            ) : null}
           </div>
         ))}
-      </div>
+      </Slider>
     </SectionShell>
   );
 }
@@ -222,8 +220,7 @@ export function ChambersSection({
   const copy = ui(normalizeLocale(locale));
   return (
     <SectionShell id="chambers" tone="muted">
-      <SectionHeading title={d.title} />
-      <div className="ds-grid two">
+      <Slider kind="chambers" label={d.title} labels={sliderLabels(locale)} heading={<SectionHeading title={d.title} />}>
         {d.items.map((item, i) => {
           const query = chamberMapQuery(item);
           const embed = mapsEnabled ? chamberMapEmbedSrc(query, mapsApiKey) : '';
@@ -266,7 +263,7 @@ export function ChambersSection({
             </article>
           );
         })}
-      </div>
+      </Slider>
     </SectionShell>
   );
 }

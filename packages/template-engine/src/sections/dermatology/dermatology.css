@@ -1,0 +1,201 @@
+/* Dermatology: six heroes, the skin block beside the services. Prefix `dt-`. */
+[data-kit="dermatology"] {
+  --dt-epidermis: color-mix(in srgb, #dd9f8d 78%, var(--ds-bg));
+  --dt-dermis: color-mix(in srgb, #f0c9bc 78%, var(--ds-bg));
+  --dt-fat: color-mix(in srgb, #f3dcae 62%, var(--ds-bg));
+  --dt-lobule: color-mix(in srgb, #f9ebcb 72%, var(--ds-bg));
+  --dt-deep: color-mix(in srgb, #b46a5c 82%, var(--ds-bg));
+  --dt-hair: #5b3a33;
+}
+[data-kit="dermatology"] :is(.dt-epidermis, .dt-sheath) { fill: var(--dt-epidermis); }
+[data-kit="dermatology"] .dt-dermis { fill: var(--dt-dermis); }
+[data-kit="dermatology"] .dt-fat { fill: var(--dt-fat); }
+[data-kit="dermatology"] .dt-lobules { fill: var(--dt-lobule); }
+[data-kit="dermatology"] .dt-surface { fill: none; stroke: var(--dt-deep); stroke-width: 2.5; opacity: 0.55; }
+[data-kit="dermatology"] .dt-gland { fill: color-mix(in srgb, #eebd6d 62%, var(--ds-bg)); }
+[data-kit="dermatology"] .dt-papilla { fill: var(--dt-deep); }
+[data-kit="dermatology"] :is(.dt-muscle, .dt-hair, .dt-duct) { fill: none; stroke-linecap: round; }
+[data-kit="dermatology"] .dt-muscle { stroke: var(--dt-deep); stroke-width: 6; opacity: 0.45; }
+[data-kit="dermatology"] .dt-hair { stroke: var(--dt-hair); stroke-width: 4; }
+[data-kit="dermatology"] .dt-duct { stroke: color-mix(in srgb, #7fa9b8 70%, var(--ds-bg)); stroke-width: 5; }
+[data-kit="dermatology"] .dt-sweat { fill: #fff; stroke: #5d90a2; stroke-width: 2.5; offset-distance: 60%; }
+[data-kit="dermatology"] :is(.cx-visual, .dt-day, .dt-shade) { position: relative; }
+[data-kit="dermatology"] :is(.dt-scope, .dt-fan, .dt-sky, .dt-barrier, .dt-block) { display: block; width: 100%; overflow: visible; }
+
+/* ---------- 01 Dermatoscope ---------- */
+[data-layout="dermatology-01"] .cx-hero, .ds-site-root[data-design][data-layout="dermatology-01"] .ds-header { background: var(--ds-secondary); color: #fff; }
+.ds-site-root[data-design][data-layout="dermatology-01"] .ds-header { --ds-text: #fff; --ds-muted: #c5b8ae; --m-rule: #ffffff24; border-color: transparent; }
+.ds-site-root[data-design][data-layout="dermatology-01"] .ds-nav a[data-active="true"] { color: #f0c98f; }
+.ds-site-root[data-design][data-layout="dermatology-01"] .ds-nav.open { background: var(--ds-secondary); color: #fff; }
+[data-layout="dermatology-01"] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+[data-layout="dermatology-01"] .cx-eyebrow { color: #f0c98f; }
+[data-layout="dermatology-01"] .cx-hero h1 { font-weight: 500; }
+[data-layout="dermatology-01"] .dt-lens { width: min(100%, 38rem, 74vh); margin: 0 auto; }
+[data-kit="dermatology"] .dt-scope .lit { transform-origin: 262px 262px; transform: rotate(45deg); }
+[data-layout="dermatology-01"] .cx-photo { position: absolute; left: 13.7%; top: 13.7%; width: 57.1%; aspect-ratio: 1; border-radius: 50%; }
+[data-layout="dermatology-01"] .cx-next { position: absolute; left: 0; bottom: 0; background: #41332b; --cx-hot: #f0c98f; }
+
+/* ---------- 02 Skin section ---------- */
+[data-layout="dermatology-02"] .cx-hero { position: relative; overflow: clip; }
+[data-layout="dermatology-02"] .cx-hero h1 { font-weight: 400; }
+[data-layout="dermatology-02"] .cx-photo { border-radius: 999px 999px 0 0; }
+[data-kit="dermatology"] .dt-ground { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--ground); }
+[data-kit="dermatology"] .dt-names { position: absolute; inset: auto 0 0; height: calc(var(--ground) * 0.7317); color: #5a2230; font-size: 1rem; font-weight: 600; }
+[data-kit="dermatology"] .dt-names span { position: absolute; transform: translateY(-50%); }
+[data-kit="dermatology"] .dt-names span:nth-child(1) { top: 8%; }
+[data-kit="dermatology"] .dt-names span:nth-child(2) { top: 42%; }
+[data-kit="dermatology"] .dt-names span:nth-child(3) { top: 83%; }
+:is([data-layout="dermatology-02"], [data-layout="dermatology-03"]) .ds-section h2 { font-weight: 400 !important; }
+[data-layout="dermatology-02"] .on-phone { display: none; }
+
+/* ---------- 03 Skin tones ---------- */
+[data-layout="dermatology-03"] .cx-hero { padding: clamp(2rem, 4vw, 3rem) 0 clamp(3rem, 5vw, 4rem); }
+[data-layout="dermatology-03"] .cx-hero h1 { font-weight: 400; line-height: 1.08; font-size: min(clamp(2.5rem, 1.3rem + 4.1vw, 4.7rem), calc(140vw / var(--longest))); }
+[data-layout="dermatology-03"] .dt-tones { width: min(100%, 42rem, 92vh); margin: 0 auto; }
+[data-kit="dermatology"] .dt-fan .leaf { transform: rotate(var(--a)); transform-origin: 400px 450px; }
+[data-kit="dermatology"] .dt-fan .leaf rect { stroke: var(--ds-bg); stroke-width: 5; }
+[data-kit="dermatology"] .dt-fan text { font: 500 28px var(--ds-body-font, inherit); }
+[data-kit="dermatology"] .dt-fan .track { fill: none; stroke: color-mix(in srgb, var(--ds-primary) 32%, var(--ds-bg)); stroke-width: 2; }
+[data-kit="dermatology"] .dt-fan .marker { fill: var(--ds-primary); stroke: var(--ds-bg); stroke-width: 5; transform-origin: 400px 450px; transform: rotate(-12.5deg); }
+[data-layout="dermatology-03"] .cx-photo { position: absolute; left: 30%; top: 32%; width: 40%; height: 65%; border-radius: 50%; box-shadow: 0 0 0 7px var(--ds-bg); }
+[data-layout="dermatology-03"] .cx-photo[data-stock] img { transform: scale(1.25); transform-origin: 52% 14%; }
+[data-layout="dermatology-03"] .cx-next { position: absolute; right: 0; bottom: 2%; }
+
+/* ---------- 04 Sun over the day ---------- */
+[data-layout="dermatology-04"] .cx-hero { padding: 0.75rem 0 clamp(2.5rem, 5vw, 4rem); }
+[data-layout="dermatology-04"] .cx-hero h1 { font-weight: 800; }
+[data-kit="dermatology"] .dt-sky path { fill: none; stroke-linecap: round; }
+[data-kit="dermatology"] .dt-sky .day { stroke: color-mix(in srgb, var(--ds-text) 24%, var(--ds-bg)); stroke-width: 2; }
+[data-kit="dermatology"] .dt-sky .strong { stroke: #f3bf4e; stroke-width: 10; }
+[data-kit="dermatology"] .dt-sky.compact .strong { stroke-width: 6; }
+[data-kit="dermatology"] .dt-sky text { fill: var(--ds-muted); font: 600 17px var(--ds-body-font, inherit); }
+[data-kit="dermatology"] .dt-sky.compact text { font-size: 14px; }
+[data-kit="dermatology"] .dt-sky .key { fill: #7a4d00; font-weight: 800; }
+[data-kit="dermatology"] .dt-sky .sun { fill: #efa020; transform: rotate(var(--rest)); }
+[data-kit="dermatology"] .dt-sky .glow { fill: #f8d684; opacity: 0.55; }
+[data-kit="dermatology"] .dt-shade::after { content: ""; position: absolute; inset: auto -14% 0; height: 2px; background: color-mix(in srgb, var(--ds-text) 24%, var(--ds-bg)); }
+[data-layout="dermatology-04"] .cx-photo { aspect-ratio: 5 / 7; border-radius: 999px; }
+[data-kit="dermatology"] .dt-tube { position: absolute; right: -11%; bottom: 0; width: 25%; }
+[data-kit="dermatology"] .dt-tube .cap { fill: var(--ds-primary); }
+[data-kit="dermatology"] .dt-tube text { fill: var(--ds-primary); font: 800 25px var(--ds-body-font, inherit); }
+.ds-site-root[data-design][data-layout="dermatology-04"] :is(.ds-btn, .ds-outline) { border-radius: 99px; }
+.ds-site-root[data-design][data-layout="dermatology-04"] .ds-section h2 { font-weight: 800; }
+[data-layout="dermatology-04"] .cx-next { margin-top: 1.6rem; border-radius: 99px; padding-inline: 1.3rem 1.6rem; background: var(--ds-surface); color: var(--ds-text); --cx-hot: #efa020; }
+
+/* ---------- 05 Moisture ---------- */
+[data-layout="dermatology-05"] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+[data-layout="dermatology-05"] .cx-hero h1 { font-weight: 500; }
+[data-layout="dermatology-05"] .dt-moist { width: min(100%, 36rem, 76vh); margin: 0 auto; }
+[data-kit="dermatology"] .dt-barrier .ripple { transform-origin: 82px 575px; }
+[data-layout="dermatology-05"] .cx-photo {
+  position: absolute; left: 24%; top: 0; width: 66%; height: 80.5%; background: #c8e6ed;
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='28 0 344 460' preserveAspectRatio='none'%3E%3Cpath d='M200 0C236 74 372 172 372 288A172 172 0 0 1 28 288C28 172 164 74 200 0Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--m) 0 0 / 100% 100% no-repeat; mask: var(--m) 0 0 / 100% 100% no-repeat;
+}
+[data-layout="dermatology-05"] .cx-photo img { position: absolute; bottom: 0; height: 80%; -webkit-mask: linear-gradient(transparent, #000 16%); mask: linear-gradient(transparent, #000 16%); }
+[data-layout="dermatology-05"] .cx-next { position: absolute; right: 0; bottom: -11%; }
+
+/* ---------- 06 Mole check ---------- */
+[data-layout="dermatology-06"] .cx-hero { padding: clamp(1.75rem, 4vw, 3.5rem) 0 clamp(2.5rem, 5vw, 4.5rem); }
+[data-layout="dermatology-06"] .cx-hero h1 { font-weight: 600; }
+[data-layout="dermatology-06"] .cx-photo { border-radius: 28px; }
+[data-kit="dermatology"] .dt-check { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
+[data-kit="dermatology"] .dt-check svg { display: block; overflow: visible; }
+[data-kit="dermatology"] .dt-check .rule { fill: none; stroke: var(--ds-text); stroke-width: 2; stroke-linecap: round; }
+[data-kit="dermatology"] .dt-check p { margin: 0; line-height: 1.35; }
+[data-kit="dermatology"] .dt-check b { display: block; font-weight: 650; }
+[data-kit="dermatology"] .dt-check span { color: var(--ds-muted); }
+[data-kit="dermatology"] .dt-check::after { content: ""; position: absolute; left: 0; top: 0; border: 1.5px solid var(--ds-primary); border-radius: 50%; }
+
+/* ---------- the skin block beside the services ---------- */
+[data-kit="dermatology"] .dt-block > *, [data-kit="dermatology"] .dt-block .dt-hair { transition: opacity 0.8s, transform 0.8s; }
+[data-kit="dermatology"] .dt-on { opacity: 0; }
+[data-kit="dermatology"] .dt-extra { opacity: 0.35; }
+[data-kit="dermatology"] .dt-on-mole .ring { fill: none; stroke: var(--ds-primary); stroke-width: 2.5; }
+[data-kit="dermatology"] .dt-on-eczema .flake { stroke: var(--dt-deep); }
+[data-kit="dermatology"] .dt-on-laser { transform: translateY(-14px); }
+[data-kit="dermatology"] .dt-on-laser .beam { fill: var(--ds-primary); opacity: 0.32; }
+[data-kit="dermatology"] .dt-on-laser .tip { fill: color-mix(in srgb, var(--ds-primary) 78%, var(--ds-bg)); }
+[data-kit="dermatology"] :is([data-focus="acne"] .dt-on-acne, [data-focus="pigment"] .dt-on-pigment, [data-focus="eczema"] .dt-on-eczema, [data-focus="allergy"] .dt-on-eczema, [data-focus="laser"] .dt-on-laser, [data-focus="mole"] .dt-on-mole) { opacity: 1; transform: none; }
+[data-kit="dermatology"] [data-focus="hair"] .dt-extra { opacity: 1; }
+[data-kit="dermatology"] :is([data-focus="mole"], [data-focus="eczema"], [data-focus="allergy"], [data-focus="pigment"]) .dt-extra { opacity: 0; }
+
+@media (min-width: 900px) {
+  :is([data-layout="dermatology-01"], [data-layout="dermatology-03"], [data-layout="dermatology-05"], [data-layout="dermatology-06"]) .cx-hero-grid { min-height: min(76vh, 44rem); }
+  [data-layout="dermatology-02"] .cx-hero { --ground: 19.5rem; padding: 2.2rem 0 calc(var(--ground) * 0.7317); }
+  [data-layout="dermatology-02"] :is(.cx-hero-grid, .cx-visual) { position: static; }
+  [data-layout="dermatology-02"] .cx-hero-grid { align-items: end; }
+  [data-layout="dermatology-02"] .cx-copy { align-self: center; padding-bottom: 5.5rem; }
+  [data-layout="dermatology-02"] .cx-photo { width: min(100%, 23rem, 44vh); aspect-ratio: 5 / 6.6; margin: 0 auto -0.75rem; }
+  [data-layout="dermatology-02"] .cx-next { position: absolute; right: max(2rem, calc(50% - 38.75rem)); bottom: 2.2rem; }
+  [data-kit="dermatology"] .dt-names span { left: 0; }
+  [data-kit="dermatology"] .dt-day { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) minmax(0, 1fr); gap: 0 clamp(3rem, 6vw, 5.5rem); align-items: center; }
+  [data-kit="dermatology"] .dt-sky { grid-column: 1 / -1; }
+  [data-kit="dermatology"] .dt-sky.compact { display: none; }
+  [data-kit="dermatology"] .dt-shade { margin-top: -7.8rem; }
+  [data-kit="dermatology"] .dt-day > .cx-copy { align-self: end; }
+  [data-kit="dermatology"] .dt-day .cx-about { margin-top: 0; }
+  [data-layout="dermatology-04"] .cx-hero h1 { font-size: min(clamp(2.8rem, 1rem + 4.2vw, 5.4rem), calc(44vw / var(--longest))); }
+  [data-layout="dermatology-06"] .cx-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  [data-kit="dermatology"] .dt-moles { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2.2rem; align-items: center; }
+  [data-layout="dermatology-06"] .cx-photo { height: min(37rem, 68vh); }
+  [data-kit="dermatology"] .dt-check { grid-auto-rows: 7rem; }
+  [data-kit="dermatology"] .dt-check li { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+  [data-kit="dermatology"] .dt-check span { display: block; font-size: 0.95rem; }
+  [data-kit="dermatology"] .dt-check::after { left: -0.4rem; top: 0.3rem; width: 6.4rem; height: 6.4rem; }
+  [data-kit="dermatology"] .dt-check { --dt-1: 0 7rem; --dt-2: 0 14rem; --dt-3: 0 21rem; --dt-4: 0 28rem; }
+  [data-layout="dermatology-06"] .cx-next { position: absolute; left: 1rem; bottom: 1rem; }
+}
+@media (max-width: 899px) {
+  [data-layout="dermatology-01"] .dt-lens { width: min(100%, 22rem); }
+  [data-layout="dermatology-01"] .cx-next { bottom: -3%; }
+  [data-layout="dermatology-02"] .cx-hero { --ground: 15rem; padding: 1.5rem 0 3rem; }
+  [data-layout="dermatology-02"] .dt-section { width: 100vw; margin-left: calc(50% - 50vw); padding-bottom: calc(var(--ground) * 0.7317); }
+  [data-layout="dermatology-02"] .cx-photo { width: 13.5rem; aspect-ratio: 5 / 6; margin: 0 auto -0.5rem; }
+  [data-layout="dermatology-02"] .cx-next { position: absolute; right: 1.25rem; bottom: 0.8rem; }
+  [data-kit="dermatology"] .dt-names { font-size: 0.9rem; }
+  [data-layout="dermatology-02"] .on-wide { display: none; }
+  [data-layout="dermatology-02"] .on-phone { display: inline; }
+  [data-kit="dermatology"] .dt-fan text { font-size: 34px; }
+  [data-layout="dermatology-03"] .dt-tones { width: min(100%, 25rem); margin-bottom: 4.8rem; }
+  [data-layout="dermatology-03"] .cx-next { right: 50%; bottom: -24%; transform: translateX(50%); white-space: nowrap; }
+  [data-kit="dermatology"] .dt-day { display: flex; flex-direction: column; }
+  [data-kit="dermatology"] .dt-sky.wide { display: none; }
+  [data-kit="dermatology"] .dt-sky, [data-kit="dermatology"] .dt-shade { order: -1; }
+  [data-kit="dermatology"] .dt-sky { max-width: 26rem; margin: 0 auto; }
+  [data-kit="dermatology"] .dt-shade { width: 12.5rem; margin: -3.4rem auto 1.8rem; }
+  [data-kit="dermatology"] .dt-tube { right: -16%; width: 31%; }
+  [data-layout="dermatology-05"] .dt-moist { width: min(100%, 21rem); margin-bottom: 4.6rem; }
+  [data-layout="dermatology-05"] .cx-next { bottom: -20%; }
+  [data-layout="dermatology-06"] .cx-photo { width: 100%; max-width: 24rem; height: 17rem; margin: 0 auto; }
+  [data-kit="dermatology"] .dt-check { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 24rem; margin: 1.2rem auto 0; text-align: center; font-size: 0.82rem; --dt-1: 100% 0; --dt-2: 200% 0; --dt-3: 300% 0; --dt-4: 400% 0; }
+  [data-kit="dermatology"] .dt-check svg { width: 3rem; margin: 0 auto 0.6rem; }
+  [data-kit="dermatology"] .dt-check span { display: none; }
+  [data-kit="dermatology"] .dt-check::after { width: 20%; height: 3.4rem; top: -0.35rem; border-radius: 1.1rem; }
+  [data-layout="dermatology-06"] .cx-next { margin-top: 1.2rem; }
+}
+
+/* lines draw once, the portrait opens, one mark keeps moving */
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-layout="dermatology-01"], [data-layout="dermatology-04"], [data-layout="dermatology-05"], [data-layout="dermatology-06"]) .cx-photo { animation: cx-iris 1.2s 0.15s var(--cx-ease) backwards; }
+  :is([data-layout="dermatology-02"], [data-layout="dermatology-03"]) .cx-photo { animation: cx-soft 1.2s 0.15s ease-out backwards; }
+  [data-kit="dermatology"] .dt-scope .lit { animation: dt-round 14s 1.5s linear infinite; }
+  [data-kit="dermatology"] .dt-ground :is(.dt-hair, .dt-duct) { stroke-dasharray: 1; animation: cx-draw 1.8s 0.5s var(--cx-ease) backwards; }
+  [data-kit="dermatology"] .dt-sweat { animation: cx-travel 7s 2.5s ease-in-out infinite backwards; }
+  [data-kit="dermatology"] .dt-fan .leaf { animation: dt-open 1.4s 0.1s var(--cx-ease) backwards; }
+  [data-kit="dermatology"] .dt-fan .track, [data-kit="dermatology"] .dt-sky path { stroke-dasharray: 1; animation: cx-draw 1.6s 0.6s var(--cx-ease) backwards; }
+  [data-kit="dermatology"] .dt-sky .strong { animation-delay: 1.5s; }
+  [data-kit="dermatology"] .dt-fan .marker { animation: dt-tones 7s 1.6s ease-in-out infinite alternate backwards; }
+  [data-kit="dermatology"] .dt-sky .sun { animation: dt-sun 14s 0.8s ease-in-out infinite alternate backwards; }
+  [data-kit="dermatology"] .dt-barrier .fall { animation: dt-fall 6s 1.5s infinite backwards; }
+  [data-kit="dermatology"] .dt-barrier .ripple { animation: dt-ripple 6s 1.5s ease-out infinite backwards; }
+  [data-kit="dermatology"] .dt-check li { animation: cx-soft 0.9s calc(0.5s + var(--i) * 0.14s) ease-out backwards; }
+  [data-kit="dermatology"] .dt-check::after { animation: dt-look 15s 2s ease-in-out infinite backwards; }
+}
+@keyframes dt-round { from { transform: rotate(45deg); } to { transform: rotate(405deg); } }
+@keyframes dt-open { from { transform: rotate(0deg); opacity: 0; } }
+@keyframes dt-tones { from { transform: rotate(-62.5deg); } to { transform: rotate(62.5deg); } }
+@keyframes dt-sun { from { transform: rotate(var(--from)); } to { transform: rotate(var(--to)); } }
+@keyframes dt-fall { 0% { transform: translateY(-190px) scale(0.5); opacity: 0; } 14% { transform: translateY(-180px); opacity: 1; animation-timing-function: ease-in; } 42% { transform: none; opacity: 1; } 50%, 100% { transform: translateY(12px) scale(1, 0.3); opacity: 0; } }
+@keyframes dt-ripple { 0%, 42% { transform: scale(0.3); opacity: 0; } 48% { opacity: 0.9; } 85%, 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes dt-look { 0%, 16% { translate: 0 0; } 20%, 36% { translate: var(--dt-1); } 40%, 56% { translate: var(--dt-2); } 60%, 76% { translate: var(--dt-3); } 80%, 96% { translate: var(--dt-4); } }

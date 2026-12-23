@@ -1,0 +1,177 @@
+/* Surgery: theatre light, suture, instrument tray, keyhole view, theatre doors, road to recovery. */
+[data-kit="surgery"] {
+  --sg-1: color-mix(in srgb, var(--ds-primary) 9%, var(--ds-bg));
+  --sg-2: color-mix(in srgb, var(--ds-primary) 20%, var(--ds-bg));
+  --sg-3: color-mix(in srgb, var(--ds-primary) 38%, var(--ds-bg));
+  --sg-4: color-mix(in srgb, var(--ds-primary) 62%, var(--ds-bg));
+}
+[data-kit="surgery"] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+[data-kit="surgery"] .sg-visual { position: relative; width: min(100%, 36rem); margin: 0 auto; }
+[data-kit="surgery"] .sg-visual svg { display: block; width: 100%; overflow: visible; }
+[data-kit="surgery"] .sg-visual svg path { stroke-linecap: round; stroke-linejoin: round; }
+[data-kit="surgery"] .cx-photo[data-stock] img { transform: scale(1.18); transform-origin: 100% 8%; }
+
+/* ---------- 01 Theatre light ---------- */
+[data-layout="surgery-01"] .cx-hero, .ds-site-root[data-design][data-layout="surgery-01"] .ds-header { background: var(--ds-secondary); color: #fff; }
+.ds-site-root[data-design][data-layout="surgery-01"] .ds-header { --ds-text: #fff; --ds-muted: #a9c2bd; --m-rule: #ffffff24; border-color: transparent; }
+.ds-site-root[data-design][data-layout="surgery-01"] .ds-nav a[data-active="true"], [data-layout="surgery-01"] .cx-eyebrow { color: #a5dccb; }
+.ds-site-root[data-design][data-layout="surgery-01"] .ds-nav.open { background: var(--ds-secondary); color: #fff; }
+[data-layout="surgery-01"] .cx-hero { padding-top: 0; }
+[data-layout="surgery-01"] .cx-hero h1 { font-weight: 500; }
+[data-layout="surgery-01"] .sg-visual { width: min(100%, 38rem, 78vh); }
+[data-layout="surgery-01"] .cx-photo { position: absolute; left: 27.5%; top: 31.5%; width: 45%; height: 60%; border-radius: 999px; }
+[data-layout="surgery-01"] .cx-next { position: absolute; right: 0; bottom: 3%; background: #2b5653; }
+.sg-light .arm path { fill: none; stroke: #4d7672; stroke-width: 13; }
+.sg-light .arm circle { fill: #6b928d; }
+.sg-light .dome { fill: #6b928d; }
+.sg-light .face { fill: #d3e4de; }
+.sg-light .lens { fill: #fbfff4; }
+.sg-light .grip { stroke: #8fb1ab; stroke-width: 19; }
+
+/* ---------- 02 Suture ---------- */
+[data-layout="surgery-02"] .cx-hero h1 { font-weight: 400; }
+[data-layout="surgery-02"] :is(.ds-section h2, .cx-stage h3, .cx-chamber h3) { font-weight: 400; }
+[data-layout="surgery-02"] .sg-visual { width: min(100%, 35rem, 76vh); }
+[data-layout="surgery-02"] .cx-photo { position: absolute; left: 19.4%; top: 3.72%; width: 70.6%; height: 81.14%; border-radius: 50%; }
+[data-layout="surgery-02"] .cx-next { position: absolute; right: 0; bottom: 2%; }
+.sg-suture { position: relative; }
+.sg-suture path { fill: none; stroke: var(--sg-4); stroke-width: 3.5; }
+.sg-suture .thread { stroke-width: 2.5; }
+.sg-suture .needle { fill: #7d86a0; stroke: none; transform-origin: 144.7px 609.9px; }
+
+/* ---------- 03 Instruments ---------- */
+[data-layout="surgery-03"] .cx-hero h1 { font-weight: 500; }
+[data-layout="surgery-03"] .sg-visual { width: 100%; }
+[data-layout="surgery-03"] .cx-photo { position: absolute; left: 6.2%; top: 8%; width: 40%; height: 84%; border-radius: 10px; }
+[data-layout="surgery-03"] .cx-photo[data-stock] img { transform: none; object-position: 100% 12%; }
+[data-layout="surgery-03"] .cx-next { position: absolute; right: 0; bottom: -2.2rem; }
+.sg-tray .rim { fill: var(--sg-2); }
+.sg-tray .cloth { fill: var(--ds-surface); }
+.sg-tray .fold { stroke: var(--sg-1); stroke-width: 2; }
+.sg-tray .steel { fill: #9fb3c4; }
+.sg-tray .light { fill: #c9d6e0; }
+.sg-tray :is(.shank, .loop, .ratchet, .mark) { fill: none; stroke: #9fb3c4; stroke-width: 9; }
+.sg-tray .loop { stroke-width: 7; }
+.sg-tray .ratchet { stroke-width: 6; }
+.sg-tray .mark { stroke: #6f879b; stroke-width: 1.6; }
+.sg-tray .screw { fill: #6f879b; }
+.sg-tray .glint { stroke: #fff; stroke-width: 12; }
+
+/* ---------- 04 Keyhole ---------- */
+[data-layout="surgery-04"] .cx-hero h1 { font-weight: 800; }
+.ds-site-root[data-design][data-layout="surgery-04"] .ds-section h2 { font-weight: 800; }
+.ds-site-root[data-design][data-layout="surgery-04"] :is(.ds-btn, .ds-outline) { border-radius: 99px; }
+[data-layout="surgery-04"] .sg-visual { width: min(100%, 120vh); }
+[data-layout="surgery-04"] .cx-photo { position: absolute; left: 31.6%; top: 4%; width: 36.8%; height: 92%; border-radius: 50%; }
+[data-layout="surgery-04"] .cx-photo[data-stock] img { transform: scale(1.2); transform-origin: 100% 6%; }
+[data-layout="surgery-04"] .cx-next { margin-top: 1.4rem; border-radius: 99px; padding-inline: 1.3rem 1.6rem; }
+.sg-scope { position: relative; }
+.sg-scope .ring { fill: none; stroke: var(--ds-secondary); stroke-width: 18; }
+.sg-scope .notch { fill: var(--ds-secondary); }
+.sg-scope :is(.shaft, .sleeve, .handle, .loop) { fill: none; stroke: #8ea4a6; stroke-width: 8; }
+.sg-scope :is(.handle, .loop) { stroke: var(--ds-primary); stroke-width: 9; }
+.sg-scope .sleeve { stroke: #c4d0cb; stroke-width: 19; }
+.sg-scope .port { fill: var(--sg-3); }
+.sg-scope :is(.grip, .knob) { fill: var(--ds-primary); }
+.sg-scope .knob { fill: var(--sg-4); }
+.sg-scope .jaw { fill: #dfe8e6; stroke: #5f787b; stroke-width: 2; transform-origin: -34px 0; }
+
+/* ---------- 05 Theatre doors ---------- */
+[data-layout="surgery-05"] .cx-hero h1 { font-weight: 400; }
+[data-layout="surgery-05"] :is(.ds-section h2, .cx-stage h3, .cx-chamber h3) { font-weight: 400; }
+[data-layout="surgery-05"] .sg-visual { width: min(100%, 35rem, 72vh); border-bottom: 2px solid var(--sg-3); }
+[data-layout="surgery-05"] .cx-photo { position: absolute; left: 7.67%; top: 23.15%; width: 49.33%; aspect-ratio: 1; border-radius: 50%; }
+[data-layout="surgery-05"] .cx-photo[data-stock] img { transform: scale(1.2); transform-origin: 100% 6%; }
+[data-layout="surgery-05"] .cx-next { margin-top: 1.8rem; }
+.sg-doors .halo { fill: #ffd98a; opacity: 0.4; }
+.sg-doors .sign { fill: #ffecc0; }
+.sg-doors text { fill: var(--ds-secondary); font: 600 27px var(--ds-body-font, inherit); }
+.sg-doors .frame { fill: var(--sg-3); }
+.sg-doors .leaf { fill: var(--sg-2); }
+.sg-doors .kick { fill: color-mix(in srgb, var(--ds-primary) 28%, var(--ds-bg)); }
+.sg-doors .rim { fill: var(--ds-surface); }
+.sg-doors .glass { fill: var(--sg-3); }
+.sg-doors .lamp { fill: var(--ds-surface); stroke: var(--ds-surface); stroke-width: 4; }
+.sg-doors .bulb { fill: #ffecc0; }
+.sg-doors .plate { fill: var(--ds-surface); }
+.sg-doors .seam { fill: none; stroke: #ffe3a3; stroke-width: 5; }
+
+/* ---------- 06 Road to recovery ---------- */
+[data-layout="surgery-06"] .cx-hero h1 { font-weight: 400; line-height: 1.06; font-size: min(clamp(2.5rem, 1.3rem + 4.1vw, 4.7rem), calc(140vw / var(--longest))); }
+.ds-site-root[data-design][data-layout="surgery-06"] .ds-section h2 { font-weight: 400; line-height: 1.2; }
+[data-layout="surgery-06"] .sg-visual { width: min(100%, 38rem, 78vh); }
+[data-layout="surgery-06"] .cx-photo { position: absolute; left: 34%; top: 1%; width: 54%; aspect-ratio: 1; border-radius: 50%; }
+[data-layout="surgery-06"] .cx-photo[data-stock] img { transform: scale(1.28); transform-origin: 100% 6%; }
+[data-layout="surgery-06"] .cx-next { margin-top: 1.8rem; }
+.sg-path :is(.road, .line) { fill: none; stroke: color-mix(in srgb, var(--ds-surface) 72%, var(--ds-bg)); stroke-width: 30; }
+.sg-path .line { stroke: var(--sg-3); stroke-width: 3; }
+.sg-path .walker { fill: var(--ds-primary); offset-distance: 100%; }
+.sg-path .stop circle { fill: var(--ds-surface); stroke: var(--sg-3); stroke-width: 2; }
+.sg-path .stop path { fill: none; stroke: var(--ds-primary); stroke-width: 2.4; }
+.sg-path text { fill: var(--ds-text); font: 600 19px var(--ds-body-font, inherit); }
+
+/* ---------- the figure beside the services ---------- */
+.sg-body { display: block; width: 100%; max-height: 34rem; }
+.sg-body path { stroke-linecap: round; stroke-linejoin: round; }
+.sg-body .skin { fill: color-mix(in srgb, var(--ds-primary) 12%, var(--ds-bg)); }
+.sg-body .liver { fill: color-mix(in srgb, var(--ds-primary) 24%, var(--ds-bg)); }
+.sg-body .stomach { fill: color-mix(in srgb, var(--ds-primary) 17%, var(--ds-bg)); }
+.sg-body .colon { fill: none; stroke: color-mix(in srgb, var(--ds-primary) 17%, var(--ds-bg)); stroke-width: 20; }
+.sg-body .navel { stroke: var(--sg-3); stroke-width: 2.5; }
+.sg-body .part { fill: var(--sg-4); opacity: 0; transition: opacity 0.8s ease; }
+.sg-body :is(.gallstone, .appendix) { opacity: 0.4; }
+.sg-body :is(.worm, .ring, .scope, .cut) { fill: none; stroke: var(--ds-primary); stroke-width: 2.4; }
+.sg-body .worm { stroke-width: 8; }
+.sg-body .scope { stroke-width: 6; }
+.sg-body .stone { fill: var(--ds-surface); }
+.sg-body .part .colon { stroke: var(--sg-4); }
+.sg-body .wound rect { fill: var(--ds-surface); stroke: var(--sg-4); stroke-width: 1.5; }
+.sg-body .organs { transition: opacity 0.8s ease; }
+[data-focus="gallstone"] .sg-body .gallstone, [data-focus="appendix"] .sg-body .appendix, [data-focus="hernia"] .sg-body .hernia,
+[data-focus="piles"] .sg-body .piles, [data-focus="thyroid"] .sg-body .thyroid, [data-focus="breast"] .sg-body .breast,
+[data-focus="bowel"] .sg-body .bowel, [data-focus="keyhole"] .sg-body .keyhole, [data-focus="wound"] .sg-body .wound { opacity: 1; }
+:is([data-focus="wound"], [data-focus="keyhole"], [data-focus="breast"], [data-focus="thyroid"], [data-focus="hernia"]) .sg-body .organs { opacity: 0.45; }
+
+@media (min-width: 900px) {
+  [data-kit="surgery"] .cx-hero-grid { min-height: min(78vh, 45rem); }
+  :is([data-layout="surgery-02"], [data-layout="surgery-03"], [data-layout="surgery-05"]) .cx-hero h1 { font-size: min(clamp(3rem, 1rem + 3.7vw, 4.6rem), calc(60vw / var(--longest))); }
+  [data-layout="surgery-03"] .cx-hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  [data-layout="surgery-04"] .cx-copy { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3rem; margin-top: 1.5rem; }
+  [data-layout="surgery-04"] .cx-about { margin-top: 0.4rem; }
+}
+@media (max-width: 899px) {
+  [data-kit="surgery"] .cx-hero-grid .sg-visual { width: min(100%, 23rem); }
+  [data-layout="surgery-01"] .cx-hero-grid .sg-visual { margin-bottom: 2.6rem; }
+  [data-layout="surgery-01"] .cx-next { bottom: -9%; }
+  [data-layout="surgery-02"] .cx-hero-grid .sg-visual { margin-bottom: 1.6rem; }
+  [data-layout="surgery-02"] .cx-next { bottom: -7%; }
+  [data-layout="surgery-03"] .cx-hero-grid .sg-visual { margin-bottom: 3rem; }
+  [data-layout="surgery-03"] .cx-next { bottom: -3rem; }
+  [data-layout="surgery-04"] .sg-visual { left: 50%; width: 40rem; translate: -50%; margin-bottom: 1.5rem; }
+  [data-layout="surgery-04"] .cx-about { margin-top: 1.2rem; }
+  .sg-path text { font-size: 23px; }
+  .sg-body { max-height: 20rem; }
+}
+
+/* ---------- motion: draw once, open once, then one slow thing ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-kit="surgery"] .cx-photo { animation: cx-iris 1.2s 0.15s var(--cx-ease) backwards; }
+  .sg-light .beam { animation: sg-on 1.4s 0.2s ease-out backwards, sg-glow 7s 2s ease-in-out infinite; }
+  .sg-suture .stitches path { animation: sg-on 0.4s calc(0.7s + var(--i) * 34ms) ease-out backwards; }
+  .sg-suture .thread { stroke-dasharray: 1; animation: cx-draw 1s 2.2s ease-out backwards; }
+  .sg-suture .needle { animation: sg-on 0.6s 2.9s ease-out backwards, sg-rock 6s 3.5s ease-in-out infinite; }
+  .sg-tray .glint { animation: sg-glint 7s 2s ease-in-out infinite backwards; }
+  .sg-scope .moving .jaw { animation: sg-jaw 5s 1.5s ease-in-out infinite; --turn: 9deg; }
+  .sg-scope .moving .jaw.lower { --turn: -9deg; }
+  .sg-doors .seam { stroke-dasharray: 1; animation: cx-draw 1.6s 0.6s ease-in-out backwards; }
+  .sg-doors .halo { animation: sg-dim 6s 2.2s ease-in-out infinite; }
+  .sg-path .line { stroke-dasharray: 1; animation: cx-draw 2.2s 0.4s ease-in-out backwards; }
+  .sg-path .stop { animation: sg-on 0.6s calc(0.4s + var(--i) * 0.4s) ease-out backwards; }
+  .sg-path .walker { animation: cx-travel 7s 2.8s ease-in-out infinite backwards; }
+}
+@keyframes sg-on { from { opacity: 0; } }
+@keyframes sg-glow { 50% { opacity: 0.72; } }
+@keyframes sg-rock { 50% { transform: rotate(-7deg); } }
+@keyframes sg-glint { 0% { transform: translateY(40px); } 45%, 100% { transform: translateY(-150px); } }
+@keyframes sg-jaw { 50% { transform: rotate(var(--turn)); } }
+@keyframes sg-dim { 50% { opacity: 0.12; } }

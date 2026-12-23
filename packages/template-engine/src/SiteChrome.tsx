@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import type { SiteRenderModel } from './types';
 import { normalizeLocale, pickText, ui, UI_COPY } from './i18n';
 import { ctaHref, homeHref, languageHref, navHref, safeUserHref } from './href';
@@ -32,7 +33,7 @@ function navLabel(href: string, label: string, locale: 'en' | 'bn') {
   return ui(locale)[key];
 }
 
-export function SiteHeader({ model }: { model: SiteRenderModel }) {
+export function SiteHeader({ model, mark }: { model: SiteRenderModel; mark?: ReactNode }) {
   const locale = normalizeLocale(model.locale);
   const copy = ui(locale);
   const [open, setOpen] = useState(false);
@@ -65,7 +66,7 @@ export function SiteHeader({ model }: { model: SiteRenderModel }) {
             <img src={model.logoUrl} alt="" width={46} height={46} />
           ) : (
             <span className="ds-brand-mark" aria-hidden>
-              <PulseIcon />
+              {mark ?? <PulseIcon />}
             </span>
           )}
           <span>

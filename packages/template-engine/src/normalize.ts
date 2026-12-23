@@ -5,6 +5,7 @@ import type {
   SectionType,
   ThemeConfig,
 } from './types';
+import { CARDIO_LAYOUTS, SPECIALITY_LAYOUTS } from './types';
 import { defaultTheme, mergeTheme } from './theme';
 
 const HERO_TO_LAYOUT: Record<string, LayoutStyle> = {
@@ -29,6 +30,7 @@ const LAYOUT_STYLES = new Set<LayoutStyle>([
   'minimal',
   'bold-bands',
   'signature',
+  ...CARDIO_LAYOUTS, ...SPECIALITY_LAYOUTS,
 ]);
 
 export function isLayoutStyle(value: unknown): value is LayoutStyle {

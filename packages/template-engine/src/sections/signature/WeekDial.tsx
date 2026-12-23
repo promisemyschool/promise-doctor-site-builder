@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ui, type SiteLocale } from '../../i18n';
-import { BD_WEEK, clockLabel, dayLabel, dhakaClock, minutesOf, upcomingVisits, type VisitChamber } from '../../visits';
+import { BD_WEEK, dhakaClock, minutesOf, type VisitChamber } from '../../visits';
+import { NextVisit, useNow } from '../next-visit';
 
 const DAY = 360 / 7;
 const point = (deg: number, r: number) => {
@@ -11,22 +12,6 @@ const point = (deg: number, r: number) => {
 };
 const arc = (from: number, to: number, r: number) =>
   `M${point(from, r).join(' ')}A${r} ${r} 0 0 1 ${point(to, r).join(' ')}`;
-
-const COPY = {
-  en: { next: 'Next chamber', open: 'Chamber open now', until: 'until' },
-  bn: { next: 'পরবর্তী চেম্বার', open: 'চেম্বার এখন খোলা', until: 'পর্যন্ত' },
-};
-
-function useNow() {
-  // Set after mount: the server cannot know when the page will be read.
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
 
 /**
  * The week as a clock around the portrait: seven arcs from Saturday, chamber hours lit
@@ -44,11 +29,9 @@ export function WeekDial({
   const now = useNow();
   const box = useRef<HTMLDivElement>(null);
   const copy = ui(locale);
-  const text = COPY[locale];
   const hours = chambers.flatMap((c) => c.hours ?? []);
   const openDays = new Set(hours.map((h) => h.day));
   const clock = now === null ? null : dhakaClock(now);
-  const next = now === null ? undefined : upcomingVisits(chambers, now)[0];
   const at = (day: number, minutes: number) => (BD_WEEK.indexOf(day) + minutes / 1440) * DAY;
 
   useEffect(() => {
@@ -93,21 +76,7 @@ export function WeekDial({
         </svg>
       ) : null}
       <div className="sig-dial-face">{children}</div>
-      {next ? (
-        <a className="sig-next" href="#appointment" data-now={next.now || undefined}>
-          <i aria-hidden />
-          <span>
-            <small>{next.now ? text.open : text.next}</small>
-            <b>
-              {next.now
-                ? locale === 'bn'
-                  ? `${clockLabel(next.close, locale)} ${text.until}`
-                  : `${text.until} ${clockLabel(next.close, locale)}`
-                : `${dayLabel(next.day, next.inDays, locale)}, ${clockLabel(next.open, locale)}`}
-            </b>
-          </span>
-        </a>
-      ) : null}
+      <NextVisit chambers={chambers} locale={locale} className="sig-next" />
     </div>
   );
 }

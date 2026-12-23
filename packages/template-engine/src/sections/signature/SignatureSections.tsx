@@ -7,12 +7,13 @@ import {
   qualificationsSchema,
   servicesSchema,
 } from '../../validators';
-import { normalizeLocale, pickText, ui, type SiteLocale } from '../../i18n';
+import { normalizeLocale, pickText, sliderLabels, ui, type SiteLocale } from '../../i18n';
 import { getSpecialtyMedia, isSafeMediaUrl } from '../../media';
 import { chamberMapEmbedSrc, chamberMapLink, chamberMapQuery } from '../../maps';
 import { ArrowRightIcon } from '../../icons';
 import { BD_WEEK, clockLabel } from '../../visits';
 import { SectionHeading, SectionShell } from '../shared';
+import { Slider } from '../Slider';
 import type { BookingChamber } from '../InteractiveSections';
 import { CountUp, Seen } from './motion';
 import { ScopeServices } from './ScopeServices';
@@ -241,8 +242,7 @@ export function SignatureChambers({
   const copy = ui(loc);
   return (
     <SectionShell id="chambers" tone="muted">
-      <SectionHeading title={d.title} />
-      <div className="sig-chambers">
+      <Slider kind="chambers" label={d.title} labels={sliderLabels(locale)} heading={<SectionHeading title={d.title} />}>
         {d.items.map((item, i) => {
           const query = chamberMapQuery(item);
           const embed = mapsEnabled ? chamberMapEmbedSrc(query, mapsApiKey) : '';
@@ -303,7 +303,7 @@ export function SignatureChambers({
             </article>
           );
         })}
-      </div>
+      </Slider>
     </SectionShell>
   );
 }

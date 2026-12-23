@@ -23,7 +23,7 @@ import {
 } from './ExtraSections';
 import { HeroSection } from './HeroSection';
 import { resolveHeroDisplay } from '../hero-model';
-import { heroSchema } from '../validators';
+import { ctaSchema, heroSchema } from '../validators';
 import {
   SignatureChambers,
   SignatureExperience,
@@ -32,6 +32,9 @@ import {
   SignatureQualifications,
   SignatureServices,
 } from './signature/SignatureSections';
+import { KitHero } from './kit/KitHero';
+import { KitChambers, KitCta, KitQualifications, KitServices, KitSpecialties } from './kit/KitSections';
+import { kitOf } from '../types';
 import {
   AppointmentBookingSection,
   ContactSection,
@@ -100,6 +103,29 @@ export function SectionRenderer({
     }
   }
 
+  // Speciality layouts redraw what can carry their own drawings; the rest is restyled.
+  const kit = kitOf(layoutStyle);
+  if (kit && layoutStyle) {
+    switch (mapped) {
+      case 'hero':
+        if (resolveHeroDisplay(heroSchema.parse(safe), layoutStyle) !== 'portrait') break;
+        return <KitHero kit={kit} data={safe} layoutStyle={layoutStyle} specialty={specialty} locale={locale} chambers={chambers} />;
+      case 'services':
+        return <KitServices data={safe} kit={kit} layoutStyle={layoutStyle} locale={locale} />;
+      case 'specialties':
+        return <KitSpecialties data={safe} kit={kit} locale={locale} />;
+      case 'qualifications':
+        return <KitQualifications data={safe} />;
+      case 'chambers':
+        return (
+          <KitChambers data={safe} locale={locale} chambers={chambers} mapsEnabled={mapsEnabled} mapsApiKey={mapsApiKey} />
+        );
+      case 'cta':
+        if (ctaSchema.parse(safe).ctaStyle === 'image') break;
+        return <KitCta data={safe} />;
+    }
+  }
+
   switch (mapped) {
     case 'hero':
       return (
@@ -121,7 +147,7 @@ export function SectionRenderer({
     case 'specialties':
       return <SpecialtiesSection data={safe} locale={locale} />;
     case 'services':
-      return <ServicesSection data={safe} />;
+      return <ServicesSection data={safe} locale={locale} />;
     case 'hospital-affiliations':
       return <HospitalAffiliationsSection data={safe} />;
     case 'chambers':
@@ -141,7 +167,7 @@ export function SectionRenderer({
           apiUrl={apiUrl}
           chambers={chambers}
           locale={locale}
-          suggestDates={layoutStyle === 'signature'}
+          suggestDates={layoutStyle === 'signature' || Boolean(kit)}
         />
       );
     case 'testimonials':

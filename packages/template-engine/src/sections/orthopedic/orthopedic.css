@@ -1,0 +1,157 @@
+/* Orthopedics: flat bones in tints of each page's own colour. */
+[data-kit=orthopedic] {
+  --or-1: color-mix(in srgb, var(--ds-primary) 9%, var(--ds-bg));
+  --or-2: color-mix(in srgb, var(--ds-primary) 19%, var(--ds-bg));
+  --or-3: color-mix(in srgb, var(--ds-primary) 36%, var(--ds-bg));
+  --or-4: color-mix(in srgb, var(--ds-primary) 62%, var(--ds-bg));
+}
+[data-kit=orthopedic] .cx-visual { position: relative; width: min(100%, var(--or-w, 36rem)); margin: 0 auto; }
+[data-kit=orthopedic] .cx-visual > svg { display: block; width: 100%; overflow: visible; }
+[data-kit=orthopedic] .cx-visual > :is(.cx-photo, .cx-next) { position: absolute; }
+[data-kit=orthopedic] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+[data-kit=orthopedic] .or-t1 { fill: var(--or-1); }
+[data-kit=orthopedic] .or-t2 { fill: var(--or-2); }
+[data-kit=orthopedic] .or-t3 { fill: var(--or-3); }
+[data-kit=orthopedic] .or-t4 { fill: var(--or-4); }
+[data-kit=orthopedic] .or-dot { fill: var(--ds-primary); }
+[data-kit=orthopedic] .or-line { fill: none; stroke-linecap: round; }
+
+/* the demo doctor stands right of centre */
+[data-kit=orthopedic] .cx-photo[data-stock] img { object-position: 78% 12%; }
+:is([data-layout=orthopedic-02], [data-layout=orthopedic-04], [data-layout=orthopedic-06]) .cx-photo[data-stock] img { object-position: 50% 0; transform: scale(1.26); transform-origin: 100% 0; }
+
+/* ---------- 01 Spine: the portrait's edge follows the curve of the back ---------- */
+[data-layout=orthopedic-01] .cx-visual { --or-w: min(35rem, 66vh); }
+[data-layout=orthopedic-01] .cx-visual > .cx-photo {
+  left: 19.53%; top: 0; width: 80.47%; height: 86.84%;
+  -webkit-mask: var(--or-front) 0 0 / 100% 100% no-repeat; mask: var(--or-front) 0 0 / 100% 100% no-repeat;
+}
+[data-layout=orthopedic-01] .cx-photo[data-stock] img { transform: scale(1.08) translateX(-3%); transform-origin: 60% 0; }
+[data-layout=orthopedic-01] .cx-visual > .cx-next { right: 0; bottom: 0; }
+[data-layout=orthopedic-01] .cx-hero h1 { font-weight: 500; }
+[data-kit=orthopedic] .or-spine .body { stroke: var(--or-3); stroke-width: 3; stroke-linejoin: round; }
+[data-kit=orthopedic] .or-spine .disc { stroke: var(--ds-primary); stroke-width: 2.4; }
+[data-kit=orthopedic] .or-spine .signal { offset-distance: 42%; }
+
+/* ---------- 02 Knee: thigh and shin frame the portrait ---------- */
+[data-layout=orthopedic-02] .cx-visual { --or-w: min(38rem, 74vh); }
+[data-layout=orthopedic-02] .cx-visual > .cx-photo { left: 7.14%; top: 28.36%; width: 52.86%; aspect-ratio: 1; border-radius: 50%; }
+[data-layout=orthopedic-02] .cx-visual > .cx-next { left: 0; bottom: 0; border-radius: 99px; padding-inline: 1.2rem 1.5rem; }
+.ds-site-root[data-design][data-layout=orthopedic-02] :is(.ds-btn, .ds-outline) { border-radius: 99px; }
+[data-layout=orthopedic-02] .cx-hero h1 { font-weight: 500; }
+[data-kit=orthopedic] .or-knee .shin { transform: rotate(-9deg); transform-origin: 528px 140px; }
+
+/* ---------- 03 Leg raise ---------- */
+[data-layout=orthopedic-03] .cx-visual { --or-w: min(42rem, 92vh); }
+[data-layout=orthopedic-03] .cx-visual > .cx-photo { left: 3%; top: 1%; width: 39%; height: 74%; border-radius: clamp(18px, 2.4vw, 34px); }
+[data-layout=orthopedic-03] .cx-hero h1 { font-weight: 800; }
+[data-layout=orthopedic-03] .cx-copy > .cx-next { margin-top: 1.8rem; background: var(--or-1); color: var(--ds-text); }
+.ds-site-root[data-design][data-layout=orthopedic-03] .ds-section h2 { font-weight: 800; }
+[data-layout=orthopedic-03] :is(.cx-service, .cx-career, .cx-chamber) h3 { font-weight: 700; }
+[data-kit=orthopedic] .or-raise .rest .skin { fill: var(--or-1); }
+[data-kit=orthopedic] .or-raise .inner { fill: var(--ds-surface); }
+[data-kit=orthopedic] .or-raise .rest .inner { opacity: 0.75; }
+[data-kit=orthopedic] .or-raise text { fill: var(--ds-muted); font: 600 17px var(--ds-body-font, inherit); }
+[data-kit=orthopedic] .or-raise .lift { transform: rotate(-52deg); }
+
+/* ---------- 04 Hip: the portrait is the ball in the socket ---------- */
+[data-layout=orthopedic-04] .cx-visual { --or-w: min(42rem, 84vh); }
+[data-layout=orthopedic-04] .cx-visual > .cx-photo { left: 21.43%; top: 19.44%; width: 42.86%; aspect-ratio: 1; border-radius: 50%; }
+[data-layout=orthopedic-04] .cx-visual > .cx-next { left: 3%; bottom: 3%; background: var(--ds-primary); }
+[data-layout=orthopedic-04] .cx-hero { padding-bottom: 0; }
+[data-layout=orthopedic-04] .cx-hero h1 { font-weight: 400; }
+.ds-site-root[data-design][data-layout=orthopedic-04] .ds-section h2 { font-weight: 400; }
+[data-kit=orthopedic] .or-hip .femur { fill: url(#or-shaft); }
+[data-kit=orthopedic] .or-hip stop { stop-color: var(--or-2); }
+[data-kit=orthopedic] .or-hip .thigh { transform-origin: 400px 290px; }
+
+/* ---------- 05 X-ray: two films on a viewer ---------- */
+[data-layout=orthopedic-05] .cx-hero, .ds-site-root[data-design][data-layout=orthopedic-05] .ds-header { background: var(--ds-secondary); color: #fff; }
+.ds-site-root[data-design][data-layout=orthopedic-05] .ds-header { --ds-text: #fff; --ds-muted: #a5b8c0; --m-rule: #ffffff24; border-color: transparent; }
+.ds-site-root[data-design][data-layout=orthopedic-05] .ds-nav a[data-active=true], [data-layout=orthopedic-05] .cx-eyebrow { color: #8fd0e2; }
+.ds-site-root[data-design][data-layout=orthopedic-05] .ds-nav.open { background: var(--ds-secondary); color: #fff; }
+[data-layout=orthopedic-05] .cx-hero h1 { font-weight: 500; }
+[data-layout=orthopedic-05] .cx-visual { --or-w: min(42rem, 92vh); display: grid; grid-template-columns: 1fr 1fr; gap: 4%; padding-bottom: 4.6rem; }
+[data-layout=orthopedic-05] .cx-visual::before { content: ""; position: absolute; left: -2%; right: -2%; top: 0; height: 10px; border-radius: 5px; background: #2b4653; }
+[data-kit=orthopedic] .or-film { position: relative; margin-top: 5px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 4px 4px 12px 12px; background: #17303c; }
+[data-layout=orthopedic-05] .or-film .cx-photo { height: 100%; }
+[data-layout=orthopedic-05] .cx-visual > .cx-next { right: 0; bottom: 0; background: #1d3a47; }
+[data-kit=orthopedic] .or-hand { display: block; width: 100%; height: 100%; }
+[data-kit=orthopedic] .or-hand .flesh { opacity: 0.09; }
+[data-kit=orthopedic] .or-hand .flesh path { fill: #cfe9f2; stroke: #cfe9f2; stroke-width: 38; stroke-linecap: round; stroke-linejoin: round; }
+[data-kit=orthopedic] .or-hand .bone { fill: #a9cbd7; }
+[data-kit=orthopedic] .or-hand .scan { stroke: #8fd0e2; stroke-width: 2; opacity: 0; }
+
+/* ---------- 06 Recovery: from crutches to a run ---------- */
+[data-layout=orthopedic-06] .cx-hero { padding-bottom: clamp(2.5rem, 4vw, 3.5rem); }
+[data-layout=orthopedic-06] .cx-visual { --or-w: 25rem; z-index: 1; }
+[data-layout=orthopedic-06] .cx-visual > .cx-photo { position: relative; aspect-ratio: 4 / 5; max-height: 64vh; border-radius: 50vw 50vw 0 0; }
+[data-layout=orthopedic-06] .cx-visual > .cx-next { right: 0; bottom: 1rem; }
+[data-layout=orthopedic-06] .cx-hero h1 { font-weight: 700; }
+[data-kit=orthopedic] .or-course { position: relative; }
+[data-kit=orthopedic] .or-course::after { content: ""; position: absolute; left: -50vw; bottom: 0; width: 200vw; height: 3px; background: var(--or-3); }
+[data-kit=orthopedic] .or-course i { position: absolute; z-index: 1; left: 0; bottom: -4px; width: 100%; height: 11px; }
+[data-kit=orthopedic] .or-course i::before { content: ""; display: block; width: 11px; height: 11px; border-radius: 50%; background: var(--ds-primary); }
+[data-kit=orthopedic] .or-walk { display: block; width: 100%; overflow: visible; transform: translateY(6.4%); }
+[data-kit=orthopedic] .or-walk .step { --tone: color-mix(in srgb, var(--ds-primary) calc(30% + var(--i) * 16%), var(--ds-bg)); }
+[data-kit=orthopedic] .or-walk :is(.near, .arm) { fill: var(--tone); }
+[data-kit=orthopedic] .or-walk .arm { stroke: var(--ds-bg); stroke-width: 1.4; paint-order: stroke; }
+[data-kit=orthopedic] .or-walk .far { fill: color-mix(in srgb, var(--tone) 55%, var(--ds-bg)); }
+[data-kit=orthopedic] .or-walk .cast { fill: var(--ds-surface); stroke: var(--tone); stroke-width: 1.6; paint-order: stroke; }
+[data-kit=orthopedic] .or-walk .aid { fill: none; stroke: var(--ds-text); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- services figure: a standing skeleton ---------- */
+[data-kit=orthopedic] .or-skeleton { display: block; width: min(100%, 15rem); margin: 0 auto; }
+[data-kit=orthopedic] .or-skeleton .flesh { fill: var(--or-1); }
+[data-kit=orthopedic] .or-skeleton .b { fill: var(--or-3); transition: fill 0.7s, opacity 0.7s; }
+[data-kit=orthopedic] .or-skeleton .kneecap { fill: var(--or-2); }
+[data-kit=orthopedic] .or-skeleton .ribs path { fill: none; stroke: var(--or-3); stroke-width: 3; stroke-linecap: round; }
+[data-kit=orthopedic] .or-skeleton .mark { opacity: 0; fill: none; stroke: var(--ds-primary); stroke-width: 2.4; stroke-linecap: round; transition: opacity 0.7s; }
+[data-kit=orthopedic] .or-skeleton .crack { stroke: var(--ds-surface); stroke-width: 4; }
+[data-kit=orthopedic] .or-skeleton .implant :is(circle, .stem) { fill: var(--ds-primary); stroke: var(--ds-surface); stroke-width: 1.5; }
+[data-kit=orthopedic] .or-skeleton .implant .cup { stroke-width: 4; }
+[data-kit=orthopedic] :is([data-focus=joint] .pain, [data-focus=fracture] .crack, [data-focus=sports] .sport, [data-focus=replacement] .implant, [data-focus=physio] .range) { opacity: 1; }
+[data-kit=orthopedic] :is([data-focus=spine] .back, [data-focus=joint] .kneecap, [data-focus=sports] .kneecap, [data-focus=shoulder] .shoulder, [data-focus=fracture] .or-skeleton > .shin, [data-focus=physio] .arm) { fill: var(--ds-primary); }
+
+@media (min-width: 900px) {
+  [data-kit=orthopedic] .cx-hero-grid { min-height: min(74vh, 43rem); }
+  :is([data-layout=orthopedic-03], [data-layout=orthopedic-05]) .cx-hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  [data-layout=orthopedic-04] .cx-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  [data-layout=orthopedic-04] .cx-visual { margin-left: -4%; }
+  [data-layout=orthopedic-06] .cx-hero-grid { grid-template: 1fr auto / minmax(0, 7fr) minmax(0, 4fr); gap: 2rem clamp(2rem, 5vw, 5rem); }
+  [data-layout=orthopedic-06] .cx-visual { grid-area: 1 / 2 / 3; align-self: end; }
+  [data-layout=orthopedic-06] .or-course { grid-area: 2 / 1; }
+}
+@media (max-width: 899px) {
+  [data-layout=orthopedic-01] .cx-visual { --or-w: 19.5rem; margin-bottom: 1.6rem; }
+  [data-layout=orthopedic-01] .cx-visual > .cx-next { bottom: -1.6rem; }
+  [data-layout=orthopedic-02] .cx-visual { --or-w: 22rem; margin-bottom: 1.8rem; }
+  [data-layout=orthopedic-02] .cx-visual > .cx-next { bottom: -7%; }
+  [data-kit=orthopedic] .or-raise text { font-size: 28px; }
+  [data-layout=orthopedic-04] .cx-visual { --or-w: 24rem; }
+  [data-layout=orthopedic-06] .cx-visual { --or-w: 15rem; text-align: center; }
+  [data-layout=orthopedic-06] .cx-hero-grid { gap: 1.2rem; }
+  [data-layout=orthopedic-06] .or-course { order: -1; margin-bottom: 1rem; }
+  [data-layout=orthopedic-06] .cx-visual > .cx-next { position: static; margin-top: 1rem; text-align: left; }
+  [data-kit=orthopedic] .or-skeleton { width: 10.5rem; }
+}
+
+/* lines draw once, the portrait opens, then one thing keeps moving */
+@media (prefers-reduced-motion: no-preference) {
+  [data-kit=orthopedic] .cx-photo { animation: cx-iris 1.2s 0.15s var(--cx-ease) backwards; }
+  [data-kit=orthopedic] .cx-hero svg path[pathLength] { stroke-dasharray: 1; animation: cx-draw 1.6s 0.8s var(--cx-ease) backwards; }
+  [data-kit=orthopedic] .or-spine .v { animation: or-settle 0.7s calc(0.2s + var(--i) * 55ms) var(--cx-ease) backwards; }
+  [data-kit=orthopedic] .or-spine .signal { animation: cx-travel 7s 2.4s ease-in-out infinite backwards; }
+  [data-kit=orthopedic] .or-knee .shin { animation: or-bend 7s ease-in-out infinite alternate; }
+  [data-kit=orthopedic] .or-raise .lift { animation: or-lift 7s ease-in-out infinite alternate; }
+  [data-kit=orthopedic] .or-hip .thigh { animation: or-turn 7s ease-in-out infinite alternate; }
+  [data-kit=orthopedic] .or-hand .scan { animation: or-scan 7s 1.6s ease-in-out infinite; }
+  [data-kit=orthopedic] .or-walk .step { animation: cx-soft 0.9s calc(0.4s + var(--i) * 0.3s) ease-out backwards; }
+  [data-kit=orthopedic] .or-course i { animation: or-along 7s 2s ease-in-out infinite backwards; }
+}
+@keyframes or-settle { from { opacity: 0; transform: translateY(-16px); } }
+@keyframes or-bend { from { transform: rotate(0deg); } to { transform: rotate(-14deg); } }
+@keyframes or-lift { from { transform: rotate(-34deg); } to { transform: rotate(-60deg); } }
+@keyframes or-turn { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+@keyframes or-scan { 0% { transform: translateY(0); opacity: 0; } 15%, 80% { opacity: 0.45; } 100% { transform: translateY(480px); opacity: 0; } }
+@keyframes or-along { 0% { transform: translateX(0); opacity: 0; } 12%, 85% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }

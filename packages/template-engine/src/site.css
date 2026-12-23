@@ -166,8 +166,6 @@
   box-shadow: 0 5px 24px #12374206;
   min-width: 0;
 }
-.ds-service { transition: 0.2s ease; }
-.ds-service:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--ds-primary) 35%, #fff); }
 .ds-icon {
   width: 52px;
   height: 52px;
@@ -725,8 +723,6 @@
 .ds-post-cover img { width: 100%; height: 100%; object-fit: cover; }
 .ds-post-body { padding: 1.15rem 1.25rem 1.35rem; }
 .ds-tile .ds-post-date { margin: 0 0 0.35rem; font-size: 0.88rem; }
-.ds-service-time { font-size: 0.88rem; }
-.ds-service-fee { font-weight: 600; color: var(--ds-primary); }
 .ds-figure { margin: 0; }
 .ds-gallery-item { aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--ds-radius); background: var(--ds-mint); }
 .ds-figure figcaption { margin-top: 0.7rem; color: var(--ds-muted); font-size: 0.95rem; }
@@ -811,7 +807,7 @@
   .ds-slider-track { --show: 2; }
 }
 @container (min-width: 940px) {
-  .ds-slider:is([data-kind="focus"], [data-kind="guides"], [data-kind="posts"]) .ds-slider-track { --show: 3; }
+  .ds-slider:is([data-kind="focus"], [data-kind="services"], [data-kind="guides"], [data-kind="posts"]) .ds-slider-track { --show: 3; }
 }
 .ds-slider[data-kind="posts"] .ds-slide { max-width: 640px; }
 /* One large picture or video with the next one showing at the edge. */

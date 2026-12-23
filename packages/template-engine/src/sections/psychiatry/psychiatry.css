@@ -1,0 +1,194 @@
+/* Psychiatry: flat profiles, quiet rooms, one slow motion per hero. */
+[data-kit="psychiatry"] {
+  --py-1: color-mix(in srgb, var(--ds-primary) 10%, var(--ds-bg));
+  --py-2: color-mix(in srgb, var(--ds-primary) 18%, var(--ds-bg));
+  --py-3: color-mix(in srgb, var(--ds-primary) 34%, var(--ds-bg));
+  --py-4: color-mix(in srgb, var(--ds-primary) 62%, var(--ds-bg));
+}
+[data-kit="psychiatry"] .cx-visual { position: relative; width: 100%; margin: 0 auto; }
+[data-kit="psychiatry"] .cx-visual > svg { display: block; width: 100%; overflow: visible; }
+[data-kit="psychiatry"] .cx-visual > .cx-photo { position: absolute; aspect-ratio: 1; border-radius: 50%; }
+[data-kit="psychiatry"] .cx-photo[data-stock] img { transform: scale(1.28); transform-origin: 47% 0; }
+[data-kit="psychiatry"] .cx-visual path { stroke-linecap: round; stroke-linejoin: round; }
+[data-kit="psychiatry"] .cx-copy > .cx-next { margin-top: 1.6rem; }
+[data-kit="psychiatry"] .py-tint { fill: var(--py-2); }
+
+/* 01 Untangle */
+[data-layout="psychiatry-01"] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+[data-layout="psychiatry-01"] :is(.cx-hero h1, .ds-section h2) { font-weight: 400; }
+[data-layout="psychiatry-01"] .cx-photo { left: 56.55%; top: 21%; width: 40.05%; }
+[data-kit="psychiatry"] .py-untangle .py-thread { fill: none; stroke: var(--py-4); stroke-width: 3; }
+[data-layout="psychiatry-01"] .cx-next { position: absolute; right: 3%; bottom: 0; }
+[data-kit="psychiatry"] .py-untangle .py-bead { fill: var(--ds-primary); offset-distance: 22%; }
+
+/* 02 Breath */
+[data-layout="psychiatry-02"] .cx-hero { padding: clamp(1rem, 2vw, 1.8rem) 0 clamp(2rem, 4vw, 3rem); }
+[data-layout="psychiatry-02"] .py-three { display: grid; gap: 1.5rem; align-items: center; }
+[data-layout="psychiatry-02"] .cx-about { margin-top: 0; }
+[data-layout="psychiatry-02"] .cx-hero h1 { font-weight: 700; letter-spacing: -0.03em; }
+[data-layout="psychiatry-02"] .cx-photo { left: 22%; top: 15.6%; width: 56%; }
+[data-kit="psychiatry"] .py-breath .lungs { fill: var(--py-1); transform-origin: 300px 280px; }
+[data-kit="psychiatry"] .py-breath .rest { fill: none; stroke: var(--py-3); stroke-width: 1.6; }
+[data-kit="psychiatry"] .py-breath .ground { fill: var(--py-1); }
+[data-kit="psychiatry"] .py-breath .sitter { fill: var(--py-4); }
+[data-kit="psychiatry"] .py-breath .sitter .limb { fill: none; stroke: var(--py-4); stroke-width: 17; }
+[data-kit="psychiatry"] .py-breath .sitter .leg { fill: none; stroke: color-mix(in srgb, var(--ds-primary) 80%, var(--ds-bg)); stroke-width: 25; }
+[data-kit="psychiatry"] .py-breath .sitter .neck { stroke: var(--py-4); stroke-width: 14; }
+[data-kit="psychiatry"] .py-breath text { fill: var(--ds-text); font: 700 23px var(--ds-body-font, inherit); }
+[data-kit="psychiatry"] .py-breath .for { fill: var(--ds-muted); font-weight: 400; font-size: 20px; }
+.ds-site-root[data-design][data-layout="psychiatry-02"] :is(.ds-btn, .ds-outline, .cx-next) { border-radius: 99px; }
+.ds-site-root[data-design][data-layout="psychiatry-02"] .ds-section h2 { font-weight: 700; }
+
+/* 03 Consulting room: the floor runs the whole width of the page */
+[data-layout="psychiatry-03"] .cx-hero { padding-top: clamp(1.2rem, 2.5vw, 2rem); }
+[data-layout="psychiatry-03"] .cx-visual::before { content: ""; position: absolute; left: -100vw; right: -100vw; top: 88%; bottom: 0; background: var(--py-1); }
+[data-layout="psychiatry-03"] :is(.cx-hero h1, .ds-section h2) { font-weight: 500; }
+[data-kit][data-layout="psychiatry-03"] .cx-visual > .cx-photo { left: 30.6%; top: 8.2%; width: 38.8%; height: 54.9%; aspect-ratio: auto; border-radius: 50% 50% 0 0 / 34% 34% 0 0; }
+[data-layout="psychiatry-03"] .cx-photo[data-stock] img { transform: scale(1.2); transform-origin: 47% 0; }
+[data-kit="psychiatry"] .py-room { position: relative; --wood: color-mix(in srgb, var(--ds-text) 48%, var(--ds-bg)); --warm: color-mix(in srgb, var(--ds-accent) 42%, var(--ds-bg)); --warm-2: color-mix(in srgb, var(--ds-accent) 62%, var(--ds-bg)); }
+[data-kit="psychiatry"] .py-room path { fill: none; }
+[data-kit="psychiatry"] .py-room .light { fill: #fff; opacity: 0.55; }
+[data-kit="psychiatry"] .py-room .frame { fill: #fff; }
+[data-kit="psychiatry"] .py-room .sill { stroke: #fff; stroke-width: 16; }
+[data-kit="psychiatry"] .py-room .lamp path, .py-room .table path { stroke: var(--wood); stroke-width: 4; }
+[data-kit="psychiatry"] .py-room .lamp .shade { fill: var(--warm); stroke: none; }
+[data-kit="psychiatry"] .py-room .legs { stroke: var(--wood); stroke-width: 7; }
+[data-kit="psychiatry"] .py-room .back { fill: var(--py-3); } [data-kit="psychiatry"] .py-room .seat { fill: var(--py-2); } [data-kit="psychiatry"] .py-room .arm { fill: color-mix(in srgb, var(--ds-primary) 48%, var(--ds-bg)); }
+[data-kit="psychiatry"] .py-room .other .back { fill: var(--warm); } [data-kit="psychiatry"] .py-room .other .seat { fill: color-mix(in srgb, var(--ds-accent) 26%, var(--ds-bg)); } [data-kit="psychiatry"] .py-room .other .arm { fill: var(--warm-2); }
+[data-kit="psychiatry"] .py-room .plant path { fill: var(--py-3); }
+[data-kit="psychiatry"] .py-room .plant .stem { fill: none; stroke: var(--py-3); stroke-width: 3; }
+[data-kit="psychiatry"] .py-room .plant .pot { fill: #fff; }
+[data-kit="psychiatry"] .py-room .table .top { stroke-width: 9; }
+[data-kit="psychiatry"] .py-room .table .cup { fill: #fff; stroke: none; }
+[data-kit="psychiatry"] .py-room .table .ear { stroke: #fff; }
+[data-kit="psychiatry"] .py-room .table .steam { stroke: var(--py-4); stroke-width: 2.4; }
+
+/* 04 Mind garden: the bust stands on the lower edge of the hero */
+[data-layout="psychiatry-04"] .cx-hero { padding-top: clamp(0.8rem, 1.5vw, 1.4rem); }
+[data-layout="psychiatry-04"] :is(.cx-hero h1, .ds-section h2) { font-weight: 500; }
+[data-layout="psychiatry-04"] .cx-photo { left: 14.6%; top: 29.2%; width: 62.5%; }
+[data-kit="psychiatry"] .py-garden .stem { fill: none; stroke: var(--py-4); stroke-width: 3.5; }
+[data-kit="psychiatry"] .py-garden .leaf { fill: var(--py-3); }
+[data-kit="psychiatry"] .py-garden .bloom ellipse { fill: color-mix(in srgb, var(--ds-accent) 42%, var(--ds-bg)); }
+[data-kit="psychiatry"] .py-garden .bloom circle { fill: color-mix(in srgb, var(--ds-accent) 82%, var(--ds-bg)); }
+[data-kit="psychiatry"] .py-garden .sway { transform-origin: 296px 64px; }
+
+/* 05 Clear sky: sky above, the hill carries the words */
+[data-layout="psychiatry-05"] .cx-hero { --hill: color-mix(in srgb, var(--ds-primary) 13%, var(--ds-bg)); text-align: center; }
+[data-layout="psychiatry-05"] .cx-visual { width: min(1000px, 100%, 100vh); padding-top: 1.6rem; }
+[data-layout="psychiatry-05"] .cx-photo { left: 33%; bottom: 3.4%; width: 34%; }
+[data-layout="psychiatry-05"] .cx-photo[data-stock] img { transform: scale(1.25); transform-origin: 47% 3%; }
+[data-kit="psychiatry"] .cx-visual > .py-hill { position: absolute; left: 0; bottom: 0; }
+[data-kit="psychiatry"] .py-dawn .glow { fill: color-mix(in srgb, var(--ds-accent) 26%, var(--ds-bg)); }
+[data-kit="psychiatry"] .py-dawn .far { fill: color-mix(in srgb, var(--ds-primary) 7%, var(--ds-bg)); }
+[data-kit="psychiatry"] .py-hill .near { fill: var(--hill); }
+[data-kit="psychiatry"] .py-hill .cloud { fill: #fff; }
+[data-kit="psychiatry"] .py-hill .cloud.still { opacity: 0.8; }
+[data-kit="psychiatry"] .py-hill .one { fill: var(--py-4); } [data-kit="psychiatry"] .py-hill .two { fill: color-mix(in srgb, var(--ds-accent) 72%, var(--ds-bg)); }
+[data-kit="psychiatry"] .py-hill .hug { fill: none; stroke: var(--py-4); stroke-width: 11; }
+[data-kit="psychiatry"] .py-hill .bench { fill: none; stroke: color-mix(in srgb, var(--ds-text) 66%, var(--ds-bg)); stroke-width: 5; }
+[data-layout="psychiatry-05"] .py-meadow { position: relative; margin-top: -1px; padding: 0.6rem 0 clamp(2.2rem, 4vw, 3rem); background: var(--hill); }
+[data-layout="psychiatry-05"] .cx-hero h1 { font-weight: 400; line-height: 1.1; font-size: min(clamp(2.3rem, 1.3rem + 3vw, 3.9rem), calc(140vw / var(--longest))); }
+[data-layout="psychiatry-05"] .cx-eyebrow { margin-bottom: 0.4rem; }
+[data-layout="psychiatry-05"] .cx-about { margin: 1rem auto 0; }
+[data-layout="psychiatry-05"] .cx-about .cx-sub { margin-top: 0.4rem; opacity: 0.9; }
+[data-layout="psychiatry-05"] .cx-actions { justify-content: center; margin-top: 1.3rem; }
+[data-layout="psychiatry-05"] :is(.cx-call, .cx-next) { text-align: left; }
+.ds-site-root[data-design][data-layout="psychiatry-05"] .ds-section h2 { font-weight: 400; line-height: 1.2; }
+
+/* 06 Conversation */
+[data-layout="psychiatry-06"] .cx-hero, .ds-site-root[data-design][data-layout="psychiatry-06"] .ds-header { background: var(--ds-secondary); color: #fff; }
+.ds-site-root[data-design][data-layout="psychiatry-06"] .ds-header { --ds-text: #fff; --ds-muted: #aebaba; --m-rule: #ffffff24; border-color: transparent; }
+.ds-site-root[data-design][data-layout="psychiatry-06"] .ds-nav a[data-active="true"] { color: #e9bd72; }
+.ds-site-root[data-design][data-layout="psychiatry-06"] .ds-nav.open { background: var(--ds-secondary); color: #fff; }
+[data-layout="psychiatry-06"] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+[data-layout="psychiatry-06"] .cx-eyebrow { color: #e9bd72; }
+[data-layout="psychiatry-06"] :is(.cx-hero h1, .ds-section h2) { font-weight: 500; }
+[data-layout="psychiatry-06"] .cx-next { position: absolute; right: 0; bottom: 0.6rem; background: #2c393a; }
+[data-layout="psychiatry-06"] .cx-visual { --sand: #ecdcbd; width: min(100%, 33rem); padding: 0 0 10.4rem; }
+[data-layout="psychiatry-06"] .py-doctor { position: relative; width: 74%; padding: 14px; border-radius: 44px; background: var(--sand); }
+[data-layout="psychiatry-06"] .py-doctor .cx-photo { aspect-ratio: 1; border-radius: 31px; }
+[data-layout="psychiatry-06"] .cx-photo[data-stock] img { transform: scale(1.2); transform-origin: 47% 3%; }
+[data-layout="psychiatry-06"] :is(.py-doctor, .py-ask, .py-reply)::after { content: ""; position: absolute; background: inherit; width: 46px; height: 40px; top: calc(100% - 12px); left: 44px; clip-path: path("M0 0H46C40 16 26 32 4 39C10 28 8 14 0 0Z"); }
+[data-layout="psychiatry-06"] .py-ask { position: absolute; right: 0; bottom: 6.8rem; width: 62%; margin: 0; padding: 1.4rem 1.7rem 1.5rem; border-radius: 30px; background: #fff; color: var(--ds-text); font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); font-weight: 500; line-height: 1.28; }
+[data-layout="psychiatry-06"] .py-reply { position: absolute; left: 14%; bottom: 0.6rem; display: flex; gap: 0.6rem; padding: 1.35rem 1.7rem; border-radius: 30px; background: #35484a; }
+[data-layout="psychiatry-06"] .py-reply i { width: 11px; height: 11px; border-radius: 50%; background: #b9cccc; }
+[data-layout="psychiatry-06"] :is(.py-ask, .py-reply)::after { left: auto; right: 40px; transform: scaleX(-1); }
+
+/* the figure beside the services */
+[data-kit="psychiatry"] .py-mind { display: block; width: 100%; overflow: visible; }
+[data-kit="psychiatry"] .py-mind .on { opacity: 0; transform: translateY(10px); transition: opacity 0.7s, transform 0.9s var(--cx-ease); }
+[data-kit="psychiatry"] .py-mind .on :is(path, rect, circle) { fill: none; stroke: var(--py-4); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+[data-kit="psychiatry"] .py-mind .on .link { stroke: var(--ds-surface); stroke-width: 13; }
+[data-kit="psychiatry"] .py-mind .on .paper { fill: var(--ds-surface); stroke: none; }
+[data-kit="psychiatry"] .py-mind .on .soft { fill: var(--py-3); stroke: none; }
+[data-kit="psychiatry"] :is(
+  :is([data-focus="anxiety"], [data-focus="loop"]) .anxiety,
+  [data-focus="mood"] .mood, [data-focus="sleep"] .sleep, [data-focus="child"] .child, [data-focus="recovery"] .recovery,
+  :is([data-focus="talk"], [data-focus="family"]) .talk,
+  :is([data-focus="memory"], [data-focus="medicine"], [data-focus="assess"], [data-focus="mind"]) .grow
+) { opacity: 1; transform: none; }
+
+@media (min-width: 900px) {
+  [data-layout="psychiatry-01"] .cx-hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1rem, 2vw, 2rem); min-height: min(78vh, 45rem); }
+  [data-layout="psychiatry-01"] .cx-hero h1 { font-size: min(clamp(3rem, 1rem + 3.9vw, 5.2rem), calc(52vw / var(--longest))); }
+  [data-layout="psychiatry-02"] .py-three { grid-template-columns: minmax(0, 1fr) min(31rem, 40vw, 66vh) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); min-height: min(80vh, 46rem); }
+  [data-layout="psychiatry-02"] .cx-hero h1 { font-size: min(clamp(2.6rem, 1rem + 3.2vw, 4.4rem), calc(38vw / var(--longest))); }
+  [data-layout="psychiatry-03"] .cx-hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem; }
+  [data-layout="psychiatry-03"] .cx-hero h1 { font-size: min(clamp(3rem, 1rem + 3.9vw, 5rem), calc(56vw / var(--longest))); }
+  [data-layout="psychiatry-03"] .cx-visual { width: min(100%, 84vh); }
+  [data-layout="psychiatry-03"] .cx-copy { padding-bottom: 4rem; }
+  [data-layout="psychiatry-04"] .cx-visual { width: min(100%, 52vh); align-self: end; }
+  [data-layout="psychiatry-06"] .cx-hero-grid { min-height: min(78vh, 45rem); }
+  [data-layout="psychiatry-06"] .cx-visual { margin-left: 0; }
+}
+@media (max-width: 899px) {
+  [data-layout="psychiatry-01"] .cx-visual { width: 112%; max-width: 34rem; margin: 0 0 2.8rem -8%; }
+  [data-layout="psychiatry-01"] .cx-next { bottom: -1.5rem; }
+  [data-layout="psychiatry-02"] .py-three > .cx-visual { order: -1; width: min(100%, 21rem); }
+  [data-kit="psychiatry"] .py-breath text { font-size: 27px; } [data-kit="psychiatry"] .py-breath .for { font-size: 25px; }
+  [data-layout="psychiatry-03"] .cx-visual { width: min(100%, 26rem); }
+  [data-layout="psychiatry-03"] .cx-hero { padding-bottom: 2.5rem; }
+  [data-layout="psychiatry-04"] .cx-visual { width: min(74%, 20rem); }
+  [data-layout="psychiatry-04"] .cx-hero { padding-bottom: 2.5rem; }
+  [data-layout="psychiatry-05"] .cx-visual { width: 690px; left: 50%; margin-left: -345px; }
+  [data-kit="psychiatry"] .py-hill .pair { transform: translateX(-24px); }
+  [data-layout="psychiatry-06"] .cx-visual { width: min(100%, 24rem); padding-bottom: 9.4rem; }
+  [data-layout="psychiatry-06"] .py-ask { bottom: 6.6rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-kit="psychiatry"] .cx-photo { animation: cx-iris 1.3s 0.15s var(--cx-ease) backwards; }
+
+  [data-kit="psychiatry"] .py-untangle .py-thread { stroke-dasharray: 1; animation: cx-draw 4s 0.4s cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+  [data-kit="psychiatry"] .py-untangle .py-bead { animation: cx-travel 7s 4.2s ease-in-out infinite backwards; }
+
+  [data-kit="psychiatry"] .py-breath .lungs { animation: py-breathe 10s ease-in-out infinite; }
+  [data-kit="psychiatry"] .py-breath .word.in { animation: py-in 10s ease-in-out infinite; }
+  [data-kit="psychiatry"] .py-breath .word.out { animation: py-out 10s ease-in-out infinite; }
+
+  [data-kit="psychiatry"] .py-room .steam { stroke-dasharray: 1; animation: py-steam 6s 1.4s ease-in-out infinite backwards; }
+
+  [data-kit="psychiatry"] .py-garden .stem { stroke-dasharray: 1; animation: cx-draw 1.4s calc(0.3s + var(--i) * 0.12s) ease-out backwards; }
+  [data-kit="psychiatry"] .py-garden .leaf { animation: py-grow 0.9s calc(0.8s + var(--i) * 0.08s) var(--cx-ease) backwards; }
+  [data-kit="psychiatry"] .py-garden .bloom { animation: py-grow 1s calc(1.5s + var(--i) * 0.14s) var(--cx-ease) backwards; }
+
+  [data-kit="psychiatry"] .py-garden .sway { animation: py-sway 7s 3.4s ease-in-out infinite; }
+
+  [data-kit="psychiatry"] .py-hill .cloud:not(.still) { animation: py-clear 5s 0.6s cubic-bezier(0.35, 0, 0.2, 1) backwards, py-drift 14s 5.6s ease-in-out infinite; }
+
+  [data-layout="psychiatry-06"] .py-ask { animation: cx-soft 1s 0.9s ease-out backwards; }
+  [data-layout="psychiatry-06"] .py-reply { animation: cx-soft 1s 1.8s ease-out backwards; }
+  [data-layout="psychiatry-06"] .py-reply i { animation: py-listen 4.5s 2.8s ease-in-out infinite; }
+  [data-layout="psychiatry-06"] .py-reply i:nth-child(2) { animation-delay: 3.2s; }
+  [data-layout="psychiatry-06"] .py-reply i:nth-child(3) { animation-delay: 3.6s; }
+}
+@keyframes py-breathe { 0%, 100% { transform: scale(0.8); } 40% { transform: scale(1); } }
+@keyframes py-in { 0%, 34% { opacity: 1; } 44%, 92% { opacity: 0.4; } }
+@keyframes py-out { 0%, 34% { opacity: 0.4; } 44%, 92% { opacity: 1; } 100% { opacity: 0.4; } }
+@keyframes py-steam { 0% { stroke-dashoffset: 1; opacity: 0; } 35%, 60% { stroke-dashoffset: 0; opacity: 0.8; } 100% { stroke-dashoffset: 0; opacity: 0; transform: translateY(-8px); } }
+@keyframes py-grow { from { transform: scale(0); } }
+@keyframes py-sway { 25% { transform: rotate(1.6deg); } 75% { transform: rotate(-1.6deg); } }
+@keyframes py-clear { from { transform: translateX(170px); } }
+@keyframes py-drift { 50% { transform: translateX(-22px); } }
+@keyframes py-listen { 0%, 40%, 100% { opacity: 0.45; } 20% { opacity: 1; } }

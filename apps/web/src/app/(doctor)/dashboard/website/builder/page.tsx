@@ -24,6 +24,7 @@ import {
   type SectionConfig,
   type SiteRenderModel,
   type ThemeConfig,
+  SPECIALITY_LAYOUT_OPTIONS,
 } from '@doctorsite/template-engine';
 import { apiFetch } from '@/lib/api';
 import { errorMessage, useFeedback } from '@/components/feedback';
@@ -1229,6 +1230,15 @@ export default function WebsiteBuilderPage() {
                 <option value="minimal">Minimal</option>
                 <option value="bold-bands">Bold bands</option>
                 <option value="signature">Signature (week dial)</option>
+                {[...new Set(SPECIALITY_LAYOUT_OPTIONS.map((o) => o.group))].map((group) => (
+                  <optgroup key={group} label={group}>
+                    {SPECIALITY_LAYOUT_OPTIONS.filter((o) => o.group === group).map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
               </select>
             </div>
             <div>

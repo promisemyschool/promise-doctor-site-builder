@@ -1,0 +1,202 @@
+/* Pediatrics: six flat drawings around the portrait, in each page's own tints. */
+[data-kit="pediatrics"] .cx-hero { padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); }
+[data-kit="pediatrics"] .cx-visual { position: relative; width: min(100%, 36rem, 74vh); margin: 0 auto; --tint: color-mix(in srgb, var(--ds-primary) 14%, var(--ds-bg)); }
+[data-kit="pediatrics"] .cx-visual > svg { display: block; width: 100%; overflow: visible; }
+[data-kit="pediatrics"] .cx-photo { position: absolute; }
+[data-kit="pediatrics"] .cx-photo[data-stock] { background: #cbc7bd; }
+[data-kit="pediatrics"] .cx-photo[data-stock] img { object-position: 88% 0; }
+[data-kit="pediatrics"] .cx-next { position: absolute; z-index: 1; right: 0; bottom: 0; white-space: nowrap; }
+[data-kit="pediatrics"] .face :is(path, circle) { fill: var(--ds-text); }
+[data-kit="pediatrics"] .face path:not(.nose) { fill: none; stroke: var(--ds-text); stroke-width: 2.6; stroke-linecap: round; }
+
+/* ---------- 01 Height chart ---------- */
+[data-layout="pediatrics-01"] .cx-hero h1 { font-weight: 800; }
+.ds-site-root[data-design][data-layout="pediatrics-01"] .ds-section h2 { font-weight: 800; }
+.ds-site-root[data-design][data-layout="pediatrics-01"] :is(.ds-btn, .ds-outline) { border-radius: 99px; }
+[data-layout="pediatrics-01"] .cx-photo { left: 36%; top: 8%; width: 61%; height: 72%; border-radius: 28px; }
+[data-layout="pediatrics-01"] .cx-photo[data-stock] img { object-position: 80% 0; }
+.pd-giraffe .coat { fill: #f3dc9c; }
+.pd-giraffe .spots { fill: #dfb768; }
+.pd-giraffe .ear { fill: #e6c479; }
+.pd-giraffe .muzzle { fill: #fbf0cf; }
+.pd-giraffe .horns path { stroke: #e6c479; stroke-width: 9; }
+.pd-giraffe .horns circle { fill: #a97f3e; }
+.pd-giraffe .ticks { fill: none; stroke: #7d6233; stroke-width: 2; stroke-linecap: round; }
+.pd-giraffe text { fill: #5c4620; font: 700 23px var(--ds-body-font, inherit); }
+[data-layout="pediatrics-01"] .pd-child { position: absolute; left: 0; top: 0; }
+.pd-child .skin path { stroke: #d9a884; stroke-linecap: round; }
+.pd-child .skin circle { fill: #d9a884; }
+.pd-child .hair { fill: #3d2f2a; }
+.pd-child .shirt { fill: #7fae86; }
+.pd-child .shorts { fill: #3f7450; }
+.pd-child .shoes { fill: #f3dc9c; }
+.pd-child .floor { stroke: color-mix(in srgb, var(--ds-primary) 30%, var(--ds-bg)); stroke-width: 2.5; stroke-linecap: round; }
+.pd-child .marker path { stroke: var(--ds-primary); stroke-width: 4; stroke-linecap: round; }
+.pd-child .marker circle { fill: var(--ds-primary); }
+[data-layout="pediatrics-01"] .cx-next { bottom: 5%; border-radius: 99px; padding-inline: 1.2rem 1.5rem; }
+
+/* ---------- 02 Cot mobile, at night ---------- */
+[data-layout="pediatrics-02"] .cx-hero, .ds-site-root[data-design][data-layout="pediatrics-02"] .ds-header { background: var(--ds-secondary); color: #fff; }
+.ds-site-root[data-design][data-layout="pediatrics-02"] .ds-header { --ds-text: #fff; --ds-muted: #b3bdd4; --m-rule: #ffffff24; border-color: transparent; }
+.ds-site-root[data-design][data-layout="pediatrics-02"] .ds-nav a[data-active="true"], [data-layout="pediatrics-02"] .cx-eyebrow { color: #f2d98f; }
+.ds-site-root[data-design][data-layout="pediatrics-02"] .ds-nav.open { background: var(--ds-secondary); color: #fff; }
+[data-layout="pediatrics-02"] .cx-hero { padding-top: 0; }
+[data-layout="pediatrics-02"] .cx-hero h1, [data-layout="pediatrics-02"] .ds-section h2 { font-weight: 400; }
+[data-layout="pediatrics-02"] .cx-photo { left: 23%; top: 35%; width: 54%; aspect-ratio: 1; border-radius: 50%; }
+.pd-mobile .thread { fill: none; stroke: #8d9bbd; stroke-width: 1.6; }
+.pd-mobile .bar { fill: none; stroke: #c9b48a; stroke-width: 8; stroke-linecap: round; }
+.pd-mobile .bead { fill: #f2d98f; }
+.pd-mobile .moon { fill: #f2d98f; }
+.pd-mobile .star { fill: #f2d98f; stroke: #f2d98f; stroke-width: 9; stroke-linejoin: round; }
+.pd-mobile .cloud { fill: #dfe6f4; }
+.pd-mobile .bird path { fill: #e9a99b; }
+.pd-mobile .bird .wing { fill: #d98d7f; }
+.pd-mobile .elephant path { fill: #a9b9dc; stroke: #a9b9dc; stroke-width: 4; stroke-linejoin: round; }
+.pd-mobile .elephant .trunk { fill: none; stroke-width: 11; stroke-linecap: round; }
+.pd-mobile .elephant .tail { stroke-width: 3.5; }
+.pd-mobile .elephant .wing { fill: #8799c4; stroke: none; }
+.pd-mobile .eye { fill: var(--ds-secondary); }
+[data-layout="pediatrics-02"] .cx-next { background: #2a3b63; --cx-hot: #f2d98f; }
+
+/* ---------- 03 Building blocks ---------- */
+[data-layout="pediatrics-03"] .cx-hero h1 { font-weight: 600; }
+[data-layout="pediatrics-03"] .cx-photo { left: 23.4%; top: 25.8%; width: 53.2%; height: 51.2%; border-radius: 8px; }
+.pd-blocks .coral { fill: #f2b3a5; }
+.pd-blocks .blue { fill: #a5c0e6; }
+.pd-blocks .yellow { fill: #f1cb62; }
+.pd-blocks .white { fill: #fffdf6; }
+.pd-blocks .hole { fill: var(--ds-bg); }
+.pd-blocks .inset { fill: none; stroke: #ffffffb0; stroke-width: 3.5; }
+.pd-blocks .white + .inset { stroke: #a5c0e6; }
+.pd-blocks .stripe { fill: none; stroke: #fffdf6; stroke-width: 9; }
+.pd-blocks .ball .stripe { stroke-width: 5; }
+[data-layout="pediatrics-03"] .cx-next { bottom: -14%; }
+.pd-blocks text { fill: var(--ds-secondary); font: 700 62px var(--ds-heading-font); text-anchor: middle; }
+.pd-blocks .small { font-size: 42px; }
+.pd-blocks .ball { transform-origin: 300px 579px; }
+
+/* ---------- 04 Growth curve ---------- */
+[data-layout="pediatrics-04"] .cx-hero h1, [data-layout="pediatrics-04"] .ds-section h2 { font-weight: 400; }
+[data-layout="pediatrics-04"] .cx-visual { width: min(100%, 40rem, 80vh); }
+[data-layout="pediatrics-04"] .cx-photo { left: 48.4%; top: 4.6%; width: 50%; aspect-ratio: 1; border-radius: 50%; }
+.pd-growth .grid { stroke: color-mix(in srgb, var(--ds-primary) 10%, var(--ds-bg)); stroke-width: 1.5; }
+.pd-growth .axis { stroke: color-mix(in srgb, var(--ds-primary) 45%, var(--ds-bg)); stroke-width: 2.5; stroke-linecap: round; }
+.pd-growth .curve { fill: none; stroke: color-mix(in srgb, var(--ds-primary) 34%, var(--ds-bg)); stroke-width: 2.5; stroke-linecap: round; }
+.pd-growth .middle { stroke: var(--ds-primary); stroke-width: 4.5; }
+.pd-growth .kids { fill: #f0b79a; }
+.pd-growth text { fill: var(--ds-muted); font: 600 22px var(--ds-body-font, inherit); }
+.pd-growth .dot { fill: var(--ds-primary); stroke: var(--ds-bg); stroke-width: 4; offset-distance: 45%; }
+[data-layout="pediatrics-04"] .cx-next { bottom: auto; top: 100%; }
+
+/* ---------- 05 Balloon ---------- */
+[data-layout="pediatrics-05"] .cx-hero h1 { font-weight: 400; line-height: 1.1; }
+.ds-site-root[data-design][data-layout="pediatrics-05"] .ds-section h2 { font-weight: 400; line-height: 1.2; }
+.ds-site-root[data-design][data-layout="pediatrics-05"] :is(.ds-btn, .ds-outline) { border-radius: 99px; }
+[data-layout="pediatrics-05"] .cx-visual { width: min(100%, 31rem, 56vh); }
+[data-layout="pediatrics-05"] .cx-photo { left: 20%; top: 11.2%; width: 60%; aspect-ratio: 1; border-radius: 50%; }
+.pd-clouds { position: absolute; inset: 0; }
+.pd-clouds path { fill: #fff; }
+.pd-float { position: relative; }
+.pd-balloon { display: block; width: 100%; overflow: visible; }
+.pd-balloon .skin-a { fill: #e9aabb; }
+.pd-balloon .skin-b { fill: #f8dde3; }
+.pd-balloon .collar { fill: #b9557a; }
+.pd-balloon .ropes { stroke: #8f7f78; stroke-width: 2.5; }
+.pd-balloon .basket { fill: #d9b98c; }
+.pd-balloon .weave { fill: none; stroke: #c19d6b; stroke-width: 3; }
+.pd-balloon .rim { fill: #b68f5c; }
+.pd-balloon .bear { fill: #a87b5b; }
+.pd-balloon .pale { fill: #ecd6c0; }
+.pd-balloon :is(.eye, .nose) { fill: #3a2620; stroke: #3a2620; stroke-width: 1; stroke-linejoin: round; }
+[data-layout="pediatrics-05"] .cx-next { position: static; margin-top: 1.8rem; border-radius: 99px; padding-inline: 1.3rem 1.6rem; background: var(--ds-surface); color: var(--ds-text); }
+
+/* ---------- 06 First steps ---------- */
+[data-layout="pediatrics-06"] .cx-hero h1, .ds-site-root[data-design][data-layout="pediatrics-06"] .ds-section h2 { font-weight: 700; }
+[data-layout="pediatrics-06"] .cx-visual { width: min(100%, 25rem, 48vh); }
+[data-layout="pediatrics-06"] .cx-visual::before { content: ""; position: absolute; inset: 7% -7% 0 7%; border-radius: 99rem 99rem var(--ds-radius) var(--ds-radius); background: var(--tint); }
+[data-layout="pediatrics-06"] .cx-photo { position: relative; aspect-ratio: 5 / 6; border-radius: 99rem 99rem var(--ds-radius) var(--ds-radius); }
+[data-layout="pediatrics-06"] .cx-photo[data-stock] img { object-position: 80% 0; }
+[data-layout="pediatrics-06"] .cx-next { right: -14%; bottom: 7%; }
+.pd-walk { margin-top: clamp(1.6rem, 3vh, 2.4rem); }
+.pd-walk p { margin: 0; color: var(--ds-muted); }
+.pd-walk ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; text-align: center; }
+.pd-walk li { display: flex; flex-direction: column; align-items: center; justify-content: space-between; line-height: 1.2; font-weight: 600; }
+.pd-foot { width: calc(2.7rem + var(--i) * 0.26rem); margin-block: 1.4rem -0.4rem; overflow: visible; fill: color-mix(in srgb, var(--ds-primary) 38%, var(--ds-bg)); transform: rotate(82deg); }
+.pd-walk li:nth-child(even) .pd-foot { margin-block: -0.4rem 1.4rem; transform: rotate(98deg) scaleX(-1); }
+
+/* ---------- the teddy bear beside the services ---------- */
+.pd-teddy { display: block; width: 100%; overflow: visible; --fur: color-mix(in srgb, var(--ds-primary) 26%, var(--ds-bg)); --pale: color-mix(in srgb, var(--ds-primary) 9%, #fff); --limb: color-mix(in srgb, var(--ds-primary) 34%, var(--ds-bg)); --ink: color-mix(in srgb, var(--ds-primary) 78%, var(--ds-text)); }
+[data-layout="pediatrics-03"] .pd-teddy { --fur: #e6bf83; --limb: #d9ac6a; --pale: #fbf0d8; }
+[data-layout="pediatrics-05"] .pd-teddy { --fur: #d3ae93; --limb: #c69b7d; --pale: #f6e8dc; }
+.ds-site-root[data-design][data-layout="pediatrics-03"] #services { --ds-tone-band: #faeab0; }
+.ds-site-root[data-design][data-layout="pediatrics-05"] #services { --ds-tone-band: #d9e8f4; }
+.pd-teddy .ground { fill: color-mix(in srgb, var(--ds-primary) 9%, var(--ds-bg)); }
+.pd-teddy .fur { fill: var(--fur); }
+.pd-teddy .pale { fill: var(--pale); }
+.pd-teddy .limbs path { fill: none; stroke: var(--limb); stroke-width: 48; stroke-linecap: round; }
+.pd-teddy .on { opacity: 0; transform: translateY(8px); transition: opacity 0.8s, transform 0.8s var(--cx-ease); }
+.pd-teddy .paper { fill: #fff; stroke: var(--ink); stroke-width: 2.4; }
+.pd-teddy .solid { fill: color-mix(in srgb, var(--ds-primary) 62%, var(--ds-bg)); }
+.pd-teddy .soft { fill: #dd8f7c; opacity: 0.6; }
+.pd-teddy .line { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.pd-teddy .strong { stroke-width: 5; }
+.pd-teddy .hose { stroke: color-mix(in srgb, var(--ds-primary) 55%, var(--ds-bg)); stroke-width: 7; }
+.pd-teddy .blanket { fill: #fff; stroke: var(--ink); stroke-width: 2.4; }
+:is([data-focus="vaccine"] .on-vaccine, [data-focus="growth"] .on-growth, [data-focus="fever"] .on-fever, [data-focus="breathing"] .on-breathing, [data-focus="nutrition"] .on-nutrition, [data-focus="newborn"] .on-newborn, [data-focus="development"] .on-development, [data-focus="tummy"] .on-tummy, [data-focus="checkup"] .on-checkup, [data-focus="skin"] .on-skin, [data-focus="report"] .on-report):is(.pd-teddy *) { opacity: 1; transform: none; }
+
+@media (min-width: 900px) {
+  [data-kit="pediatrics"] .cx-hero-grid { min-height: min(76vh, 44rem); }
+  [data-layout="pediatrics-02"] .cx-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+  [data-layout="pediatrics-04"] .cx-hero-grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.1fr); }
+  [data-layout="pediatrics-05"] .cx-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); }
+  [data-layout="pediatrics-05"] .cx-hero h1 { font-size: min(clamp(2.2rem, 0.8rem + 3.2vw, 4.3rem), calc(41vw / var(--longest))); }
+  [data-layout="pediatrics-06"] .cx-hero-grid { min-height: 0; }
+}
+@media (max-width: 899px) {
+  [data-kit="pediatrics"] .cx-visual { width: min(100%, 23rem); }
+  [data-layout="pediatrics-01"] .cx-next { bottom: -1%; }
+  [data-layout="pediatrics-04"] .cx-visual { margin-bottom: 4rem; }
+  .pd-growth text { font-size: 25px; }
+  [data-layout="pediatrics-02"] .cx-visual { width: min(94%, 22rem); margin-bottom: 1.6rem; }
+  [data-layout="pediatrics-02"] .cx-next { bottom: -1.6rem; }
+  [data-layout="pediatrics-03"] .cx-visual { margin-bottom: 4.6rem; }
+  [data-layout="pediatrics-03"] .cx-next { bottom: -4.6rem; right: auto; left: 8%; }
+  [data-layout="pediatrics-05"] .cx-visual { width: min(74%, 18rem); }
+  [data-layout="pediatrics-05"] .pd-intro .cx-about { margin-top: 0; }
+  [data-layout="pediatrics-05"] .cx-hero-grid { gap: 1.2rem; }
+  [data-layout="pediatrics-06"] .cx-visual { width: min(52%, 12rem); margin-bottom: 5.5rem; }
+  [data-layout="pediatrics-06"] .cx-next { right: 50%; bottom: -4.3rem; transform: translateX(50%); }
+  /* the footprints come right under the portrait, before the name */
+  .pd-path { display: flex; flex-direction: column; }
+  .pd-path .cx-hero-grid { display: contents; }
+  .pd-path .cx-visual { order: -2; }
+  .pd-walk { order: -1; margin: 0 0 1.4rem; }
+  .pd-foot { width: calc(1.75rem + var(--i) * 0.12rem); }
+  .pd-walk li { font-size: 0.86rem; }
+  .pd-walk li span { width: min-content; min-height: 2.4em; }
+}
+
+/* ---------- motion: lines draw once, the portrait opens, one small thing keeps moving ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-kit="pediatrics"] .cx-photo { animation: cx-iris 1.2s 0.15s var(--cx-ease) backwards; }
+  .pd-child .marker { animation: pd-rise 2.2s 0.5s cubic-bezier(0.3, 0, 0.15, 1) backwards; }
+  .pd-giraffe .ear.right { transform-origin: 140px 84px; animation: pd-ear 6s 3s ease-in-out infinite; }
+  .pd-mobile .thread { stroke-dasharray: 1; animation: cx-draw 1.4s 0.2s var(--cx-ease) backwards; }
+  .pd-mobile .hang { animation: pd-sway 7s ease-in-out infinite alternate; }
+  .pd-blocks .block { animation: pd-set 0.9s var(--cx-ease) backwards; }
+  .pd-blocks .ball { animation: pd-roll 7s 2.4s ease-in-out infinite; }
+  .pd-growth .curve { stroke-dasharray: 1; animation: cx-draw 2s 0.3s var(--cx-ease) backwards; }
+  .pd-growth .dot { animation: pd-glide 7s 2s ease-in-out infinite backwards; }
+  .pd-float { animation: pd-float 7s 1.4s ease-in-out infinite; }
+  .pd-walk li { animation: pd-step 0.7s calc(0.5s + var(--i) * 0.28s) ease-out backwards; }
+  .pd-foot { animation: pd-tread 7s calc(2.6s + var(--i) * 0.7s) ease-in-out infinite; }
+}
+@keyframes pd-rise { from { transform: translateY(300px); } }
+@keyframes pd-ear { 0%, 60%, 100% { transform: none; } 80% { transform: rotate(9deg); } }
+@keyframes pd-sway { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+@keyframes pd-set { from { opacity: 0; transform: translateY(-26px); } }
+@keyframes pd-roll { 0%, 100% { transform: translateX(-16px) rotate(-34deg); } 50% { transform: translateX(16px) rotate(34deg); } }
+@keyframes pd-glide { 0% { offset-distance: 0%; opacity: 0; } 12%, 74% { opacity: 1; } 88%, 100% { offset-distance: 82%; opacity: 0; } }
+@keyframes pd-float { 50% { transform: translateY(-9px); } }
+@keyframes pd-step { from { opacity: 0; } }
+@keyframes pd-tread { 0%, 24%, 100% { opacity: 1; } 10% { opacity: 0.55; } }

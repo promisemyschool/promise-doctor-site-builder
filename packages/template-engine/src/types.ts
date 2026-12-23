@@ -9,7 +9,50 @@ export type LayoutStyle =
   | 'overlay-hero'
   | 'minimal'
   | 'bold-bands'
-  | 'signature';
+  | 'signature'
+  | CardioLayout
+  | SpecialityLayout;
+
+/** Six layouts drawn for cardiology only. */
+export const CARDIO_LAYOUTS = [
+  'cardio-rhythm',
+  'cardio-echo',
+  'cardio-listen',
+  'cardio-vessel',
+  'cardio-pressure',
+  'cardio-chambers',
+] as const;
+export type CardioLayout = (typeof CARDIO_LAYOUTS)[number];
+
+/** Specialities with six layouts of their own, named like their templates: `dental-01` to `dental-06`. */
+export const SPECIALITY_KITS = [
+  'dermatology',
+  'pediatrics',
+  'gynecology',
+  'orthopedic',
+  'medicine',
+  'general',
+  'dental',
+  'surgery',
+  'ophthalmology',
+  'psychiatry',
+  'ent',
+  'neurology',
+] as const;
+export type SpecialityKit = (typeof SPECIALITY_KITS)[number];
+export type SpecialityLayout = `${SpecialityKit}-0${1 | 2 | 3 | 4 | 5 | 6}`;
+export const SPECIALITY_LAYOUTS = SPECIALITY_KITS.flatMap((kit) =>
+  ([1, 2, 3, 4, 5, 6] as const).map((n) => `${kit}-0${n}` as SpecialityLayout),
+);
+
+/** Which speciality's drawings a layout uses. Also `data-kit` on the site root. */
+export type Kit = 'cardio' | SpecialityKit;
+export function kitOf(layoutStyle?: string | null): Kit | undefined {
+  if (layoutStyle?.startsWith('cardio-')) return 'cardio';
+  return SPECIALITY_LAYOUTS.includes(layoutStyle as SpecialityLayout)
+    ? (layoutStyle!.slice(0, -3) as SpecialityKit)
+    : undefined;
+}
 
 export type SectionType =
   | 'hero'

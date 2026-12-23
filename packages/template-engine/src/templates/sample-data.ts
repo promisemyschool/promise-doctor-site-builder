@@ -133,12 +133,12 @@ export function specialtyDefaults(specialty: string, doctorName: string) {
 
   const items = (focus[specialty] || focus.medicine).map((name) => ({
     name,
-    description: `Personalized ${name.toLowerCase()} with clear next steps.`,
+    description: `Personalized ${name.toLowerCase().replace(/\bent\b/, 'ENT')} with clear next steps.`,
   }));
 
   return {
     doctorName,
-    title: `Consultant ${specialty.charAt(0).toUpperCase() + specialty.slice(1)}`,
+    title: `Consultant ${specialty === 'ent' ? 'ENT' : specialty === 'dental' ? 'Dentist' : specialty === 'general' ? 'Family Physician' : specialty.charAt(0).toUpperCase() + specialty.slice(1)}`,
     specialtyItems: items,
     services: items.map((s) => ({
       ...s,

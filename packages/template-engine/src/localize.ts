@@ -1,8 +1,12 @@
+import { CARDIOLOGY_BN } from './templates/cardiology';
+import { PACKS } from './templates/packs';
 import { normalizeLocale, type SiteLocale } from './i18n';
 import type { SectionConfig, SiteRenderModel } from './types';
 import { resolveLocalized } from './localized-text';
 
 const PHRASES: Record<string, string> = {
+  ...CARDIOLOGY_BN,
+  ...Object.assign({}, ...Object.values(PACKS).map((pack) => pack.bn)),
   Cardiology: 'কার্ডিওলজি',
   Dermatology: 'ডার্মাটোলজি',
   Pediatrics: 'শিশু রোগ',
@@ -36,6 +40,11 @@ const PHRASES: Record<string, string> = {
   'Areas of focus': 'বিশেষায়িত ক্ষেত্র',
   Services: 'সেবাসমূহ',
   Qualifications: 'শিক্ষাগত যোগ্যতা',
+  'Educational Background & Achievements': 'শিক্ষাগত যোগ্যতা ও অর্জন',
+  'Consultant Dentist': 'কনসালট্যান্ট, দন্ত চিকিৎসা',
+  'Consultant Family Physician': 'কনসালট্যান্ট, পারিবারিক চিকিৎসক',
+  'Consultant ENT': 'কনসালট্যান্ট, নাক, কান ও গলা',
+  'Specialist training in ENT': 'নাক, কান ও গলা রোগে বিশেষায়িত প্রশিক্ষণ',
   Experience: 'অভিজ্ঞতা',
   'Hospital affiliations': 'হাসপাতাল সংযুক্তি',
   Chambers: 'চেম্বার',
