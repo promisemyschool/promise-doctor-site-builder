@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BrandMark } from './site-header';
+import { WhatsAppChat } from './whatsapp-chat';
 
 export function MarketingFooter() {
   return (
@@ -39,6 +40,7 @@ export function MarketingFooter() {
           </span>
         </div>
       </div>
+      <WhatsAppChat />
     </footer>
   );
 }
