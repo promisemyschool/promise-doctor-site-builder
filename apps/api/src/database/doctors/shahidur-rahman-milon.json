@@ -1,6 +1,6 @@
 {
   "source": "https://doctors.nexprofile.com/profile/?page=view-doctors/101437665",
-  "subdomain": "shahidur-rahman-milon",
+  "subdomain": "milon",
   "template": "medicine-01",
   "specialty": "medicine-specialist",
   "clinicName": "Dr. Md. Shahidur Rahman Milon",
@@ -29,7 +29,7 @@
     {
       "name": "Radium Diagnostic Centre",
       "hospitalName": "Radium Diagnostic Centre",
-      "address": "Soad Bhaban, Central Jame Mosque Road, Joydebpur, Gazipur",
+      "address": "Swad Bhaban, Central Jame Mosque Road, Joydebpur, Gazipur",
       "city": "Gazipur",
       "mapsUrl": "Radium Diagnostic Centre, Joydebpur, Gazipur",
       "phone": "+8801886452240",
@@ -83,7 +83,7 @@
       "photoUrl": "{{photo}}",
       "yearsExperience": 17,
       "languages": [],
-      "highlights": []
+      "highlights": ["500,000 patients served"]
     },
     "services": {
       "title": { "en": "Skills and expertise", "bn": "দক্ষতা ও সেবা" },
@@ -137,7 +137,7 @@
         { "degree": "BCS (Health)", "institution": "", "year": "" },
         { "degree": "DBS&T", "institution": "", "year": "" }
       ],
-      "achievements": ["Fellowship in Internal Medicine, Bangladesh"]
+      "achievements": ["Fellowship in Internal Medicine, Bangladesh (2011–2016)"]
     },
     "experience": {
       "title": { "en": "Experience", "bn": "অভিজ্ঞতা" },

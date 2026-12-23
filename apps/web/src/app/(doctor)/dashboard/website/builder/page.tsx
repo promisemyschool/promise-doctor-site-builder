@@ -1228,6 +1228,7 @@ export default function WebsiteBuilderPage() {
                 <option value="overlay-hero">Overlay (full-width image)</option>
                 <option value="minimal">Minimal</option>
                 <option value="bold-bands">Bold bands</option>
+                <option value="signature">Signature (week dial)</option>
               </select>
             </div>
             <div>

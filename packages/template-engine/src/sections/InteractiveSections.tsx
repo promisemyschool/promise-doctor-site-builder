@@ -6,6 +6,7 @@ import { normalizeLocale, pickText, ui, type SiteLocale } from '../i18n';
 import { isSafeEmbedUrl } from '../localize';
 import { formatPostDate } from '../display';
 import { SectionHeading, SectionShell } from './shared';
+import { dayLabel, localDigits, upcomingVisits, type ChamberHours, type Visit } from '../visits';
 import {
   CaptchaWidget,
   ConsentCheckbox,
@@ -14,7 +15,14 @@ import {
   turnstileSiteKey,
 } from '../security';
 
-export type BookingChamber = { id: string; name: string; openDays?: number[]; fee?: string | null };
+export type BookingChamber = {
+  id: string;
+  name: string;
+  openDays?: number[];
+  fee?: string | null;
+  hours?: ChamberHours[];
+  closedDates?: string[];
+};
 
 type SlotState = 'idle' | 'loading' | 'ready' | 'closed' | 'full' | 'past' | 'error';
 
@@ -29,12 +37,15 @@ export function AppointmentBookingSection({
   apiUrl,
   chambers = [],
   locale,
+  suggestDates = false,
 }: {
   data: unknown;
   websiteId?: string;
   apiUrl?: string;
   chambers?: BookingChamber[];
   locale?: SiteLocale | string | null;
+  /** Offer the chamber's next open days as one-tap dates. */
+  suggestDates?: boolean;
 }) {
   const d = appointmentBookingSchema.parse(data ?? {});
   const copy = ui(normalizeLocale(locale));
@@ -152,6 +163,13 @@ export function AppointmentBookingSection({
   }
 
   const chamber = chambers.find((c) => c.id === chamberId);
+  const [visits, setVisits] = useState<Visit[]>([]);
+  useEffect(() => {
+    // After mount only, because it depends on today's date.
+    if (!suggestDates || !chamber) return;
+    const days = upcomingVisits([chamber], Date.now(), 8);
+    setVisits(days.filter((v, i) => days.findIndex((o) => o.date === v.date) === i).slice(0, 4));
+  }, [suggestDates, chamber]);
   const openDays = chamber?.openDays ?? [];
   const week = [6, 0, 1, 2, 3, 4, 5]; // Bangladesh week starts on Saturday
   const openDaysText = openDays.length
@@ -179,6 +197,19 @@ export function AppointmentBookingSection({
         onSubmit={onSubmit}
         className="ds-form ds-book-form"
       >
+        {visits.length ? (
+          <div className="ds-dates" role="group" aria-label={copy.openDays}>
+            {visits.map((v) => (
+              <button key={v.date} type="button" aria-pressed={date === v.date} onClick={() => setDate(v.date)}>
+                <small>{dayLabel(v.day, v.inDays, normalizeLocale(locale))}</small>
+                <b>{localDigits(Number(v.date.slice(8)), normalizeLocale(locale))}</b>
+                <small>
+                  {new Date(`${v.date}T06:00:00Z`).toLocaleDateString(normalizeLocale(locale) === 'bn' ? 'bn-BD' : 'en-GB', { month: 'short', timeZone: 'Asia/Dhaka' })}
+                </small>
+              </button>
+            ))}
+          </div>
+        ) : null}
         {chambers.length > 0 ? (
           <label className="ds-field ds-field-wide">
             <span className="ds-field-label">{pickText(d.chamberLabel, copy.chamber)}</span>

@@ -18,6 +18,7 @@ const HERO_TO_LAYOUT: Record<string, LayoutStyle> = {
   'overlay-hero': 'overlay-hero',
   minimal: 'minimal',
   'bold-bands': 'bold-bands',
+  signature: 'signature',
 };
 
 const LAYOUT_STYLES = new Set<LayoutStyle>([
@@ -27,6 +28,7 @@ const LAYOUT_STYLES = new Set<LayoutStyle>([
   'overlay-hero',
   'minimal',
   'bold-bands',
+  'signature',
 ]);
 
 export function isLayoutStyle(value: unknown): value is LayoutStyle {

@@ -1,5 +1,6 @@
 import './site.css';
 import './modern.css';
+import './signature.css';
 import type {
   LinkComponent,
   PageConfig,

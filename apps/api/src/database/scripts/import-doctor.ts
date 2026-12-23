@@ -3,6 +3,9 @@
  *
  *   pnpm --filter @doctorsite/api import-doctor <name>             # create an unpublished draft
  *   pnpm --filter @doctorsite/api import-doctor <name> --publish   # create if needed, then publish
+ *   pnpm --filter @doctorsite/api import-doctor <name> --update    # replace the site's text and photo, keep its status
+ *
+ * --update overwrites edits made to the profile, chambers and sections in the dashboard.
  *
  * Only runs against a database on this same machine, so a .env pointing at a
  * remote server cannot be written to by accident. On the server, run it there.
@@ -304,6 +307,62 @@ async function createDraft(manager: EntityManager, input: DoctorFile, photo: Pho
   return website;
 }
 
+/** Replaces profile, chamber details, section content and photo. Account, schedules and bookings stay. */
+async function updateSite(manager: EntityManager, input: DoctorFile, photo: Photo, website: Website, photoFile: string) {
+  const photoUrl = `${apiUrl()}/v1/media/sites/${website.id}/${photoFile}`;
+  const sections = withPhoto(input.sections, photoUrl) as Record<string, Json>;
+  const { fullName, ...profile } = input.doctor;
+  const doctor = await manager.findOneByOrFail(Doctor, { id: website.doctorId });
+  await manager.save(Object.assign(doctor, profile, { photoUrl }));
+
+  for (const { days: _days, openTime: _open, closeTime: _close, ...chamber } of input.chambers) {
+    const found = await manager.findOneBy(Chamber, { doctorId: doctor.id, name: chamber.name });
+    if (!found) throw new Error(`Chamber "${chamber.name}" is not on the site; add it in the dashboard.`);
+    await manager.save(Object.assign(found, chamber));
+  }
+
+  const rows = await manager.find(WebsiteSection, { where: { websiteId: website.id }, order: { sortOrder: 'ASC' } });
+  const missing = Object.keys(sections).filter((type) => !rows.some((row) => row.type === type));
+  if (missing.length) throw new Error(`Sections not on the site: ${missing.join(', ')}`);
+  for (const row of rows) {
+    const data = sections[row.type];
+    if (!data) continue;
+    const check = validateSectionData(row.type, data);
+    if (!check.ok) throw new Error(`${row.type}: ${check.errors.join('; ')}`);
+    row.data = data;
+    row.enabled = true;
+  }
+  await manager.save(rows);
+  website.draftConfig = {
+    ...website.draftConfig,
+    sections: rows.map(({ type, sectionKey, enabled, sortOrder, data }) => ({ type, sectionKey, enabled, sortOrder, data })),
+  };
+  await manager.save(website);
+  await manager.save(
+    manager.create(MediaAsset, {
+      tenantId: website.tenantId,
+      websiteId: website.id,
+      url: photoUrl,
+      key: `sites/${website.id}/${photoFile}`,
+      mimeType: photo.mime,
+      size: photo.data.length,
+      alt: fullName,
+      createdByUserId: doctor.userId,
+    }),
+  );
+  await manager.save(
+    manager.create(AuditLog, {
+      actorUserId: null,
+      tenantId: website.tenantId,
+      action: 'doctor.import_update',
+      resource: 'doctor',
+      resourceId: doctor.id,
+      metadata: { source: input.source },
+      ip: null,
+    }),
+  );
+}
+
 /** Mirrors WebsitesService.publish. The domain row is what gets the subdomain its certificate. */
 async function publish(manager: EntityManager, website: Website) {
   const where = { websiteId: website.id };
@@ -350,8 +409,8 @@ async function publish(manager: EntityManager, website: Website) {
 
 async function main() {
   const [name, ...flags] = process.argv.slice(2);
-  if (!name || !/^[a-z0-9-]+$/.test(name) || flags.some((f) => f !== '--publish')) {
-    throw new Error('Usage: import-doctor <name> [--publish]');
+  if (!name || !/^[a-z0-9-]+$/.test(name) || flags.length > 1 || flags.some((f) => f !== '--publish' && f !== '--update')) {
+    throw new Error('Usage: import-doctor <name> [--publish | --update]');
   }
   // Development query logs would print every row, including the password hash.
   AppDataSource.logger = new SimpleConsoleLogger(false);
@@ -361,10 +420,19 @@ async function main() {
 
   await AppDataSource.initialize();
   let newDir: string | null = null;
+  let newFile: string | null = null;
   try {
     const message = await AppDataSource.transaction(async (manager) => {
       let website = await manager.findOneBy(Website, { subdomain: input.subdomain });
       const existed = Boolean(website);
+      if (flags.includes('--update')) {
+        if (!website) throw new Error(`${input.subdomain} does not exist yet.`);
+        const file = `${randomUUID()}.${photo.ext}`;
+        await updateSite(manager, input, photo, website, file);
+        newFile = join(storePhoto(website.id, file, photo.data), file);
+        if (website.status === WebsiteStatus.PUBLISHED) await publish(manager, website);
+        return `Updated ${input.subdomain} (${website.status}). The public site can take 5 minutes to change.`;
+      }
       if (!website) {
         const id = randomUUID();
         const file = `${randomUUID()}.${photo.ext}`;
@@ -381,6 +449,7 @@ async function main() {
     });
     console.log(message);
   } catch (err) {
+    if (newFile) rmSync(newFile, { force: true });
     if (newDir) rmSync(newDir, { recursive: true, force: true });
     throw err;
   } finally {

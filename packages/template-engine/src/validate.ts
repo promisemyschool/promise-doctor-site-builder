@@ -265,7 +265,7 @@ const THEME_COLOR_KEYS = [
   'textColor',
   'mutedTextColor',
 ];
-const LAYOUTS = ['split-hero', 'centered-hero', 'editorial', 'overlay-hero', 'minimal', 'bold-bands'];
+const LAYOUTS = ['split-hero', 'centered-hero', 'editorial', 'overlay-hero', 'minimal', 'bold-bands', 'signature'];
 
 export function validateTheme(theme: unknown): ValidationResult {
   const c = new Collector('theme.');

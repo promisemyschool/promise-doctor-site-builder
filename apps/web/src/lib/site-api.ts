@@ -100,6 +100,7 @@ export type PublicSiteResolve = {
     city?: string;
     consultationFee?: string | null;
     mapsUrl?: string | null;
+    closedDates?: string[] | null;
     schedules?: Array<{
       dayOfWeek: number;
       openTime: string;
@@ -487,6 +488,10 @@ export function toSiteRenderModel(
       openDays: (c.schedules || [])
         .filter((s) => !s.isClosed)
         .map((s) => s.dayOfWeek),
+      hours: (c.schedules || [])
+        .filter((s) => !s.isClosed)
+        .map((s) => ({ day: s.dayOfWeek, open: s.openTime.slice(0, 5), close: s.closeTime.slice(0, 5) })),
+      closedDates: c.closedDates || [],
     })),
   };
 }

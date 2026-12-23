@@ -1,5 +1,6 @@
 import type { ComponentType, CSSProperties, ReactNode } from 'react';
 import type { LocalizedText } from './localized-text';
+import type { ChamberHours } from './visits';
 
 export type LayoutStyle =
   | 'split-hero'
@@ -7,7 +8,8 @@ export type LayoutStyle =
   | 'editorial'
   | 'overlay-hero'
   | 'minimal'
-  | 'bold-bands';
+  | 'bold-bands'
+  | 'signature';
 
 export type SectionType =
   | 'hero'
@@ -154,7 +156,14 @@ export interface SiteRenderModel {
   };
   isPreview?: boolean;
   apiUrl?: string;
-  chambers?: Array<{ id: string; name: string; openDays?: number[]; fee?: string | null }>;
+  chambers?: Array<{
+    id: string;
+    name: string;
+    openDays?: number[];
+    fee?: string | null;
+    hours?: ChamberHours[];
+    closedDates?: string[];
+  }>;
   blogPost?: {
     title: string;
     content: string;

@@ -491,6 +491,11 @@ export const LAYOUT_DEFAULTS: Record<
     heroDisplay: 'portrait',
     reveal: { style: 'fade-up', duration: 'fast', stagger: true, once: true, easing: 'ease-out' },
   },
+  // Its sections bring their own motion, so the shared reveal stays off.
+  signature: {
+    heroDisplay: 'portrait',
+    reveal: { style: 'none', duration: 'normal', stagger: false, once: true, easing: 'ease-out' },
+  },
 };
 
 const layoutFonts: Record<
@@ -520,6 +525,10 @@ const layoutFonts: Record<
   'bold-bands': {
     heading: FONT_OPTIONS.find((f) => f.id === 'ibm-plex')!.stack,
     body: FONT_OPTIONS.find((f) => f.id === 'ibm-plex')!.stack,
+  },
+  signature: {
+    heading: FONT_OPTIONS.find((f) => f.id === 'fraunces')!.stack,
+    body: FONT_OPTIONS.find((f) => f.id === 'dm-sans')!.stack,
   },
 };
 
@@ -923,14 +932,30 @@ function buildSections(
   ];
 }
 
+/** Templates moved off their numbered layout onto the Signature design. */
+const SIGNATURE_TEMPLATES = new Set(['medicine-01']);
+const signaturePalette = {
+  primaryColor: '#0f766e',
+  secondaryColor: '#0b2420',
+  accentColor: '#e2603f',
+  backgroundColor: '#f6f3ec',
+  surfaceColor: '#fffdf8',
+  textColor: '#0d2623',
+  mutedTextColor: '#566d68',
+  borderRadius: '18px',
+};
+
 function createTemplate(
   specialty: SpecialtyKey,
   variant: number,
 ): TemplateDefinition {
   const slug = `${specialty}-0${variant}`;
   const meta = specialtyMeta[specialty];
-  const palette = themes[specialty][(variant - 1) % themes[specialty].length];
-  const layoutStyle = layouts[variant - 1] || 'split-hero';
+  const signature = SIGNATURE_TEMPLATES.has(slug);
+  const palette = signature
+    ? signaturePalette
+    : themes[specialty][(variant - 1) % themes[specialty].length];
+  const layoutStyle = signature ? 'signature' : layouts[variant - 1] || 'split-hero';
   const fonts = layoutFonts[layoutStyle];
 
   const names = [
@@ -954,9 +979,11 @@ function createTemplate(
   return {
     id: slug,
     slug,
-    name: names[variant - 1],
+    name: signature ? `${meta.label} Signature` : names[variant - 1],
     specialty,
-    description: descriptions[variant - 1],
+    description: signature
+      ? 'Portrait set inside a live week dial, procedures through a scope lens, and a printed serial slip.'
+      : descriptions[variant - 1],
     layoutStyle,
     previewImage: templatePreviewImage(slug),
     theme: {
