@@ -134,7 +134,9 @@
 .sig-path h3 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem); font-weight: 400; line-height: 1.15; }
 
 /* chamber: the serial slip, fed out of a slot */
-.ds-site-root[data-design][data-layout="signature"] #chambers .ds-slider-head .ds-heading { margin-bottom: 0; }
+/* On phones the slider head is laid out as separate rows, so the heading keeps its own gap. */
+.ds-site-root[data-design][data-layout="signature"] #chambers .ds-slider-head .ds-heading { margin-bottom: 1.75rem; }
+@media (min-width: 701px) { .ds-site-root[data-design][data-layout="signature"] #chambers .ds-slider-head .ds-heading { margin-bottom: 0; } }
 .ds-site-root[data-layout="signature"] .ds-slider[data-kind="chambers"] .ds-slider-track { --show: 1; --peek: 10%; }
 .ds-site-root[data-layout="signature"] .ds-slider[data-kind="chambers"] .ds-slide:only-child { flex-basis: 100%; max-width: none; }
 .sig-chamber { display: grid; gap: 1.5rem; align-items: stretch; }
