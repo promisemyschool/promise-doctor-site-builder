@@ -1,9 +1,16 @@
 import type { SectionConfig } from './types';
+import { normalizeSectionType } from './section-type';
 import { getTemplate, templates } from './templates/registry';
 
+/**
+ * Fills in section types a site has never stored. `hiddenTypes` are types the
+ * doctor switched off: they are absent from the public payload on purpose, so
+ * their demo content must not come back.
+ */
 export function ensureTemplateSections(
   sections: SectionConfig[],
   templateSlugOrId?: string | null,
+  hiddenTypes: readonly string[] = [],
 ): SectionConfig[] {
   const template =
     (templateSlugOrId ? getTemplate(templateSlugOrId) : undefined) || templates[0];
@@ -36,6 +43,10 @@ export function ensureTemplateSections(
   });
 
   const present = new Set(next.map((section) => section.type));
+  for (const type of hiddenTypes) {
+    const known = normalizeSectionType(type);
+    if (known) present.add(known);
+  }
   let order = next.reduce((max, section) => Math.max(max, section.order), -1);
   for (const fallback of defaults) {
     if (present.has(fallback.type)) continue;

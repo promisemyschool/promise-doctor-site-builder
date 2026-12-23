@@ -25,7 +25,8 @@
     "migration:revert": "TS_NODE_PROJECT=tsconfig.typeorm.json ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:revert -d src/database/data-source.ts",
     "seed": "TS_NODE_PROJECT=tsconfig.typeorm.json ts-node -r tsconfig-paths/register src/database/seeds/run-seed.ts",
     "typecheck": "tsc -p tsconfig.build.json --noEmit",
-    "set-password": "TS_NODE_PROJECT=tsconfig.typeorm.json ts-node -r tsconfig-paths/register src/database/scripts/set-password.ts"
+    "set-password": "TS_NODE_PROJECT=tsconfig.typeorm.json ts-node -r tsconfig-paths/register src/database/scripts/set-password.ts",
+    "import-doctor": "TS_NODE_PROJECT=tsconfig.json ts-node -r tsconfig-paths/register src/database/scripts/import-doctor.ts"
   },
   "dependencies": {
     "@doctorsite/template-engine": "workspace:*",

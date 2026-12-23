@@ -1,0 +1,219 @@
+{
+  "source": "https://doctors.nexprofile.com/profile/?page=view-doctors/101437665",
+  "subdomain": "shahidur-rahman-milon",
+  "template": "medicine-01",
+  "specialty": "medicine-specialist",
+  "clinicName": "Dr. Md. Shahidur Rahman Milon",
+  "doctor": {
+    "fullName": "Dr. Md. Shahidur Rahman Milon",
+    "professionalTitle": "Assistant Professor (Medicine)",
+    "bmdcNumber": null,
+    "yearsExperience": 17,
+    "biography": "Dr. Md. Shahidur Rahman Milon is a medicine specialist and Assistant Professor (Medicine) at Shaheed Tajuddin Ahmad Medical College, Gazipur. He previously worked as Registrar at the National Gastroliver Institute and Hospital, Mohakhali, Dhaka. He sees patients at Radium Diagnostic Centre, Joydebpur, Gazipur.",
+    "qualifications": [
+      { "degree": "FCPS (Medicine)", "institution": "Bangladesh College of Physicians and Surgeons", "year": "2021" },
+      { "degree": "MBBS", "institution": "", "year": "" },
+      { "degree": "BCS (Health)", "institution": "", "year": "" },
+      { "degree": "DBS&T", "institution": "", "year": "" }
+    ],
+    "languages": [],
+    "hospitalAffiliations": [
+      {
+        "name": "Shaheed Tajuddin Ahmad Medical College",
+        "role": "Assistant Professor (Medicine)",
+        "location": "Gazipur"
+      }
+    ]
+  },
+  "chambers": [
+    {
+      "name": "Radium Diagnostic Centre",
+      "hospitalName": "Radium Diagnostic Centre",
+      "address": "Soad Bhaban, Central Jame Mosque Road, Joydebpur, Gazipur",
+      "city": "Gazipur",
+      "mapsUrl": "Radium Diagnostic Centre, Joydebpur, Gazipur",
+      "phone": "+8801886452240",
+      "days": [6, 0, 2, 4],
+      "openTime": "17:00:00",
+      "closeTime": "21:00:00"
+    }
+  ],
+  "seo": {
+    "home": {
+      "title": "Dr. Md. Shahidur Rahman Milon | Medicine Specialist in Gazipur",
+      "description": "Assistant Professor (Medicine), MBBS, BCS (Health), FCPS (Medicine). Chamber at Radium Diagnostic Centre, Joydebpur, Gazipur. Call 01886452240 for a serial."
+    },
+    "about": { "title": "About Dr. Md. Shahidur Rahman Milon" },
+    "services": { "title": "Skills and expertise · Dr. Md. Shahidur Rahman Milon" },
+    "education": { "title": "Education · Dr. Md. Shahidur Rahman Milon" },
+    "contact": { "title": "Chamber · Dr. Md. Shahidur Rahman Milon" }
+  },
+  "sections": {
+    "hero": {
+      "display": "portrait",
+      "eyebrow": { "en": "Medicine Specialist", "bn": "মেডিসিন বিশেষজ্ঞ" },
+      "headline": "Dr. Md. Shahidur Rahman Milon",
+      "subheadline": {
+        "en": "Medicine specialist with 17 years of experience, seeing patients in Joydebpur, Gazipur.",
+        "bn": "১৭ বছরের অভিজ্ঞ মেডিসিন বিশেষজ্ঞ। রোগী দেখেন জয়দেবপুর, গাজীপুরে।"
+      },
+      "qualifications": "MBBS, BCS (Health), FCPS (Medicine), DBS&T",
+      "designation": { "en": "Assistant Professor (Medicine)", "bn": "সহকারী অধ্যাপক (মেডিসিন)" },
+      "institution": {
+        "en": "Shaheed Tajuddin Ahmad Medical College, Gazipur",
+        "bn": "শহীদ তাজউদ্দীন আহমদ মেডিকেল কলেজ, গাজীপুর"
+      },
+      "chamberName": { "en": "Radium Diagnostic Centre", "bn": "রেডিয়াম ডায়াগনস্টিক সেন্টার" },
+      "chamberHours": "Sat, Sun, Tue, Thu · 5:00–9:00 PM",
+      "phone": "+880 1886-452240",
+      "primaryCtaLabel": { "en": "Request appointment", "bn": "অ্যাপয়েন্টমেন্ট নিন" },
+      "primaryCtaHref": "#appointment",
+      "secondaryCtaLabel": { "en": "About the doctor", "bn": "চিকিৎসক সম্পর্কে" },
+      "secondaryCtaHref": "/about",
+      "imageUrl": "{{photo}}",
+      "imageAlt": "Dr. Md. Shahidur Rahman Milon"
+    },
+    "doctor-profile": {
+      "name": "Dr. Md. Shahidur Rahman Milon",
+      "title": { "en": "Assistant Professor (Medicine)", "bn": "সহকারী অধ্যাপক (মেডিসিন)" },
+      "bio": {
+        "en": "Dr. Md. Shahidur Rahman Milon is a medicine specialist and Assistant Professor (Medicine) at Shaheed Tajuddin Ahmad Medical College, Gazipur. He previously worked as Registrar at the National Gastroliver Institute and Hospital, Mohakhali, Dhaka. He sees patients at Radium Diagnostic Centre, Joydebpur, Gazipur.",
+        "bn": "তিনি একজন মেডিসিন বিশেষজ্ঞ এবং গাজীপুরের শহীদ তাজউদ্দীন আহমদ মেডিকেল কলেজের সহকারী অধ্যাপক (মেডিসিন)। এর আগে ঢাকার মহাখালীতে ন্যাশনাল গ্যাস্ট্রোলিভার ইনস্টিটিউট ও হাসপাতালে রেজিস্ট্রার ছিলেন। তিনি গাজীপুরের জয়দেবপুরে রেডিয়াম ডায়াগনস্টিক সেন্টারে রোগী দেখেন।"
+      },
+      "photoUrl": "{{photo}}",
+      "yearsExperience": 17,
+      "languages": [],
+      "highlights": []
+    },
+    "services": {
+      "title": { "en": "Skills and expertise", "bn": "দক্ষতা ও সেবা" },
+      "items": [
+        {
+          "name": { "en": "Endoscopy", "bn": "এন্ডোস্কোপি" },
+          "description": {
+            "en": "A camera examination of the food pipe, stomach and upper bowel.",
+            "bn": "ক্যামেরার সাহায্যে খাদ্যনালি, পাকস্থলী ও ক্ষুদ্রান্ত্রের শুরুর অংশ পরীক্ষা।"
+          }
+        },
+        {
+          "name": { "en": "Colonoscopy", "bn": "কোলনোস্কোপি" },
+          "description": {
+            "en": "A camera examination of the large bowel.",
+            "bn": "ক্যামেরার সাহায্যে বৃহদন্ত্র পরীক্ষা।"
+          }
+        },
+        {
+          "name": { "en": "Endoscopic variceal ligation (EVL)", "bn": "এন্ডোস্কোপিক ভ্যারিসিয়াল লাইগেশন (ইভিএল)" },
+          "description": {
+            "en": "Banding of swollen veins in the food pipe, done through an endoscope.",
+            "bn": "এন্ডোস্কোপের মাধ্যমে খাদ্যনালির ফুলে যাওয়া শিরায় ব্যান্ড পরানো।"
+          }
+        },
+        {
+          "name": { "en": "Polypectomy", "bn": "পলিপেকটমি" },
+          "description": {
+            "en": "Removal of polyps, small growths on the lining of the bowel or stomach.",
+            "bn": "অন্ত্র বা পাকস্থলীর ভেতরের দেয়ালের পলিপ অপসারণ।"
+          }
+        },
+        {
+          "name": { "en": "Ascitic fluid aspiration", "bn": "অ্যাসাইটিক ফ্লুইড অ্যাসপিরেশন" },
+          "description": {
+            "en": "Drawing off fluid that has collected in the abdomen, for testing or relief.",
+            "bn": "পরীক্ষা বা উপশমের জন্য পেটে জমা পানি বের করা।"
+          }
+        }
+      ]
+    },
+    "qualifications": {
+      "title": { "en": "Education and training", "bn": "শিক্ষা ও প্রশিক্ষণ" },
+      "items": [
+        {
+          "degree": "FCPS (Medicine)",
+          "institution": { "en": "Bangladesh College of Physicians and Surgeons", "bn": "বাংলাদেশ কলেজ অব ফিজিশিয়ানস অ্যান্ড সার্জনস" },
+          "year": "2021"
+        },
+        { "degree": "MBBS", "institution": "", "year": "" },
+        { "degree": "BCS (Health)", "institution": "", "year": "" },
+        { "degree": "DBS&T", "institution": "", "year": "" }
+      ],
+      "achievements": ["Fellowship in Internal Medicine, Bangladesh"]
+    },
+    "experience": {
+      "title": { "en": "Experience", "bn": "অভিজ্ঞতা" },
+      "items": [
+        {
+          "role": { "en": "Assistant Professor (Medicine)", "bn": "সহকারী অধ্যাপক (মেডিসিন)" },
+          "organization": {
+            "en": "Shaheed Tajuddin Ahmad Medical College, Gazipur",
+            "bn": "শহীদ তাজউদ্দীন আহমদ মেডিকেল কলেজ, গাজীপুর"
+          },
+          "period": { "en": "Current", "bn": "বর্তমান" },
+          "description": ""
+        },
+        {
+          "role": { "en": "Registrar", "bn": "রেজিস্ট্রার" },
+          "organization": {
+            "en": "National Gastroliver Institute and Hospital, Mohakhali, Dhaka",
+            "bn": "ন্যাশনাল গ্যাস্ট্রোলিভার ইনস্টিটিউট ও হাসপাতাল, মহাখালী, ঢাকা"
+          },
+          "period": { "en": "Nov 2019 – Aug 2026", "bn": "নভেম্বর ২০১৯ – আগস্ট ২০২৬" },
+          "description": ""
+        }
+      ]
+    },
+    "hospital-affiliations": {
+      "title": { "en": "Hospital", "bn": "হাসপাতাল" },
+      "items": [
+        {
+          "name": { "en": "Shaheed Tajuddin Ahmad Medical College", "bn": "শহীদ তাজউদ্দীন আহমদ মেডিকেল কলেজ" },
+          "role": {
+            "en": "Assistant Professor (Medicine) · Saturday to Thursday, 8:00 AM–2:30 PM",
+            "bn": "সহকারী অধ্যাপক (মেডিসিন) · শনিবার থেকে বৃহস্পতিবার, সকাল ৮:০০–দুপুর ২:৩০"
+          },
+          "location": { "en": "Gazipur", "bn": "গাজীপুর" }
+        }
+      ]
+    },
+    "chambers": { "title": { "en": "Chamber", "bn": "চেম্বার" }, "items": [] },
+    "appointment-booking": {
+      "title": { "en": "Book an appointment", "bn": "অ্যাপয়েন্টমেন্ট নিন" },
+      "description": {
+        "en": "Share your preferred time and the chamber will confirm availability.",
+        "bn": "পছন্দের সময় জানান, চেম্বার নিশ্চিত করবে।"
+      },
+      "submitLabel": { "en": "Request appointment", "bn": "অ্যাপয়েন্টমেন্ট নিন" },
+      "successMessage": {
+        "en": "Thank you. The chamber will contact you to confirm.",
+        "bn": "ধন্যবাদ। নিশ্চিত করতে চেম্বার আপনার সঙ্গে যোগাযোগ করবে।"
+      }
+    },
+    "faq": {
+      "title": { "en": "Frequently asked questions", "bn": "সাধারণ জিজ্ঞাসা" },
+      "items": [
+        {
+          "question": { "en": "How do I get a serial?", "bn": "সিরিয়াল কীভাবে নেব?" },
+          "answer": {
+            "en": "Call 01886452240 or 01708527419, or use the appointment form on this site.",
+            "bn": "০১৮৮৬৪৫২২৪০ বা ০১৭০৮৫২৭৪১৯ নম্বরে কল করুন, অথবা এই সাইটের অ্যাপয়েন্টমেন্ট ফর্ম ব্যবহার করুন।"
+          }
+        },
+        {
+          "question": { "en": "When is the chamber open?", "bn": "চেম্বার কখন খোলা থাকে?" },
+          "answer": {
+            "en": "Saturday, Sunday, Tuesday and Thursday, 5 PM to 9 PM, at Radium Diagnostic Centre, Joydebpur, Gazipur.",
+            "bn": "শনিবার, রবিবার, মঙ্গলবার ও বৃহস্পতিবার, বিকেল ৫টা থেকে রাত ৯টা। ঠিকানা: রেডিয়াম ডায়াগনস্টিক সেন্টার, জয়দেবপুর, গাজীপুর।"
+          }
+        },
+        {
+          "question": { "en": "What should I bring to my visit?", "bn": "ভিজিটে কী নিয়ে আসব?" },
+          "answer": {
+            "en": "Previous prescriptions, recent test reports and a list of the medicines you take now.",
+            "bn": "আগের প্রেসক্রিপশন, সাম্প্রতিক পরীক্ষার রিপোর্ট এবং বর্তমানে যে ওষুধ খাচ্ছেন তার তালিকা।"
+          }
+        }
+      ]
+    },
+    "contact": { "title": { "en": "Contact", "bn": "যোগাযোগ" }, "phone": "", "email": "", "address": "", "hours": "", "mapEmbedUrl": "" }
+  }
+}

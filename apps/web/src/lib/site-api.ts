@@ -86,6 +86,8 @@ export type PublicSiteResolve = {
   } | null;
   theme?: ThemeConfig;
   sections?: unknown[];
+  /** Section types the doctor switched off. */
+  hiddenSectionTypes?: string[];
   pages?: unknown[];
   navigation?: Array<{ label: string; href: string }>;
   services?: Array<{ title?: string; description?: string; price?: string }>;
@@ -391,6 +393,7 @@ export function toSiteRenderModel(
   sections = ensureTemplateSections(
     sections,
     website.template?.slug || website.templateId || template?.slug,
+    resolved.hiddenSectionTypes,
   );
 
   sections = hydrateSections(sections, resolved);

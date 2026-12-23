@@ -194,7 +194,7 @@ export class PublicService {
     const [
       doctor,
       pages,
-      sections,
+      allSections,
       navigation,
       settings,
       services,
@@ -211,7 +211,7 @@ export class PublicService {
         order: { navOrder: 'ASC' },
       }),
       this.sectionsRepo.find({
-        where: { websiteId, enabled: true },
+        where: { websiteId },
         order: { sortOrder: 'ASC' },
       }),
       this.navRepo.find({
@@ -242,6 +242,13 @@ export class PublicService {
         take: 5,
       }),
     ]);
+
+    // The site fills in types it has never seen, so tell it which are switched off.
+    const sections = allSections.filter((section) => section.enabled);
+    const shownTypes = new Set(sections.map((section) => section.type));
+    const hiddenSectionTypes = [
+      ...new Set(allSections.map((section) => section.type)),
+    ].filter((type) => !shownTypes.has(type));
 
     const measurementId = await this.analytics.measurementIdForWebsite(
       website.id,
@@ -290,6 +297,7 @@ export class PublicService {
         : null,
       pages,
       sections,
+      hiddenSectionTypes,
       navigation,
       settings: settings
         ? {
