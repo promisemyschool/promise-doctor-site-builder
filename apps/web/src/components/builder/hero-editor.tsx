@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ImagePicker } from './image-picker';
 import { heroSchema, resolveHeroDisplay, resolveHeroSlides } from '@doctorsite/template-engine';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -85,32 +86,10 @@ function ImageField({
   onUpload: (file: File) => Promise<string>;
   onChange: (url: string) => void;
 }) {
-  const [warn, setWarn] = useState('');
   return (
     <div className="space-y-2">
       <Label className="block text-xs">{label}</Label>
-      {value ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={value} alt="" className="h-20 w-full rounded-lg object-cover" />
-      ) : null}
-      <Input
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif"
-        disabled={uploading}
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          e.currentTarget.value = '';
-          if (!file) return;
-          setWarn(file.size > 500 * 1024 ? 'This image is over 500 KB and may slow the page. Consider a smaller file.' : '');
-          onChange(await onUpload(file));
-        }}
-      />
-      {warn ? <p className="text-xs text-amber-600">{warn}</p> : null}
-      {value ? (
-        <Button type="button" variant="outline" size="sm" onClick={() => onChange('')}>
-          Remove image
-        </Button>
-      ) : null}
+      <ImagePicker value={value} onChange={onChange} />
     </div>
   );
 }

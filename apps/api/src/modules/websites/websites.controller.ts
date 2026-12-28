@@ -23,6 +23,7 @@ import {
   CreatePageDto,
   CreateWebsiteDto,
   SetPrimaryDomainDto,
+  SaveDraftDto,
   UpdatePageDto,
   UpdateSectionsDto,
   UpdateSettingsDto,
@@ -36,6 +37,16 @@ import {
 @ApiBearerAuth()
 export class WebsitesController {
   constructor(private readonly websitesService: WebsitesService) {}
+
+  @Patch('websites/:id/draft')
+  @Roles('DOCTOR_OWNER')
+  saveDraft(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SaveDraftDto,
+  ) {
+    return this.websitesService.saveDraft(user, id, dto);
+  }
 
   @Get('websites')
   @Roles('DOCTOR_OWNER', 'DOCTOR_STAFF')

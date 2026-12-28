@@ -25,6 +25,7 @@ import { WebsiteSection } from './entities/website-section.entity';
 import { WebsiteNavigation } from './entities/website-navigation.entity';
 import { WebsiteRevision } from './entities/website-revision.entity';
 import { WebsiteSettings } from './entities/website-settings.entity';
+import { Chamber } from '../chambers/entities/chamber.entity';
 import { Template } from '../templates/entities/template.entity';
 import { decryptSecret, encryptSecret } from '../../common/crypto/secret-box';
 import {
@@ -38,6 +39,7 @@ import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { QUEUE_DOMAIN_VERIFY } from '../queues/queues.constants';
 import type { DomainVerifyJobPayload } from '../queues/domain-verify.processor';
 import {
+  SaveDraftDto,
   ApplyTemplateDto,
   CreateDomainDto,
   CreatePageDto,
@@ -518,6 +520,81 @@ export class WebsitesService {
     return { theme: website.theme };
   }
 
+  async saveDraft(user: AuthUser, id: string, dto: SaveDraftDto) {
+    await this.getOwnedWebsite(id, user);
+    this.assertValid(validateTheme(dto.theme), 'Invalid theme');
+
+    await this.dataSource.transaction(async (manager) => {
+      const website = await manager.findOne(Website, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!website) throw new NotFoundException('Website not found');
+      website.name = dto.name;
+      website.theme = dto.theme;
+      website.draftConfig = { ...website.draftConfig, theme: dto.theme };
+
+      const settings = await manager.findOne(WebsiteSettings, { where: { websiteId: id } })
+        || manager.create(WebsiteSettings, { websiteId: id, analytics: null });
+      this.applySettings(settings, dto.settings);
+      await manager.save(settings);
+
+      for (const item of dto.sections) {
+        let section = item.id && isUuid(item.id)
+          ? await manager.findOne(WebsiteSection, { where: { id: item.id, websiteId: id } })
+          : null;
+        if (!section && item.type) {
+          section = await manager.findOne(WebsiteSection, { where: { websiteId: id, type: item.type } });
+        }
+        if (!section) {
+          if (!item.type || !normalizeSectionType(item.type)) {
+            throw new BadRequestException('Unknown section type');
+          }
+          section = manager.create(WebsiteSection, {
+            websiteId: id, type: item.type, sectionKey: item.type,
+          });
+        }
+        if (item.data !== undefined && normalizeSectionType(section.type)) {
+          this.assertValid(validateSectionData(section.type, item.data), 'Invalid section data');
+        }
+        if (item.data !== undefined) section.data = item.data;
+        if (item.enabled !== undefined) section.enabled = item.enabled;
+        if (item.sortOrder !== undefined) section.sortOrder = item.sortOrder;
+        await manager.save(section);
+      }
+
+      for (const { id: pageId, ...patch } of dto.pages) {
+        const page = await manager.findOne(WebsitePage, { where: { id: pageId, websiteId: id } });
+        if (!page) throw new NotFoundException('Page not found');
+        Object.assign(page, patch);
+        await manager.save(page);
+        let nav = await manager.findOne(WebsiteNavigation, { where: { websiteId: id, pageId } });
+        if (!nav && page.showInNav) {
+          nav = manager.create(WebsiteNavigation, { websiteId: id, pageId, isExternal: false });
+        }
+        if (nav) {
+          nav.label = page.title;
+          nav.href = page.path;
+          nav.sortOrder = page.navOrder;
+          nav.isVisible = page.showInNav && page.isPublished;
+          await manager.save(nav);
+        }
+      }
+
+      for (const item of dto.chambers) {
+        const chamber = await manager.findOne(Chamber, {
+          where: { id: item.id, doctorId: website.doctorId },
+        });
+        if (!chamber) throw new NotFoundException('Chamber not found');
+        chamber.mapsUrl = item.mapsUrl || null;
+        await manager.save(chamber);
+      }
+      await manager.save(website);
+    });
+    await this.invalidateSiteCache(id);
+    return { saved: true };
+  }
+
   async updateTheme(user: AuthUser, id: string, dto: UpdateThemeDto) {
     const { website } = await this.getOwnedWebsite(id, user);
     this.assertValid(validateTheme(dto.theme), 'Invalid theme');
@@ -540,8 +617,7 @@ export class WebsitesService {
     return this.presentSettings(await this.loadSettingsEntity(user, id));
   }
 
-  async updateSettings(user: AuthUser, id: string, dto: UpdateSettingsDto) {
-    const settings = await this.loadSettingsEntity(user, id);
+  private applySettings(settings: WebsiteSettings, dto: UpdateSettingsDto) {
     if (dto.whatsappNumber !== undefined) {
       settings.whatsappNumber = dto.whatsappNumber || null;
     }
@@ -572,6 +648,11 @@ export class WebsitesService {
     if (dto.faviconUrl !== undefined) {
       settings.faviconUrl = dto.faviconUrl || null;
     }
+  }
+
+  async updateSettings(user: AuthUser, id: string, dto: UpdateSettingsDto) {
+    const settings = await this.loadSettingsEntity(user, id);
+    this.applySettings(settings, dto);
     const saved = await this.settingsRepo.save(settings);
     await this.invalidateSiteCache(id);
     return this.presentSettings(saved);
@@ -896,10 +977,15 @@ export class WebsitesService {
 
   async publish(user: AuthUser, id: string) {
     await this.billingService.assertCanPublish(user);
-    const { website, ctx } = await this.getOwnedWebsite(id, user);
-    await this.ensureMissingSections(website);
+    const { website: ownedWebsite, ctx } = await this.getOwnedWebsite(id, user);
+    await this.ensureMissingSections(ownedWebsite);
 
-    return this.dataSource.transaction(async (manager) => {
+    const published = await this.dataSource.transaction(async (manager) => {
+      const website = await manager.findOne(Website, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!website) throw new NotFoundException('Website not found');
       const pages = await manager.find(WebsitePage, {
         where: { websiteId: id },
       });
@@ -916,6 +1002,8 @@ export class WebsitesService {
       });
 
       const publishedConfig = {
+        name: website.name,
+        templateId: website.templateId,
         theme: website.theme,
         draftConfig: website.draftConfig,
         pages,
@@ -971,9 +1059,10 @@ export class WebsitesService {
         await manager.save(domain);
       }
 
-      await this.invalidateSiteCache(id);
       return website;
     });
+    await this.invalidateSiteCache(id);
+    return published;
   }
 
   async unpublish(user: AuthUser, id: string) {

@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Website } from '../websites/entities/website.entity';
 import { WebsiteDomain } from '../websites/entities/website-domain.entity';
 import { WebsitePage } from '../websites/entities/website-page.entity';
@@ -27,6 +27,16 @@ import { AnalyticsService } from '../analytics/analytics.service';
 import { ContactDto } from './dto/public.dto';
 import { isGoogleMapsKey } from '@doctorsite/template-engine/server';
 import { decryptSecret } from '../../common/crypto/secret-box';
+
+type PublishedSnapshot = {
+  name?: string;
+  templateId?: string;
+  theme: Website['theme'];
+  pages: WebsitePage[];
+  sections: WebsiteSection[];
+  navigation: WebsiteNavigation[];
+  settings: (WebsiteSettings & { mapsApiKey?: string }) | null;
+};
 
 @Injectable()
 export class PublicService {
@@ -191,12 +201,16 @@ export class PublicService {
       relations: { template: true },
     });
 
+    const snapshot = website.publishedConfig as unknown as PublishedSnapshot | null;
+    if (!snapshot || !Array.isArray(snapshot.pages) || !Array.isArray(snapshot.sections)) {
+      throw new NotFoundException('Published website content not found');
+    }
+    const pages = snapshot.pages.filter((page) => page.isPublished);
+    const allSections = snapshot.sections;
+    const navigation = (snapshot.navigation || []).filter((item) => item.isVisible);
+    const settings = snapshot.settings;
     const [
       doctor,
-      pages,
-      allSections,
-      navigation,
-      settings,
       services,
       chambers,
       testimonials,
@@ -206,19 +220,6 @@ export class PublicService {
         where: { id: website.doctorId },
         relations: { specialty: true, user: true },
       }),
-      this.pagesRepo.find({
-        where: { websiteId, isPublished: true },
-        order: { navOrder: 'ASC' },
-      }),
-      this.sectionsRepo.find({
-        where: { websiteId },
-        order: { sortOrder: 'ASC' },
-      }),
-      this.navRepo.find({
-        where: { websiteId, isVisible: true },
-        order: { sortOrder: 'ASC' },
-      }),
-      this.settingsRepo.findOne({ where: { websiteId } }),
       this.servicesRepo.find({
         where: { doctorId: website.doctorId, isActive: true },
         order: { sortOrder: 'ASC' },
@@ -258,14 +259,13 @@ export class PublicService {
     return {
       website: {
         id: website.id,
-        name: website.name,
+        name: snapshot.name || doctor?.user?.fullName || 'Doctor website',
         subdomain: website.subdomain,
-        templateId: website.templateId,
-        template: website.template
+        templateId: snapshot.templateId || null,
+        template: website.template && snapshot.templateId === website.templateId
           ? { id: website.template.id, slug: website.template.slug }
           : null,
-        theme: website.theme,
-        publishedConfig: website.publishedConfig,
+        theme: snapshot.theme,
         publishedAt: website.publishedAt,
         primaryHost,
       },
@@ -304,7 +304,7 @@ export class PublicService {
             whatsappNumber: settings.whatsappNumber,
             whatsappEnabled: settings.whatsappEnabled,
             mapsEnabled: settings.mapsEnabled !== false,
-            mapsApiKey: this.resolveMapsApiKey(settings.mapsApiKeyEnc),
+            mapsApiKey: settings.mapsApiKey || this.resolveMapsApiKey(null),
             phone: settings.phone,
             email: settings.email,
             showBranding: settings.showBranding,
@@ -339,25 +339,21 @@ export class PublicService {
     });
     if (!website) throw new NotFoundException('Website not found');
 
-    const page = slug
-      ? await this.pagesRepo.findOne({
-          where: { websiteId, slug, isPublished: true },
-        })
-      : await this.pagesRepo.findOne({
-          where: { websiteId, isHome: true, isPublished: true },
-        });
+    const snapshot = website.publishedConfig as unknown as PublishedSnapshot | null;
+    if (!snapshot || !Array.isArray(snapshot.pages) || !Array.isArray(snapshot.sections)) {
+      throw new NotFoundException('Published website content not found');
+    }
+    const page = snapshot.pages.find((item) =>
+      item.isPublished && (slug ? item.slug === slug : item.isHome),
+    );
 
     if (!page) throw new NotFoundException('Page not found');
 
-    const sections = await this.sectionsRepo.find({
-      where: [
-        { websiteId, pageId: page.id, enabled: true },
-        { websiteId, pageId: IsNull(), enabled: true },
-      ],
-      order: { sortOrder: 'ASC' },
-    });
+    const sections = snapshot.sections.filter(
+      (section) => section.enabled && (!section.pageId || section.pageId === page.id),
+    );
 
-    const payload = { page, sections, theme: website.theme };
+    const payload = { page, sections, theme: snapshot.theme };
     try {
       await this.redis.set(cacheKey, JSON.stringify(payload), 300);
     } catch {

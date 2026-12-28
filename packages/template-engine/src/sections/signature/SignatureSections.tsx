@@ -18,6 +18,7 @@ import type { BookingChamber } from '../InteractiveSections';
 import { CountUp, Seen } from './motion';
 import { ScopeServices } from './ScopeServices';
 import { WeekDial } from './WeekDial';
+import { NextVisit } from '../next-visit';
 
 type Locale = SiteLocale | string | null | undefined;
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
@@ -75,6 +76,7 @@ export function SignatureHero({
               </a>
             ) : null}
           </div>
+          <NextVisit chambers={chambers} locale={loc} className="sig-next-desktop" />
         </div>
         <WeekDial chambers={chambers} locale={loc}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -173,22 +175,49 @@ export function SignatureServices({ data, locale }: { data: unknown; locale?: Lo
   );
 }
 
-export function SignatureQualifications({ data }: { data: unknown }) {
+export function SignatureQualifications({ data, locale }: { data: unknown; locale?: Locale }) {
   const d = qualificationsSchema.parse(data ?? {});
+  const loc = normalizeLocale(locale);
   return (
     <SectionShell id="qualifications">
-      <SectionHeading title={d.title} />
-      <ul className="sig-degree-list">
+      <Slider kind="qualifications" label={d.title} labels={sliderLabels(loc)} heading={<SectionHeading title={d.title} />}>
         {d.items.map((item, i) => (
-          <li key={`${item.degree}-${i}`} data-lead={i === 0 || undefined}>
+          <div key={`${item.degree}-${i}`}>
             <Seen className="sig-degree" style={vars({ '--i': i })}>
+              <div className="sig-degree-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  {i % 3 === 0 ? (
+                    <>
+                      <path d="M3 12l13-6 13 6-13 6-13-6zM8 15v7c5 4 11 4 16 0v-7M28 13v9" />
+                      <circle cx="28" cy="24" r="1.5" />
+                    </>
+                  ) : i % 3 === 1 ? (
+                    <>
+                      <path d="M7 4h14l5 5v19H7zM20 4v6h6M11 14h11M11 18h7" />
+                      <path d="M17 24l3-3 3 3-3 3z" />
+                    </>
+                  ) : (
+                    <>
+                      <path d="M16 9c-4-3-8-3-13-2v17c5-1 9-1 13 2 4-3 8-3 13-2V7c-5-1-9-1-13 2zM16 9v17M7 12c2 0 4 0 6 1M19 13c2-1 4-1 6-1" />
+                    </>
+                  )}
+                </svg>
+                <span>{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <div className="sig-degree-seal" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="32" r="27" stroke="currentColor" strokeWidth="1" strokeDasharray="2 4" />
+                  <circle cx="32" cy="32" r="21" stroke="currentColor" strokeWidth="0.8" />
+                  <path d="M32 15l3.5 11.5L47 30l-11.5 3.5L32 45l-3.5-11.5L17 30l11.5-3.5z" fill="currentColor" />
+                </svg>
+              </div>
               <h3>{item.degree}</h3>
               {item.institution ? <p>{item.institution}</p> : null}
               {item.year ? <span className="sig-year">{item.year}</span> : null}
             </Seen>
-          </li>
+          </div>
         ))}
-      </ul>
+      </Slider>
       {d.achievements.length ? (
         <ul className="ds-ticks">
           {d.achievements.map((item) => (

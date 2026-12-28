@@ -7,10 +7,11 @@
   "doctor": {
     "fullName": "Dr. Md. Shahidur Rahman Milon",
     "professionalTitle": "Assistant Professor (Medicine)",
-    "bmdcNumber": null,
+    "bmdcNumber": "52209",
     "yearsExperience": 17,
     "biography": "Dr. Md. Shahidur Rahman Milon is a medicine specialist and Assistant Professor (Medicine) at Shaheed Tajuddin Ahmad Medical College, Gazipur. He previously worked as Registrar at the National Gastroliver Institute and Hospital, Mohakhali, Dhaka. He sees patients at Radium Diagnostic Centre, Joydebpur, Gazipur.",
     "qualifications": [
+      { "degree": "FCPS (Gastroenterology), Thesis", "institution": "", "year": "" },
       { "degree": "FCPS (Medicine)", "institution": "Bangladesh College of Physicians and Surgeons", "year": "2021" },
       { "degree": "MBBS", "institution": "", "year": "" },
       { "degree": "BCS (Health)", "institution": "", "year": "" },
@@ -51,17 +52,17 @@
   "sections": {
     "hero": {
       "display": "portrait",
-      "eyebrow": { "en": "Medicine Specialist", "bn": "মেডিসিন বিশেষজ্ঞ" },
+      "eyebrow": { "en": "Medicine & Gastro-Liver Specialist", "bn": "মেডিসিন ও গ্যাস্ট্রোলিভার বিশেষজ্ঞ" },
       "headline": "Dr. Md. Shahidur Rahman Milon",
       "subheadline": {
         "en": "Medicine specialist with 17 years of experience, seeing patients in Joydebpur, Gazipur.",
         "bn": "১৭ বছরের অভিজ্ঞ মেডিসিন বিশেষজ্ঞ। রোগী দেখেন জয়দেবপুর, গাজীপুরে।"
       },
-      "qualifications": "MBBS, BCS (Health), FCPS (Medicine), DBS&T",
+      "qualifications": "MBBS, BCS (Health), FCPS (Medicine), FCPS (Gastroenterology), Thesis, DBS&T",
       "designation": { "en": "Assistant Professor (Medicine)", "bn": "সহকারী অধ্যাপক (মেডিসিন)" },
       "institution": {
-        "en": "Shaheed Tajuddin Ahmad Medical College, Gazipur",
-        "bn": "শহীদ তাজউদ্দীন আহমদ মেডিকেল কলেজ, গাজীপুর"
+        "en": "Shaheed Tajuddin Ahmad Medical College Hospital, Gazipur Sadar, Gazipur",
+        "bn": "শহীদ তাজউদ্দীন আহমদ মেডিকেল কলেজ হাসপাতাল, গাজীপুর সদর, গাজীপুর"
       },
       "chamberName": { "en": "Radium Diagnostic Centre", "bn": "রেডিয়াম ডায়াগনস্টিক সেন্টার" },
       "chamberHours": "Sat, Sun, Tue, Thu · 5:00–9:00 PM",
@@ -74,6 +75,7 @@
       "imageAlt": "Dr. Md. Shahidur Rahman Milon"
     },
     "doctor-profile": {
+      "style": { "spacing": "compact" },
       "name": "Dr. Md. Shahidur Rahman Milon",
       "title": { "en": "Assistant Professor (Medicine)", "bn": "সহকারী অধ্যাপক (মেডিসিন)" },
       "bio": {
@@ -86,6 +88,7 @@
       "highlights": ["500,000 patients served"]
     },
     "services": {
+      "style": { "spacing": "compact" },
       "title": { "en": "Skills and expertise", "bn": "দক্ষতা ও সেবা" },
       "items": [
         {
@@ -126,8 +129,10 @@
       ]
     },
     "qualifications": {
+      "style": { "spacing": "compact" },
       "title": { "en": "Education and training", "bn": "শিক্ষা ও প্রশিক্ষণ" },
       "items": [
+        { "degree": "FCPS (Gastroenterology), Thesis", "institution": "", "year": "" },
         {
           "degree": "FCPS (Medicine)",
           "institution": { "en": "Bangladesh College of Physicians and Surgeons", "bn": "বাংলাদেশ কলেজ অব ফিজিশিয়ানস অ্যান্ড সার্জনস" },
@@ -140,6 +145,7 @@
       "achievements": ["Fellowship in Internal Medicine, Bangladesh (2011–2016)"]
     },
     "experience": {
+      "style": { "spacing": "compact" },
       "title": { "en": "Experience", "bn": "অভিজ্ঞতা" },
       "items": [
         {
@@ -163,6 +169,7 @@
       ]
     },
     "hospital-affiliations": {
+      "style": { "spacing": "compact" },
       "title": { "en": "Hospital", "bn": "হাসপাতাল" },
       "items": [
         {
@@ -175,8 +182,9 @@
         }
       ]
     },
-    "chambers": { "title": { "en": "Chamber", "bn": "চেম্বার" }, "items": [] },
+    "chambers": { "style": { "spacing": "compact" }, "title": { "en": "Chamber", "bn": "চেম্বার" }, "items": [] },
     "appointment-booking": {
+      "style": { "spacing": "compact" },
       "title": { "en": "Book an appointment", "bn": "অ্যাপয়েন্টমেন্ট নিন" },
       "description": {
         "en": "Share your preferred time and the chamber will confirm availability.",
@@ -189,6 +197,7 @@
       }
     },
     "faq": {
+      "style": { "spacing": "compact" },
       "title": { "en": "Frequently asked questions", "bn": "সাধারণ জিজ্ঞাসা" },
       "items": [
         {
@@ -214,6 +223,6 @@
         }
       ]
     },
-    "contact": { "title": { "en": "Contact", "bn": "যোগাযোগ" }, "phone": "", "email": "", "address": "", "hours": "", "mapEmbedUrl": "" }
+    "contact": { "style": { "spacing": "compact" }, "title": { "en": "Contact", "bn": "যোগাযোগ" }, "phone": "+8801712516837", "email": "dr.shahidur@ymail.com; milonsoha2014@gmail.com", "address": "Shaheed Tajuddin Ahmad Medical College Hospital, Gazipur Sadar, Gazipur", "hours": "", "mapEmbedUrl": "" }
   }
 }

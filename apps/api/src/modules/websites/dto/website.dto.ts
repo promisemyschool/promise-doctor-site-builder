@@ -282,6 +282,49 @@ export class UpdateSettingsDto {
   faviconUrl?: string;
 }
 
+export class DraftPageDto extends UpdatePageDto {
+  @IsUUID()
+  id!: string;
+}
+
+export class DraftChamberDto {
+  @IsUUID()
+  id!: string;
+
+  @IsString()
+  @MaxLength(2000)
+  mapsUrl!: string;
+}
+
+export class SaveDraftDto {
+  @IsString()
+  @MaxLength(255)
+  name!: string;
+
+  @IsObject()
+  theme!: Record<string, unknown>;
+
+  @IsObject()
+  @ValidateNested()
+  @Type(() => UpdateSettingsDto)
+  settings!: UpdateSettingsDto;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => SectionUpdateItemDto)
+  sections!: SectionUpdateItemDto[];
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => DraftPageDto)
+  pages!: DraftPageDto[];
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => DraftChamberDto)
+  chambers!: DraftChamberDto[];
+}
+
 export class CreateDomainDto {
   @ApiProperty()
   @IsString()

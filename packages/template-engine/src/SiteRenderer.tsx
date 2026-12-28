@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import './site.css';
 import './modern.css';
 import './signature.css';
@@ -177,9 +178,13 @@ function contactPhone(model: SiteRenderModel): string {
 export function SiteRenderer({
   model,
   linkComponent,
+  onSectionSelect,
+  selectedSectionId,
 }: {
   model: SiteRenderModel;
   linkComponent?: LinkComponent;
+  onSectionSelect?: (id: string) => void;
+  selectedSectionId?: string | null;
 }) {
   const Link = linkComponent || DefaultLink;
   const localized = localizeSiteModel(model);
@@ -293,8 +298,9 @@ export function SiteRenderer({
             {page?.content ? <div className="ds-custom-copy">{page.content}</div> : null}
           </article>
         ) : (
-          sections.map((section, index) => (
-            <SectionBlock key={section.id} section={section} reveal={reveal} index={index}>
+          sections.map((section, index) => {
+            const block = (
+            <SectionBlock section={section} reveal={reveal} index={index}>
             <SectionRenderer
               isPreview={localized.isPreview}
               hidePhoto={hideProfilePhoto}
@@ -312,7 +318,21 @@ export function SiteRenderer({
               mapsApiKey={localized.mapsApiKey}
             />
             </SectionBlock>
-          ))
+            );
+            return onSectionSelect ? (
+              <div
+                key={section.id}
+                className={selectedSectionId === section.id ? 'outline outline-2 outline-teal-600' : 'cursor-pointer hover:outline hover:outline-1 hover:outline-teal-400'}
+                onClickCapture={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onSectionSelect(section.id);
+                }}
+              >
+                {block}
+              </div>
+            ) : <Fragment key={section.id}>{block}</Fragment>;
+          })
         )}
       </main>
       <SiteFooter model={framed} phone={phone} />

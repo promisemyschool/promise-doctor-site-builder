@@ -2,12 +2,11 @@
 
 import { useUndo } from '@/lib/use-undo';
 import { useUnsavedWarning } from '@/lib/use-unsaved-warning';
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  SiteRenderer,
   bodyFontOptions,
   ensureTemplateSections,
   getTemplate,
@@ -40,6 +39,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { EmptyState, ErrorState, LoadingBlock } from '@/components/empty-state';
 import { SectionEditor } from '@/components/builder/section-editor';
+import { SitePreview } from '@/components/builder/site-preview';
+import { ImageLibraryContext } from '@/components/builder/image-picker';
 import { MapsSettingsFields } from '@/components/maps-settings';
 
 type Viewport = 'desktop' | 'tablet' | 'mobile';
@@ -145,6 +146,20 @@ const widths: Record<Viewport, string> = {
   mobile: '390px',
 };
 
+const palettes = [
+  { name: 'Clinical teal', primaryColor: '#0f766e', accentColor: '#14b8a6', backgroundColor: '#f8fafc', textColor: '#0f172a' },
+  { name: 'Ocean blue', primaryColor: '#1d4ed8', accentColor: '#38bdf8', backgroundColor: '#f0f9ff', textColor: '#172554' },
+  { name: 'Warm neutral', primaryColor: '#785548', accentColor: '#c58b61', backgroundColor: '#faf7f2', textColor: '#292524' },
+  { name: 'Forest', primaryColor: '#166534', accentColor: '#84a98c', backgroundColor: '#f4f8f2', textColor: '#18352a' },
+];
+
+const layoutChoices: Array<{ value: ThemeConfig['layoutStyle']; label: string }> = [
+  { value: 'split-hero', label: 'Split' },
+  { value: 'centered-hero', label: 'Centered' },
+  { value: 'overlay-hero', label: 'Full image' },
+  { value: 'editorial', label: 'Editorial' },
+];
+
 function asPage(raw: Record<string, unknown>, index: number): BuilderPage {
   const slug = String(raw.slug || '/');
   const path = String(
@@ -234,8 +249,17 @@ export default function WebsiteBuilderPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [viewport, setViewport] = useState<Viewport>('desktop');
   const [dirty, setDirty] = useState(false);
+  const dirtyRef = useRef(false);
+  const savingDraftRef = useRef('');
+  const [uploadedMedia, setUploadedMedia] = useState<MediaItem[]>([]);
+  const [mobilePanel, setMobilePanel] = useState<'edit' | 'preview'>('edit');
+  const [publishReviewOpen, setPublishReviewOpen] = useState(false);
   const [newPageTitle, setNewPageTitle] = useState('');
   const [newPageSlug, setNewPageSlug] = useState('');
+  const draftVersion = JSON.stringify({ sections, pages, theme, settings, chambers, siteName });
+  const latestDraftRef = useRef(draftVersion);
+  latestDraftRef.current = draftVersion;
+  dirtyRef.current = dirty;
 
   const websitesQuery = useQuery({
     queryKey: ['websites'],
@@ -324,6 +348,7 @@ export default function WebsiteBuilderPage() {
 
   useEffect(() => {
     if (!detailQuery.data) return;
+    if (dirtyRef.current) return;
     const nextSections = [...detailQuery.data.sections].sort(
       (a, b) => a.order - b.order,
     );
@@ -351,10 +376,11 @@ export default function WebsiteBuilderPage() {
     setChambers(detailQuery.data.chambers || []);
     setSelectedPageId(
       nextPages.find((p) => p.id === requestedPageId)?.id ||
+        nextPages.find((page) => page.isHome)?.id ||
         nextPages[0]?.id ||
         null,
     );
-    setSelectedId(nextSections[0]?.id || null);
+    setSelectedId(nextSections.find((section) => section.type === 'hero')?.id || nextSections[0]?.id || null);
     setDirty(false);
   }, [detailQuery.data, requestedPageId]);
 
@@ -473,73 +499,43 @@ export default function WebsiteBuilderPage() {
         body,
       });
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['website', websiteId] });
+    onSuccess: (uploaded) => {
+      setUploadedMedia((current) => [{ id: uploaded.url, url: uploaded.url }, ...current]);
     },
   });
 
   const saveMutation = useMutation({
     mutationFn: async () => {
+      savingDraftRef.current = draftVersion;
       if (!websiteId) throw new Error('No website');
-      // Check first, so a bad key does not leave the draft half saved.
       if (settings.mapsApiKey.trim() && !isGoogleMapsKey(settings.mapsApiKey)) {
         throw new Error(MAPS_KEY_PROBLEM);
       }
-      await apiFetch(`/websites/${websiteId}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ name: siteName }),
-      });
-      await apiFetch(`/websites/${websiteId}/sections`, {
+      await apiFetch(`/websites/${websiteId}/draft`, {
         method: 'PATCH',
         body: JSON.stringify({
-          sections: sections.map((s) => ({
-            ...(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-              s.id,
-            )
-              ? { id: s.id }
-              : {}),
-            type: s.type,
-            enabled: s.enabled,
-            sortOrder: s.order,
-            data: s.data,
-          })),
-        }),
-      });
-      await apiFetch(`/websites/${websiteId}/theme`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          theme: {
-            ...theme,
-            layoutStyle: layoutStyleFromTheme(theme),
+          name: siteName,
+          theme: { ...theme, layoutStyle: layoutStyleFromTheme(theme) },
+          settings: {
+            phone: settings.phone,
+            email: settings.email,
+            whatsappNumber: settings.whatsappNumber,
+            whatsappEnabled: settings.whatsappEnabled,
+            mapsEnabled: settings.mapsEnabled,
+            logoUrl: settings.logoUrl,
+            faviconUrl: settings.faviconUrl,
+            ...(settings.mapsApiKey.trim() ? { mapsApiKey: settings.mapsApiKey.trim() } : {}),
           },
-        }),
-      });
-      await apiFetch(`/websites/${websiteId}/settings`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          phone: settings.phone,
-          email: settings.email,
-          whatsappNumber: settings.whatsappNumber,
-          whatsappEnabled: settings.whatsappEnabled,
-          mapsEnabled: settings.mapsEnabled,
-          logoUrl: settings.logoUrl,
-          faviconUrl: settings.faviconUrl,
-          ...(settings.mapsApiKey.trim()
-            ? { mapsApiKey: settings.mapsApiKey.trim() }
-            : {}),
-        }),
-      });
-      for (const chamber of chambers) {
-        await apiFetch(`/chambers/${chamber.id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ mapsUrl: chamber.mapsUrl || '' }),
-        });
-      }
-      for (const page of pages) {
-        if (!/^[0-9a-f-]{36}$/i.test(page.id)) continue;
-        await apiFetch(`/websites/${websiteId}/pages/${page.id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({
+          sections: sections.map((section) => ({
+            ...(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(section.id)
+              ? { id: section.id } : {}),
+            type: section.type,
+            enabled: section.enabled,
+            sortOrder: section.order,
+            data: section.data,
+          })),
+          pages: pages.filter((page) => /^[0-9a-f-]{36}$/i.test(page.id)).map((page) => ({
+            id: page.id,
             title: page.title,
             seoTitle: page.seoTitle,
             seoDescription: page.seoDescription,
@@ -550,12 +546,16 @@ export default function WebsiteBuilderPage() {
             showInNav: page.showInNav,
             isPublished: page.isPublished,
             navOrder: page.navOrder,
-          }),
-        });
-      }
+          })),
+          chambers: chambers.map((chamber) => ({ id: chamber.id, mapsUrl: chamber.mapsUrl || '' })),
+        }),
+      });
     },
     onSuccess: () => {
-      setDirty(false);
+      if (latestDraftRef.current === savingDraftRef.current) {
+        dirtyRef.current = false;
+        setDirty(false);
+      }
       qc.invalidateQueries({ queryKey: ['website', websiteId] });
       feedback.success('Draft saved.');
     },
@@ -607,10 +607,16 @@ export default function WebsiteBuilderPage() {
   const publishMutation = useMutation({
     mutationFn: async () => {
       if (!websiteId) throw new Error('No website');
-      if (dirty) await saveMutation.mutateAsync();
+      if (dirty) {
+        await saveMutation.mutateAsync();
+        if (latestDraftRef.current !== savingDraftRef.current) {
+          throw new Error('Your draft changed while saving. Save the latest changes before publishing.');
+        }
+      }
       return apiFetch(`/websites/${websiteId}/publish`, { method: 'POST' });
     },
     onSuccess: () => {
+      setPublishReviewOpen(false);
       qc.invalidateQueries({ queryKey: ['websites'] });
       qc.invalidateQueries({ queryKey: ['website', websiteId] });
       feedback.success('Your site is published.');
@@ -765,15 +771,33 @@ export default function WebsiteBuilderPage() {
             <Button
               size="sm"
               disabled={publishMutation.isPending}
-              onClick={() => publishMutation.mutate()}
+              onClick={() => setPublishReviewOpen(true)}
             >
-              {publishMutation.isPending ? 'Publishing…' : 'Publish'}
+              Review &amp; publish
             </Button>
           ) : (
             <Link href="/dashboard/billing" className={buttonClass('primary', 'sm')}>Get maintenance to publish</Link>
           )}
         </div>
       </div>
+
+      {publishReviewOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+          <section role="dialog" aria-modal="true" aria-labelledby="publish-review-title" className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+            <h2 id="publish-review-title" className="text-xl font-semibold text-slate-900">Publish website</h2>
+            <p className="text-sm text-slate-600">
+              {dirty ? 'Your current draft will be saved and published.' : 'Your saved draft will be published.'}
+              {' '}Patients will see the updated website after publishing.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" disabled={publishMutation.isPending} onClick={() => setPublishReviewOpen(false)}>Cancel</Button>
+              <Button disabled={publishMutation.isPending} onClick={() => publishMutation.mutate()}>
+                {publishMutation.isPending ? 'Publishing…' : 'Publish website'}
+              </Button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {detailQuery.data?.loadWarnings?.length ? (
         <div className="border-b border-amber-100 bg-amber-50 px-4 py-2 text-sm text-amber-800">
@@ -820,8 +844,16 @@ export default function WebsiteBuilderPage() {
         ))}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[240px_1fr_340px]">
-        <aside className="overflow-y-auto border-r border-slate-200 bg-white p-3">
+      <div className="flex gap-2 border-b bg-white p-2 lg:hidden">
+        {(['edit', 'preview'] as const).map((panel) => (
+          <button key={panel} type="button" onClick={() => setMobilePanel(panel)}
+            className={`rounded-lg px-4 py-2 capitalize ${mobilePanel === panel ? 'bg-teal-700 text-white' : 'bg-slate-100'}`}>
+            {panel}
+          </button>
+        ))}
+      </div>
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[220px_minmax(0,1fr)_340px] lg:overflow-hidden">
+        <aside className={`${mobilePanel === 'preview' ? 'hidden' : ''} overflow-y-auto border-r border-slate-200 bg-white p-3 lg:block`}>
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
             {selectedPage ? `${selectedPage.title} sections` : 'Sections'}
           </p>
@@ -881,20 +913,54 @@ export default function WebsiteBuilderPage() {
           )}
         </aside>
 
-        <div className="overflow-auto bg-slate-100 p-4">
-          <div
-            className="mx-auto overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all [transform:translateZ(0)]"
-            style={{ width: widths[viewport], maxWidth: '100%' }}
-          >
-            <SiteRenderer model={previewModel} />
-          </div>
+        <div className={`${mobilePanel === 'edit' ? 'hidden' : ''} overflow-auto bg-slate-100 p-4 lg:block`}>
+          <SitePreview
+            model={previewModel}
+            width={widths[viewport]}
+            onSectionSelect={(id) => {
+              setSelectedId(id);
+              setMobilePanel('edit');
+            }}
+            selectedSectionId={selectedId}
+          />
         </div>
 
-        <aside className="overflow-y-auto border-l border-slate-200 bg-white p-3">
+        <aside className={`${mobilePanel === 'preview' ? 'hidden' : ''} overflow-y-auto border-l border-slate-200 bg-white p-3 lg:block`}>
           <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
             {selected ? selected.type.replace(/-/g, ' ') : 'Page'}
           </p>
 
+          {customPage ? (
+            <p className="text-sm text-slate-500">
+              Edit the custom page heading, content, and image above.
+            </p>
+          ) : !selected ? (
+            <p className="text-sm text-slate-500">Select a section to edit.</p>
+          ) : (
+            <ImageLibraryContext.Provider value={{
+              images: [...uploadedMedia, ...(detailQuery.data?.media || [])],
+              upload: uploadImage,
+              uploading: uploadMutation.isPending,
+            }}>
+            <SectionEditor
+              section={selected}
+              layoutStyle={previewModel.layoutStyle}
+              pagePaths={pages.map((page) => page.slug)}
+              uploading={uploadMutation.isPending}
+              onUpload={uploadImage}
+              onChange={(data) => {
+                setSections((prev) =>
+                  prev.map((section) =>
+                    section.id === selected.id ? { ...section, data } : section,
+                  ),
+                );
+                setDirty(true);
+              }}
+            />
+            </ImageLibraryContext.Provider>
+          )}
+          <details className="mt-5 border-t border-slate-200 pt-3">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-700">Site settings</summary>
           <div className="mb-5 space-y-3 border-b border-slate-100 pb-4">
             <p className="text-sm font-medium text-slate-800">Site</p>
             <div>
@@ -1036,6 +1102,11 @@ export default function WebsiteBuilderPage() {
               />
             </div>
 
+          </div>
+          </details>
+          <details className="mt-4 border-t border-slate-200 pt-3">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-700">Page settings</summary>
+            <div className="space-y-3 pt-3">
             {selectedPage ? (
               <>
                 <p className="pt-2 text-sm font-medium text-slate-800">
@@ -1159,6 +1230,11 @@ export default function WebsiteBuilderPage() {
               </Button>
             </div>
 
+          </div>
+          </details>
+          <details className="mt-4 border-t border-slate-200 pt-3">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-700">Website design</summary>
+            <div className="space-y-3 pt-3">
             <p className="pt-2 text-sm font-medium text-slate-800">Template</p>
             <select
               className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
@@ -1207,6 +1283,28 @@ export default function WebsiteBuilderPage() {
               </select>
             </div>
             <p className="pt-2 text-sm font-medium text-slate-800">Layout and shape</p>
+            <div className="grid grid-cols-2 gap-2">
+              {layoutChoices.map((choice) => (
+                <button key={choice.value} type="button"
+                  aria-pressed={(theme.layoutStyle || previewModel.layoutStyle) === choice.value}
+                  className={`rounded-lg border p-2 text-left text-xs ${(theme.layoutStyle || previewModel.layoutStyle) === choice.value ? 'border-teal-600 bg-teal-50' : 'border-slate-200'}`}
+                  onClick={() => {
+                    setTheme((current) => ({ ...current, layoutStyle: choice.value }));
+                    setDirty(true);
+                  }}>
+                  <span className={`mb-2 flex h-14 items-center gap-1 rounded bg-slate-100 p-2 ${choice.value === 'centered-hero' ? 'flex-col justify-center' : ''}`}>
+                    {choice.value !== 'overlay-hero' && (
+                      <span className="flex flex-1 flex-col gap-1">
+                        <span className="h-1 w-4/5 rounded bg-slate-500" />
+                        <span className="h-1 w-3/5 rounded bg-slate-400" />
+                      </span>
+                    )}
+                    <span className={`rounded bg-teal-300 ${choice.value === 'overlay-hero' ? 'h-full w-full' : choice.value === 'centered-hero' ? 'h-4 w-8' : 'h-full w-2/5'}`} />
+                  </span>
+                  {choice.label}
+                </button>
+              ))}
+            </div>
             <div>
               <Label className="mb-1 block text-xs">Hero layout style</Label>
               <select
@@ -1415,6 +1513,23 @@ export default function WebsiteBuilderPage() {
               </select>
             </div>
             <p className="pt-2 text-sm font-medium text-slate-800">Theme colors</p>
+            <div className="grid grid-cols-2 gap-2">
+              {palettes.map((palette) => (
+                <button key={palette.name} type="button" className="rounded-lg border border-slate-200 p-2 text-left text-xs"
+                  onClick={() => {
+                    const { name: _name, ...colors } = palette;
+                    setTheme((current) => ({ ...current, ...colors }));
+                    setDirty(true);
+                  }}>
+                  <span className="mb-2 flex overflow-hidden rounded">
+                    {[palette.primaryColor, palette.accentColor, palette.backgroundColor, palette.textColor].map((color) => (
+                      <span key={color} className="h-6 flex-1" style={{ backgroundColor: color }} />
+                    ))}
+                  </span>
+                  {palette.name}
+                </button>
+              ))}
+            </div>
             {(
               [
                 ['primaryColor', 'Primary'],
@@ -1436,13 +1551,13 @@ export default function WebsiteBuilderPage() {
                 />
               </div>
             ))}
-            {(detailQuery.data?.media.length || 0) > 0 ? (
+            {(uploadedMedia.length + (detailQuery.data?.media.length || 0)) > 0 ? (
               <div>
                 <p className="mb-2 text-sm font-medium text-slate-800">
                   Uploaded images
                 </p>
                 <div className="grid grid-cols-3 gap-2">
-                  {(detailQuery.data?.media || []).slice(0, 9).map((item) => (
+                  {[...uploadedMedia, ...(detailQuery.data?.media || [])].slice(0, 9).map((item) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       key={item.id}
@@ -1456,29 +1571,8 @@ export default function WebsiteBuilderPage() {
             ) : null}
           </div>
 
-          {customPage ? (
-            <p className="text-sm text-slate-500">
-              Edit the custom page heading, content, and image above.
-            </p>
-          ) : !selected ? (
-            <p className="text-sm text-slate-500">Select a section to edit.</p>
-          ) : (
-            <SectionEditor
-              section={selected}
-              layoutStyle={previewModel.layoutStyle}
-              pagePaths={pages.map((page) => page.slug)}
-              uploading={uploadMutation.isPending}
-              onUpload={uploadImage}
-              onChange={(data) => {
-                setSections((prev) =>
-                  prev.map((section) =>
-                    section.id === selected.id ? { ...section, data } : section,
-                  ),
-                );
-                setDirty(true);
-              }}
-            />
-          )}
+
+          </details>
         </aside>
       </div>
     </div>

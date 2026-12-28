@@ -72,10 +72,12 @@ export class NotificationsService {
       };
       const msg = patientText[event];
 
-      await this.sendSms(
-        { to: a.patientPhone, message: `${msg} - ${brand}`, meta },
-        `appointment-${event}`,
-      );
+      if (event !== 'created') {
+        await this.sendSms(
+          { to: a.patientPhone, message: `${msg} - ${brand}`, meta },
+          `appointment-${event}`,
+        );
+      }
       if (a.patientEmail) {
         await this.sendEmail(
           {
@@ -99,13 +101,6 @@ export class NotificationsService {
               body: `${doctorMsg}\n\nReview it at ${webUrl}/dashboard/appointments`,
               meta,
             },
-            'appointment-doctor-new',
-          );
-        }
-        const doctorPhone = a.doctor?.user?.phone;
-        if (doctorPhone) {
-          await this.sendSms(
-            { to: doctorPhone, message: `${doctorMsg} - ${brand}`, meta },
             'appointment-doctor-new',
           );
         }

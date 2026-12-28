@@ -3,8 +3,9 @@
  * Motion hides content only after a script has confirmed it can show it again (data-seen).
  */
 .ds-site-root[data-design][data-layout="signature"] {
-  --m-pad: clamp(4.5rem, 9vw, 8.5rem);
-  --m-h2: clamp(2.2rem, 1.4rem + 3.2vw, 4.1rem);
+  --m-pad: 0.75rem;
+  --ds-section-pad: var(--m-pad) 0;
+  --m-h2: clamp(1.5rem, 1.2rem + 1.4vw, 1.75rem);
   --m-rule: color-mix(in srgb, var(--ds-text) 14%, transparent);
   --ds-tone-band: var(--ds-secondary);
   --ds-tone-muted: color-mix(in srgb, var(--ds-primary) 9%, var(--ds-bg));
@@ -19,8 +20,8 @@
 
 /* these sections lay themselves out, so the shared side-by-side heading is not used */
 .ds-site-root[data-design][data-layout="signature"] :is(#services, #qualifications, #experience, #chambers) > .ds-section-inner { display: block; }
-.ds-site-root[data-design][data-layout="signature"] :is(#services, #qualifications, #chambers) .ds-heading { position: static; margin-bottom: clamp(2.25rem, 5vw, 4rem); }
-.ds-site-root[data-design][data-layout="signature"] .sig-path-grid > .ds-heading { margin-bottom: 2.5rem; }
+.ds-site-root[data-design][data-layout="signature"] :is(#services, #qualifications, #chambers) .ds-heading { position: static; margin-bottom: 1rem; }
+.ds-site-root[data-design][data-layout="signature"] .sig-path-grid > .ds-heading { margin-bottom: 1rem; }
 
 .ds-site-root[data-layout="signature"]:lang(bn) .sig-hero h1 { line-height: 1.12; }
 
@@ -37,14 +38,19 @@
 .ds-site-root[data-design][data-layout="signature"] .ds-btn:hover svg { transform: translateX(4px); }
 
 /* hero */
-.sig-hero { position: relative; margin-top: -5.5rem; padding: 7rem 0 clamp(2.5rem, 6vw, 5rem); overflow: clip; }
+.sig-hero { position: relative; margin-top: -5.5rem; padding: 7rem 0 1.25rem; overflow: clip; }
 .sig-hero-inner { display: grid; gap: 1.25rem; align-items: center; }
 .sig-hero-inner > .sig-dial { order: -1; }
 .sig-eyebrow { margin: 0 0 0.9rem; color: var(--ds-primary); font-weight: 600; }
-.ds-site-root .sig-hero h1 { margin: 0; font-size: min(clamp(3rem, 1.7rem + 5.6vw, 6.7rem), calc(150vw / var(--longest))); font-weight: 400; line-height: 0.98; letter-spacing: -0.045em; }
+.ds-site-root .sig-hero h1 { margin: 0; font-size: clamp(1.75rem, 7.5vw, 2.125rem); font-weight: 400; line-height: 1.08; letter-spacing: -0.035em; }
 .sig-word { display: inline-block; white-space: pre; overflow: hidden; padding: 0 0.05em 0.14em 0; margin-bottom: -0.14em; }
 .sig-word > span { display: inline-block; }
 .sig-hero h1 em { color: var(--ds-primary); font-weight: 300; }
+.ds-site-root[data-design][data-layout="signature"] .ds-block { margin-top: 0; }
+.ds-site-root[data-design][data-layout="signature"] .ds-block[data-spacing="compact"] { --m-pad: 0.75rem; }
+.ds-site-root[data-design][data-layout="signature"] .ds-block[data-spacing="roomy"] { --m-pad: 2rem; }
+.ds-site-root[data-design][data-layout="signature"] .ds-block .ds-section-inner { padding-block: 0; }
+.ds-site-root[data-design][data-layout="signature"] { font-size: 1rem; }
 .sig-hero-about { max-width: 34rem; margin-top: 1.6rem; }
 .sig-hero-about p { margin: 0; }
 .sig-degrees { font-weight: 650; }
@@ -76,11 +82,12 @@
 .sig-next b { font-weight: 600; }
 .sig-next i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--sig-hot); }
 .sig-next[data-now] i { background: #4ade80; }
+.sig-next-desktop { display: none; }
 
 /* profile: the biography lights up as it is read */
 .sig-profile { display: grid; gap: 1.75rem; }
 .sig-profile-side img { width: 100%; max-width: 17rem; aspect-ratio: 5 / 6; margin-top: 1.5rem; border-radius: 50%; object-fit: cover; }
-.ds-site-root[data-design][data-layout="signature"] #profile h2 { font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.6rem); }
+.ds-site-root[data-design][data-layout="signature"] #profile h2 { font-size: var(--m-h2); }
 .sig-lit { max-width: 46rem; margin: 0; font-family: var(--ds-heading-font); font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem); line-height: 1.5; letter-spacing: -0.015em; }
 .sig-lit:lang(bn), :lang(bn) .sig-lit { line-height: 1.7; letter-spacing: 0; font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem); }
 .sig-figures { display: flex; flex-wrap: wrap; gap: 2rem clamp(2.5rem, 7vw, 6rem); margin: clamp(2.5rem, 5vw, 4rem) 0 0; }
@@ -107,18 +114,182 @@
 .sig-scope ol { margin: 0; padding: 0; list-style: none; }
 .sig-scope li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); padding: 1.6rem 0; border-top: 1px solid #ffffff24; }
 .sig-scope-no { padding-top: 0.35rem; color: #9fd3c4; font-variant-numeric: tabular-nums; }
-.sig-scope h3 { margin: 0; font-size: clamp(1.7rem, 1.1rem + 2.4vw, 3.2rem); font-weight: 400; line-height: 1.1; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+.sig-scope h3 { margin: 0; font-size: 1.375rem; font-weight: 400; line-height: 1.15; letter-spacing: -0.025em; overflow-wrap: anywhere; }
 .sig-scope li p { max-width: 30rem; margin: 0.6rem 0 0; color: #d3e2dd; }
 .ds-site-root .sig-scope .sig-scope-meta { color: #9fd3c4; }
 
 /* qualifications */
+.ds-site-root[data-layout="signature"] .ds-slider[data-kind="qualifications"] .ds-slider-track {
+  --show: 1;
+  --peek: 12%;
+  --gap: 0.9rem;
+}
+.ds-site-root[data-layout="signature"] .ds-slider[data-kind="qualifications"] .ds-slide > div { height: 100%; }
+@media (min-width: 701px) {
+  .ds-site-root[data-layout="signature"] .ds-slider[data-kind="qualifications"] .ds-slider-track {
+    --show: 2;
+    --peek: 8%;
+  }
+}
+@media (min-width: 1100px) {
+  .ds-site-root[data-layout="signature"] .ds-slider[data-kind="qualifications"] .ds-slider-track {
+    --show: 3;
+    --peek: 6%;
+  }
+}
 .sig-degree-list { display: grid; gap: 0 clamp(2rem, 5vw, 4.5rem); margin: 0; padding: 0; list-style: none; }
 .sig-degree { position: relative; height: 100%; padding: 1.3rem 0 1.6rem; }
 .sig-degree::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--ds-text); transform-origin: 0 50%; }
 .sig-degree h3 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); font-weight: 400; line-height: 1.15; }
 .sig-degree p { margin: 0.35rem 0 0; color: var(--ds-muted); }
-[data-lead] > .sig-degree h3 { font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5.6rem); line-height: 1; letter-spacing: -0.045em; color: var(--ds-primary); }
+[data-lead] > .sig-degree h3 { font-size: clamp(1.75rem, 1.4rem + 2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.03em; color: var(--ds-primary); }
 .sig-year { display: block; margin-top: 0.8rem; font-weight: 650; }
+
+.ds-site-root[data-design][data-layout="signature"] .sig-degree-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.ds-site-root[data-layout="signature"] .sig-degree-list > li { min-width: 0; }
+.ds-site-root[data-layout="signature"] .sig-degree {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1rem, 2vw, 1.75rem);
+  border: 1px solid var(--m-rule);
+  border-radius: 1rem;
+  background: var(--ds-surface);
+}
+.ds-site-root[data-layout="signature"] .sig-degree {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--ds-surface), color-mix(in srgb, var(--ds-primary) 5%, var(--ds-surface)));
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+.ds-site-root[data-layout="signature"] .sig-degree::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 8rem;
+  height: 8rem;
+  right: -4rem;
+  top: -4rem;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 7px, color-mix(in srgb, var(--ds-primary) 12%, transparent) 8px 9px);
+  pointer-events: none;
+}
+.ds-site-root[data-layout="signature"] .sig-degree-mark svg {
+  width: 3rem;
+  height: 3rem;
+  padding: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--ds-primary) 18%, transparent);
+  transition: transform 0.3s ease;
+}
+.ds-site-root[data-layout="signature"] .sig-degree-mark span {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: var(--ds-muted);
+}
+.ds-site-root[data-layout="signature"] .sig-degree {
+  min-height: 12rem;
+  border-radius: 1.15rem;
+  background: linear-gradient(125deg, var(--ds-surface) 15%, color-mix(in srgb, var(--ds-primary) 12%, var(--ds-surface)) 100%);
+}
+.sig-degree-seal {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 3.5rem;
+  color: var(--ds-primary);
+  opacity: 0.42;
+  pointer-events: none;
+}
+.sig-degree-seal svg { display: block; width: 100%; }
+.ds-site-root[data-layout="signature"] .sig-degree-mark span {
+  position: absolute;
+  bottom: 0.8rem;
+  right: 1rem;
+}
+.ds-site-root[data-layout="signature"] .sig-degree::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ds-primary), var(--ds-accent), transparent);
+  opacity: 0.65;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ds-site-root[data-layout="signature"] .sig-degree-seal {
+    animation: sig-seal-turn 24s linear infinite;
+  }
+  .ds-site-root[data-layout="signature"] .sig-degree-mark svg {
+    animation: sig-icon-appear 0.55s ease-out both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+@keyframes sig-seal-turn { to { transform: rotate(360deg); } }
+@keyframes sig-icon-appear {
+  from { opacity: 0.5; transform: translateY(5px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ds-site-root[data-layout="signature"] .sig-degree:hover {
+    transform: translateY(-3px);
+    border-color: var(--ds-primary);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--ds-primary) 12%, transparent);
+  }
+  .ds-site-root[data-layout="signature"] .sig-degree:hover .sig-degree-mark svg { transform: rotate(-6deg) scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-site-root[data-layout="signature"] :is(.sig-degree, .sig-degree-mark svg) { transition: none; }
+}
+.ds-site-root[data-layout="signature"] .sig-degree::before { content: none; }
+.sig-degree-mark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--ds-primary);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.sig-degree-mark svg {
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0.45rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--ds-primary) 10%, var(--ds-surface));
+}
+.ds-site-root[data-layout="signature"] .sig-degree h3 {
+  font-size: clamp(1.15rem, 1rem + 0.7vw, 1.65rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.ds-site-root[data-layout="signature"] .sig-degree p { margin-top: 0.5rem; }
+.ds-site-root[data-layout="signature"] .sig-degree .sig-year {
+  margin-top: 0.85rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-primary) 10%, var(--ds-surface));
+  color: var(--ds-primary);
+  font-size: 0.85rem;
+}
+.ds-site-root[data-layout="signature"] #qualifications .ds-ticks {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--ds-primary);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: color-mix(in srgb, var(--ds-primary) 7%, var(--ds-bg));
+}
+@media (min-width: 900px) {
+  .ds-site-root[data-design][data-layout="signature"] .sig-degree-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+}
+@media (max-width: 600px) {
+  .ds-site-root[data-design][data-layout="signature"] .sig-degree-list { grid-template-columns: 1fr; }
+}
 
 /* experience: a line that draws itself down the years */
 .sig-path-grid { display: grid; }
@@ -178,11 +349,50 @@
 .ds-site-root[data-design][data-layout="signature"] .ds-footer strong { font-size: clamp(2rem, 1rem + 4.4vw, 4.6rem); font-weight: 400; line-height: 1; letter-spacing: -0.035em; }
 
 @media (min-width: 900px) {
-  .sig-hero-inner { grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); min-height: min(86vh, 52rem); }
+  .ds-site-root[data-design][data-layout="signature"] {
+    --m-pad: clamp(1.25rem, 1.8vw, 1.5rem);
+    --m-h2: clamp(2rem, 2.7vw, 2.375rem);
+    font-size: 1.0625rem;
+  }
+  .ds-site-root[data-design][data-layout="signature"] :is(#services, #qualifications, #chambers) .ds-heading,
+  .ds-site-root[data-design][data-layout="signature"] .sig-path-grid > .ds-heading { margin-bottom: 1.5rem; }
+  .sig-scope h3 { font-size: clamp(1.5rem, 2vw, 1.75rem); }
+  .ds-site-root[data-design][data-layout="signature"] .ds-block[data-spacing="compact"] { --m-pad: 1rem; }
+  .ds-site-root[data-design][data-layout="signature"] #profile h2 { font-size: var(--m-h2); }
+  .ds-site-root[data-design][data-layout="signature"] .ds-block:has(> #profile) > #profile,
+  .ds-site-root[data-design][data-layout="signature"] .ds-block:has(> #profile) + .ds-block > #services {
+    padding-block: 0 !important;
+  }
+  .ds-site-root[data-design][data-layout="signature"] .ds-block > #profile > .ds-section-inner {
+    padding-bottom: 0;
+  }
+  .ds-site-root[data-design][data-layout="signature"] .ds-block:has(> #profile) + .ds-block > #services > .ds-section-inner {
+    padding-top: 0;
+  }
+  .sig-hero .sig-dial .sig-next { display: none; }
+  .sig-hero .sig-next-desktop {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 1rem;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    background: var(--ds-secondary);
+    color: #fff;
+    text-decoration: none;
+    line-height: 1.25;
+  }
+  .sig-next-desktop small { display: block; font-size: 0.8rem; opacity: 0.8; }
+  .sig-next-desktop i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--sig-hot); }
+  .sig-next-desktop[data-now] i { background: #4ade80; }
+  .sig-hero { margin-top: 0; padding: 1.5rem 0; }
+  .sig-hero-inner { grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); min-height: 0; }
   .sig-hero-inner > .sig-dial { order: 0; }
   .sig-dial { width: min(100%, 38rem, 78vh); }
   .sig-dial-ring text { font-size: 17px; }
-  .sig-hero h1 { font-size: min(clamp(3rem, 1rem + 4.7vw, 5.9rem), calc(66vw / var(--longest))); }
+  .sig-hero h1 { font-size: clamp(2.25rem, 3vw, 2.75rem); }
   .sig-profile, .sig-path-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(2rem, 5vw, 5rem); }
   .sig-scope { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2.5rem, 7vw, 7rem); align-items: start; }
   .sig-scope-stage { top: calc(50vh - min(15vw, 13rem)); width: min(100%, 26rem); margin: 0; }

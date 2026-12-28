@@ -87,7 +87,7 @@ export function SectionRenderer({
       case 'services':
         return <SignatureServices data={safe} locale={locale} />;
       case 'qualifications':
-        return <SignatureQualifications data={safe} />;
+        return <SignatureQualifications data={safe} locale={locale} />;
       case 'experience':
         return <SignatureExperience data={safe} />;
       case 'chambers':

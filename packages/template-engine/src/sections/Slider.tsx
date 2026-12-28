@@ -14,7 +14,7 @@ import {
 import { ArrowLeftIcon, ArrowRightIcon } from '../icons';
 
 /** How many slides fit at once is decided per kind in site.css (`.ds-slider[data-kind]`). */
-export type SliderKind = 'focus' | 'stories' | 'videos' | 'guides' | 'gallery' | 'posts' | 'services' | 'chambers';
+export type SliderKind = 'focus' | 'stories' | 'videos' | 'guides' | 'gallery' | 'posts' | 'services' | 'chambers' | 'qualifications';
 
 /**
  * Horizontal slider built on native scroll-snap, so touch swipe, trackpads and

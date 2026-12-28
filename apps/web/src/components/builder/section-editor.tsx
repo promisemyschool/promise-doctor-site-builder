@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { HeroEditor, SelectField } from './hero-editor';
+import { ImagePicker } from './image-picker';
 
 type Obj = Record<string, unknown>;
 
@@ -40,43 +41,6 @@ const SECTION_ANCHORS = [
   '#faq',
   '#cta',
 ];
-
-function ImageUploadField({
-  value,
-  uploading,
-  onUpload,
-  onClear,
-}: {
-  value: string;
-  uploading: boolean;
-  onUpload: (file: File | undefined) => void;
-  onClear: () => void;
-}) {
-  return (
-    <div className="space-y-2">
-      {value ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={value} alt="" className="h-24 w-full rounded-lg object-cover" />
-      ) : (
-        <p className="text-xs text-slate-500">Empty uses the selected template image.</p>
-      )}
-      <Input
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif"
-        disabled={uploading}
-        onChange={(e) => {
-          onUpload(e.target.files?.[0]);
-          e.currentTarget.value = '';
-        }}
-      />
-      {value ? (
-        <Button type="button" variant="outline" size="sm" onClick={onClear}>
-          Remove image
-        </Button>
-      ) : null}
-    </div>
-  );
-}
 
 let hrefListId = 0;
 
@@ -184,14 +148,7 @@ function FieldInput({
       return (
         <div>
           {labelEl}
-          <ImageUploadField
-            value={String(value ?? '')}
-            uploading={ctx.uploading}
-            onUpload={(file) => {
-              if (file) void ctx.onUpload(file).then(onChange);
-            }}
-            onClear={() => onChange('')}
-          />
+          <ImagePicker value={String(value ?? '')} onChange={onChange} />
           {help}
         </div>
       );
