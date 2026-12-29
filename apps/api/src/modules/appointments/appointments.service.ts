@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -131,7 +132,17 @@ export class AppointmentsService {
     }
 
     // Requests and upcoming read soonest-first; everything else newest-first.
-    const soonestFirst = tab === 'requests' || tab === 'upcoming';
+    const owner = user.roles.includes('DOCTOR_OWNER');
+    if (query.desk === 'true') {
+      qb.andWhere('a.status IN (:...deskStatuses)', { deskStatuses: [AppointmentStatus.ACCEPTED, AppointmentStatus.COMPLETED] });
+      if (!owner) {
+        qb.andWhere(
+          'EXISTS (SELECT 1 FROM appointment_desk_chambers d WHERE d.chamber_id = a.chamber_id AND d.member_id = :memberId)',
+          { memberId: ctx.membershipId },
+        );
+      }
+    }
+    const soonestFirst = query.desk === 'true' || tab === 'requests' || tab === 'upcoming';
     const dir = soonestFirst ? 'ASC' : 'DESC';
     // Property names: with skip/take, TypeORM rejects column names here.
     qb.orderBy('a.scheduledDate', dir)
@@ -140,7 +151,21 @@ export class AppointmentsService {
       .take(pageSize);
 
     const [items, total] = await qb.getManyAndCount();
-    return { items, total, page, pageSize };
+    const queue = items.length ? await this.dataSource.query<{
+      appointment_id: string; serial: number; state: string;
+    }[]>(
+      `SELECT q.appointment_id, q.serial, q.state
+       FROM appointment_queue q JOIN appointments a ON a.id = q.appointment_id
+       WHERE a.id = ANY($1::uuid[]) AND a.tenant_id = $2
+       AND a.status IN ('ACCEPTED', 'COMPLETED')
+       AND a.scheduled_date = q.day AND a.chamber_id = q.chamber_id
+       AND ($3::boolean OR EXISTS (
+         SELECT 1 FROM appointment_desk_chambers d WHERE d.member_id = $4 AND d.chamber_id = a.chamber_id
+       ))`,
+      [items.map((item) => item.id), ctx.tenantId, owner, ctx.membershipId],
+    ) : [];
+    const byAppointment = new Map(queue.map(({ appointment_id, ...entry }) => [appointment_id, entry]));
+    return { items: items.map((item) => ({ ...item, queue: byAppointment.get(item.id) ?? null })), total, page, pageSize };
   }
 
   async summary(user: AuthUser) {
@@ -231,6 +256,23 @@ export class AppointmentsService {
       });
       if (!chamber) throw new BadRequestException('Invalid chamber');
 
+      if (dto.allowExtra && !user.roles.includes('DOCTOR_OWNER')) {
+        throw new ForbiddenException('Only the doctor may approve an extra booking.');
+      }
+      if (dto.visitKind !== undefined && !dto.allowExtra) {
+        const weekday = new Date(dto.scheduledDate + 'T00:00:00Z').getUTCDay();
+        const schedule = await manager.findOneBy(ChamberSchedule, { chamberId: chamber.id, dayOfWeek: weekday });
+        const closed = !schedule || schedule.isClosed || chamber.closedDates?.includes(dto.scheduledDate);
+        const taken = chamber.dailyLimit ? await manager.countBy(Appointment, {
+          chamberId: chamber.id,
+          scheduledDate: dto.scheduledDate,
+          status: Not(In([AppointmentStatus.REJECTED, AppointmentStatus.CANCELLED])),
+        }) : 0;
+        if (closed || (chamber.dailyLimit && taken >= chamber.dailyLimit)) {
+          throw new ConflictException('The chamber is closed or full. The doctor can approve an extra booking.');
+        }
+      }
+
       const clash = await manager
         .createQueryBuilder(Appointment, 'a')
         .where('a.chamber_id = :chamberId', { chamberId: dto.chamberId })
@@ -258,6 +300,7 @@ export class AppointmentsService {
             chamber.appointmentDurationMinutes || 30,
           ),
           status: AppointmentStatus.ACCEPTED,
+          visitKind: dto.visitKind ?? null,
           notes: dto.notes ?? null,
         }),
       );
@@ -267,7 +310,7 @@ export class AppointmentsService {
           fromStatus: null,
           toStatus: AppointmentStatus.ACCEPTED,
           changedByUserId: user.id,
-          note: 'Added by doctor',
+          note: dto.allowExtra ? 'Extra booking approved by doctor' : 'Added from the appointment desk',
         }),
       );
       return appointment;
@@ -481,6 +524,7 @@ export class AppointmentsService {
     const updated = await this.dataSource.transaction(async (manager) => {
       const appointment = await manager.findOne(Appointment, {
         where: { id, tenantId: ctx.tenantId },
+        lock: { mode: 'pessimistic_write' },
       });
       if (!appointment) throw new NotFoundException('Appointment not found');
 
@@ -493,6 +537,18 @@ export class AppointmentsService {
       Object.assign(appointment, patch ?? {});
       appointment.status = toStatus;
       await manager.save(appointment);
+      if (toStatus === AppointmentStatus.COMPLETED) {
+        await manager.query(
+          `WITH updated AS (
+             UPDATE appointment_queue SET state = 'SEEN'
+             WHERE appointment_id = $1 AND chamber_id = $2 AND day = $3 AND state <> 'SEEN'
+             RETURNING appointment_id, chamber_id, day
+           )
+           INSERT INTO appointment_queue_events (appointment_id, chamber_id, day, state, actor_id)
+           SELECT appointment_id, chamber_id, day, 'SEEN', $4 FROM updated`,
+          [appointment.id, appointment.chamberId, appointment.scheduledDate, user.id],
+        );
+      }
 
       await manager.save(
         manager.create(AppointmentStatusHistory, {

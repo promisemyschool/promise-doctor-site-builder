@@ -1,0 +1,1 @@
+ALTER TABLE "Doctor" ADD COLUMN "engine" TEXT NOT NULL DEFAULT 'local';

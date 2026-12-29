@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "build": "echo \"ui is source-consumed\"",
+    "build": "node init && echo \"ui is source-consumed\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "echo \"no lint configured\"",
     "test": "echo \"no tests\""

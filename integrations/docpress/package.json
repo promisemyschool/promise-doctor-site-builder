@@ -1,0 +1,9 @@
+{
+  "name": "doctorpages-prescriptions",
+  "private": true,
+  "scripts": {
+    "build:shared": "node init && pnpm --filter @docpress/shared build",
+    "build": "node init && pnpm build:shared && pnpm --filter @docpress/api build && pnpm --filter @docpress/web build",
+    "test": "pnpm build:shared && pnpm --filter @docpress/api test"
+  }
+}

@@ -62,6 +62,9 @@ export class Appointment {
   })
   status!: AppointmentStatus;
 
+  @Column({ name: 'visit_kind', type: 'text', nullable: true })
+  visitKind!: 'NEW' | 'FOLLOW_UP' | null;
+
   @Column({ type: 'text', nullable: true })
   notes!: string | null;
 

@@ -35,6 +35,7 @@ const nav = [
   { href: '/dashboard/services', label: 'Services', icon: Stethoscope },
   { href: '/dashboard/appointments', label: 'Appointments', icon: CalendarDays },
   { href: '/dashboard/patients', label: 'Patients', icon: Users },
+  { href: '/dashboard/prescriptions', label: 'Prescriptions', icon: FileText },
   { href: '/dashboard/blog', label: 'Blog', icon: FileText },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/dashboard/billing', label: 'Services & billing', icon: CreditCard },

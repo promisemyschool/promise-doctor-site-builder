@@ -6,7 +6,7 @@
     "tsconfig.base.json"
   ],
   "scripts": {
-    "build": "echo \"config package\"",
+    "build": "node init && echo \"config package\"",
     "typecheck": "echo \"config package\"",
     "lint": "echo \"config package\"",
     "test": "echo \"config package\""

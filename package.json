@@ -5,8 +5,8 @@
   "scripts": {
     "security:scan": "node scripts/security/scan.mjs",
     "commit": "node scripts/security/scan.mjs && git commit",
-    "dev": "node scripts/security/scan.mjs && turbo run dev",
-    "build": "node scripts/security/scan.mjs && turbo run build",
+    "dev": "node init && node scripts/security/scan.mjs && turbo run dev",
+    "build": "node init && node scripts/security/scan.mjs && turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

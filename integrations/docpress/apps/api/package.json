@@ -1,0 +1,46 @@
+{
+  "name": "@docpress/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node init && prisma generate && tsc -p .",
+    "start": "node init && pnpm build && node --env-file=.env dist/main.js",
+    "start:prod": "node init && node dist/main.js",
+    "db:migrate": "node --env-file=.env ../../node_modules/prisma/build/index.js migrate deploy",
+    "admin": "node --env-file=.env dist/admin.js",
+    "test": "pnpm build && node --env-file=.env --test --test-concurrency=2 test/e2e.test.mjs test/engines.test.mjs test/catalog.test.mjs && TEST_LOCKED=1 node --env-file=.env --test test/e2e.test.mjs"
+  },
+  "dependencies": {
+    "@docpress/shared": "workspace:*",
+    "@google/genai": "^1.0.0",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/platform-socket.io": "^11.0.0",
+    "@nestjs/websockets": "^11.0.0",
+    "@prisma/client": "^6.0.0",
+    "bcryptjs": "^3.0.0",
+    "compression": "^1.8.2",
+    "helmet": "^9.0.0",
+    "jose": "^5.10.0",
+    "jsonwebtoken": "^9.0.0",
+    "multer": "^2.0.0",
+    "nodemailer": "^11.1.0",
+    "reflect-metadata": "^0.2.0",
+    "rxjs": "^7.8.0",
+    "sherpa-onnx-node": "^2.0.4",
+    "socket.io": "^4.8.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/compression": "^1.8.1",
+    "@types/express": "^5.0.0",
+    "@types/jsonwebtoken": "^9.0.0",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.2",
+    "prisma": "^6.0.0",
+    "socket.io-client": "^4.8.0",
+    "typescript": "^5.9.0"
+  }
+}

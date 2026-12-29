@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsEmail,
   IsIn,
   IsInt,
@@ -73,7 +74,15 @@ export class StatusNoteDto {
   note?: string;
 }
 
-export class CreateManualAppointmentDto extends CreatePublicAppointmentDto {}
+export class CreateManualAppointmentDto extends CreatePublicAppointmentDto {
+  @IsOptional()
+  @IsIn(['NEW', 'FOLLOW_UP'])
+  visitKind?: 'NEW' | 'FOLLOW_UP';
+
+  @IsOptional()
+  @IsBoolean()
+  allowExtra?: boolean;
+}
 
 export const APPOINTMENT_TABS = [
   'requests',
@@ -84,6 +93,10 @@ export const APPOINTMENT_TABS = [
 export type AppointmentTab = (typeof APPOINTMENT_TABS)[number];
 
 export class ListAppointmentsQueryDto {
+  @IsOptional()
+  @IsIn(['true'])
+  desk?: 'true';
+
   @ApiPropertyOptional({ enum: APPOINTMENT_TABS })
   @IsOptional()
   @IsIn(APPOINTMENT_TABS as unknown as string[])

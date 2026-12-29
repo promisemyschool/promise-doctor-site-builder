@@ -1,6 +1,9 @@
 'use client';
 
+import Link from 'next/link';
+import { useMe } from '@/lib/use-me';
 import { useT } from '@/lib/i18n';
+import { DeskAssignments } from './desk-assignments';
 import { WeekView } from './week-view';
 import { useEffect, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -8,7 +11,7 @@ import { apiFetch } from '@/lib/api';
 import { downloadCsv, toCsv } from '@/lib/csv';
 import { formatDateTime } from '@/lib/format';
 import { errorMessage, useFeedback } from '@/components/feedback';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,6 +25,9 @@ type Appointment = {
   scheduledDate?: string;
   startTime?: string;
   notes?: string | null;
+  queue?: { serial: number; state: string } | null;
+  chamberId?: string;
+  visitKind?: 'NEW' | 'FOLLOW_UP' | null;
   chamber?: { name?: string } | null;
 };
 
@@ -57,7 +63,16 @@ type Panel = { id: string; kind: 'reschedule' | 'reject' } | null;
 export default function AppointmentsPage() {
   const qc = useQueryClient();
   const feedback = useFeedback();
+  const { data: me } = useMe();
+  const owner = me?.roles.includes('DOCTOR_OWNER') === true;
   const tr = useT();
+  const [desk, setDesk] = useState(false);
+  const [assignments, setAssignments] = useState(false);
+  const deskAccess = useQuery({
+    queryKey: ['appointment-desk-access', me?.id],
+    enabled: !!me && !owner,
+    queryFn: () => apiFetch<string[]>('/prescriptions/desk/access'),
+  });
   const [week, setWeek] = useState(false);
   const [tab, setTab] = useState<Tab>('requests');
   const [from, setFrom] = useState('');
@@ -78,6 +93,8 @@ export default function AppointmentsPage() {
     scheduledDate: '',
     startTime: '',
     notes: '',
+    visitKind: 'NEW',
+    allowExtra: false,
   });
 
   useEffect(() => {
@@ -99,6 +116,7 @@ export default function AppointmentsPage() {
     page: String(page),
     pageSize: String(PAGE_SIZE),
   });
+  if (desk) params.set('desk', 'true');
   if (from) params.set('from', from);
   if (to) params.set('to', to);
   if (chamberId) params.set('chamberId', chamberId);
@@ -110,10 +128,26 @@ export default function AppointmentsPage() {
     placeholderData: keepPreviousData,
   });
 
+  const next = useQuery({
+    queryKey: ['appointment-desk-next', chamberId],
+    enabled: owner && desk,
+    queryFn: () => apiFetch<{ id: string; patientName: string; serial: number } | null>(
+      '/prescriptions/desk/next' + (chamberId ? '?chamberId=' + encodeURIComponent(chamberId) : ''),
+    ),
+    refetchInterval: 20_000,
+  });
   const refresh = () => {
+    qc.invalidateQueries({ queryKey: ['appointment-desk-next'] });
     qc.invalidateQueries({ queryKey: ['appointments'] });
     qc.invalidateQueries({ queryKey: ['appointments-summary'] });
   };
+
+  const queueMutation = useMutation({
+    mutationFn: ({ id, state }: { id: string; state: string }) =>
+      apiFetch('/prescriptions/queue/' + id, { method: 'POST', body: JSON.stringify({ state }) }),
+    onSuccess: refresh,
+    onError: (error) => feedback.error(errorMessage(error)),
+  });
 
   const actionMutation = useMutation({
     mutationFn: ({
@@ -171,7 +205,7 @@ export default function AppointmentsPage() {
       }),
     onSuccess: () => {
       setAdding(false);
-      setManual({ chamberId: '', patientName: '', patientPhone: '', scheduledDate: '', startTime: '', notes: '' });
+      setManual({ chamberId: '', patientName: '', patientPhone: '', scheduledDate: '', startTime: '', notes: '', visitKind: 'NEW', allowExtra: false });
       refresh();
       feedback.success('Appointment added.');
     },
@@ -239,6 +273,17 @@ export default function AppointmentsPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
+          <Button variant={desk ? 'primary' : 'outline'} aria-pressed={desk} onClick={() => {
+            setDesk(!desk);
+            setWeek(false);
+            setTab(desk ? 'requests' : 'all');
+            setFrom(desk ? '' : today);
+            setTo(desk ? '' : today);
+            setPage(1);
+          }}>Appointment desk</Button>
+          {owner && desk && <Button variant="outline" onClick={() => setAssignments(!assignments)}>
+            Chamber access
+          </Button>}
           <Button variant={week ? 'primary' : 'outline'} aria-pressed={week} onClick={() => setWeek((v) => !v)}>
             {tr('Week')}
           </Button>
@@ -252,6 +297,13 @@ export default function AppointmentsPage() {
         </div>
       </div>
 
+      {owner && desk && next.data && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-white p-4">
+          <p className="font-medium">Next today · {next.data.serial}. {next.data.patientName}</p>
+          <Link className={buttonClass('primary', 'sm')} href={'/dashboard/prescriptions?appointment=' + next.data.id}>Call next</Link>
+        </div>
+      )}
+      {owner && desk && assignments && <DeskAssignments chambers={chambers} />}
       {adding ? (
         <Card>
           <CardHeader>
@@ -306,6 +358,19 @@ export default function AppointmentsPage() {
                   />
                 </div>
               </div>
+              <label className="flex items-center gap-2 text-sm">
+                Visit type
+                <select value={manual.visitKind} className="rounded-md border p-1"
+                  onChange={(event) => setManual({ ...manual, visitKind: event.target.value })}>
+                  <option value="NEW">New patient</option>
+                  <option value="FOLLOW_UP">Follow-up</option>
+                </select>
+              </label>
+              {owner && <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={manual.allowExtra}
+                  onChange={(event) => setManual({ ...manual, allowExtra: event.target.checked })} />
+                Approve an extra booking on a closed or full day
+              </label>}
               <div className="md:col-span-2">
                 <Label className="mb-1 block">Notes (optional)</Label>
                 <Input
@@ -473,6 +538,12 @@ export default function AppointmentsPage() {
                       {a.chamber?.name ? (
                         <p className="text-sm text-slate-500">{a.chamber.name}</p>
                       ) : null}
+                      {a.visitKind && <p className="mt-1 text-sm text-slate-600">
+                        {a.visitKind === 'NEW' ? 'New patient' : 'Follow-up'}
+                      </p>}
+                      {a.queue && <p className="mt-2 text-sm text-teal-800">
+                        Serial {a.queue.serial} · {a.queue.state.replaceAll('_', ' ').toLowerCase()}
+                      </p>}
                       {a.notes ? <p className="mt-2 text-sm text-slate-600">{a.notes}</p> : null}
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -485,6 +556,22 @@ export default function AppointmentsPage() {
                           {tr('Accept')}
                         </Button>
                       ) : null}
+                      {owner && ['ACCEPTED', 'COMPLETED'].includes(a.status) && (
+                        <Link className={buttonClass('outline', 'sm')}
+                          href={'/dashboard/prescriptions?appointment=' + a.id}>Start or open visit</Link>
+                      )}
+                      {a.status === 'ACCEPTED' && (owner || (a.chamberId && deskAccess.data?.includes(a.chamberId))) && (
+                        <select aria-label="Queue status" value={a.queue?.state ?? ''}
+                          disabled={queueMutation.isPending}
+                          onChange={(event) => queueMutation.mutate({ id: a.id, state: event.target.value })}
+                          className="rounded-md border border-slate-300 bg-white px-2 text-sm">
+                          <option value="" disabled>Queue status</option>
+                          <option value="WAITING">Waiting</option>
+                          {(owner || a.queue?.state === 'WITH_DOCTOR') && <option value="WITH_DOCTOR" disabled={!owner}>With doctor</option>}
+                          {(owner || a.queue?.state === 'SEEN') && <option value="SEEN" disabled={!owner}>Seen</option>}
+                          <option value="ABSENT">Absent</option>
+                        </select>
+                      )}
                       {canComplete ? (
                         <Button
                           size="sm"

@@ -1,0 +1,302 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Doctor {
+  id             String        @id @default(uuid())
+  email          String?       @unique
+  emailVerified  Boolean       @default(false)
+  mobile         String?       @unique
+  googleId       String?       @unique
+  passwordHash   String?
+  /// Speech engine: "local" (free, on this server) or "gemini".
+  engine         String        @default("local")
+  tokenVersion   Int           @default(0)
+  name           String
+  qualifications String        @default("")
+  specialty      String        @default("")
+  bmdc           String        @default("")
+  phone          String        @default("")
+  /// The chamber the doctor is working in. Stays until changed. An id that no longer exists means the first chamber.
+  chamberId      String?
+  createdAt      DateTime      @default(now())
+  patients       Patient[]
+  sessions       Session[]
+  settings       Settings?
+  templates      Template[]
+  deliveries     Delivery[]
+  voice          VoiceProfile?
+  assistants     Assistant[]
+  appointments   Appointment[]
+  chambers       Chamber[]
+  items          DoctorItem[]
+}
+
+/// A place where the doctor sees patients, with its own hours and serial numbers.
+model Chamber {
+  id           String        @id @default(uuid())
+  doctorId     String
+  doctor       Doctor        @relation(fields: [doctorId], references: [id])
+  name         String        @default("")
+  address      String        @default("")
+  phone        String        @default("")
+  /// Hours, used for expected times and limits.
+  schedule     Json?
+  /// Removed by the doctor. Kept for past visits and bookings.
+  archived     Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  assistants   Assistant[]
+  appointments Appointment[]
+  sessions     Session[]
+
+  @@index([doctorId])
+}
+
+/// A test, advice or medicine that this doctor added or pinned.
+model DoctorItem {
+  id       String  @id @default(uuid())
+  doctorId String
+  doctor   Doctor  @relation(fields: [doctorId], references: [id])
+  /// medicine | test | advice
+  kind     String
+  /// What is written; for a medicine "brand|strength|form".
+  text     String
+  /// A pinned medicine with its dose.
+  data     Json?
+  /// Added by the doctor, so it can also be searched.
+  own      Boolean @default(false)
+  pinned   Boolean @default(false)
+
+  @@unique([doctorId, kind, text])
+}
+
+/// Test names copied from the connected catalogue.
+model CatalogTest {
+  sourceId String @id
+  name     String
+}
+
+/// State of the daily copy from the connected catalogue.
+model CatalogSync {
+  id        String    @id
+  okAt      DateTime?
+  triedAt   DateTime?
+  error     String    @default("")
+  medicines Int       @default(0)
+  tests     Int       @default(0)
+}
+
+/// How the doctor's voice sounds, as encrypted numbers. No recording is kept.
+model VoiceProfile {
+  doctorId  String   @id
+  doctor    Doctor   @relation(fields: [doctorId], references: [id])
+  prints    Bytes
+  samples   Int
+  updatedAt DateTime @updatedAt
+}
+
+/// Someone who books appointments in some of a doctor's chambers. Cannot open medical records.
+model Assistant {
+  id           String    @id @default(uuid())
+  doctorId     String
+  doctor       Doctor    @relation(fields: [doctorId], references: [id])
+  /// 01XXXXXXXXX. One number works for one doctor only.
+  mobile       String    @unique
+  chambers     Chamber[]
+  passwordHash String
+  tokenVersion Int       @default(0)
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+
+  @@index([doctorId])
+}
+
+model Appointment {
+  id        String   @id @default(uuid())
+  doctorId  String
+  doctor    Doctor   @relation(fields: [doctorId], references: [id])
+  chamberId String
+  chamber   Chamber  @relation(fields: [chamberId], references: [id])
+  /// Calendar day in Bangladesh, such as 2026-12-24.
+  day       String
+  serial    Int
+  name      String
+  phone     String   @default("")
+  age       Int?
+  gender    String   @default("")
+  kind      String   @default("NEW")
+  status    String   @default("BOOKED")
+  note      String   @default("")
+  bookedBy  String   @default("")
+  sessionId String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([chamberId, day, serial])
+  @@index([doctorId, day])
+  @@index([doctorId, phone])
+}
+
+/// Kept apart from Doctor so that it never leaks into profiles or prescription snapshots.
+model Settings {
+  doctorId String @id
+  doctor   Doctor @relation(fields: [doctorId], references: [id])
+  print    Json?
+  /// Mail and WhatsApp secrets inside are encrypted.
+  delivery Json?
+}
+
+model Patient {
+  id          String    @id @default(uuid())
+  doctorId    String
+  doctor      Doctor    @relation(fields: [doctorId], references: [id])
+  name        String
+  phone       String    @default("")
+  email       String    @default("")
+  age         Int?
+  gender      String    @default("")
+  weightKg    Float?
+  allergies   String    @default("")
+  conditions  String    @default("")
+  medications String    @default("")
+  createdAt   DateTime  @default(now())
+  sessions    Session[]
+
+  @@index([doctorId, name])
+  @@index([doctorId, createdAt])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Patient_name_trgm")
+}
+
+model Session {
+  id                String         @id @default(uuid())
+  doctorId          String
+  doctor            Doctor         @relation(fields: [doctorId], references: [id])
+  patientId         String?
+  patient           Patient?       @relation(fields: [patientId], references: [id])
+  chamberId         String?
+  chamber           Chamber?       @relation(fields: [chamberId], references: [id])
+  status            String         @default("OPEN")
+  recordingState    String         @default("IDLE")
+  recordingDeviceId String?
+  leaseExpiresAt    DateTime?
+  crmAppointmentId  String?
+  consentAt         DateTime?
+  summary           Json           @default("{}")
+  summaryApprovedAt DateTime?
+  summarizedAt      DateTime?
+  aiError           String         @default("")
+  createdAt         DateTime       @default(now())
+  chunks            Chunk[]
+  prescriptions     Prescription[]
+
+  @@index([doctorId, createdAt])
+  @@unique([doctorId, crmAppointmentId])
+}
+
+model Chunk {
+  id        String   @id @default(uuid())
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id])
+  clientId  String
+  seq       Int
+  mime      String
+  path      String
+  status    String   @default("PENDING")
+  text      String   @default("")
+  error     String   @default("")
+  createdAt DateTime @default(now())
+
+  @@unique([sessionId, clientId])
+  @@index([status, createdAt])
+}
+
+model Prescription {
+  id          String     @id @default(uuid())
+  sessionId   String
+  session     Session    @relation(fields: [sessionId], references: [id])
+  status      String     @default("DRAFT")
+  version     Int
+  revision    Int        @default(1)
+  content     Json
+  /// What was filled in from speech, so that an entry the doctor removed does not come back.
+  heard       Json       @default("{}")
+  snapshot    Json?
+  verifyCode  String     @unique
+  finalizedAt DateTime?
+  createdAt   DateTime   @default(now())
+  deliveries  Delivery[]
+
+  @@unique([sessionId, version])
+  @@index([finalizedAt])
+}
+
+model Template {
+  id        String   @id @default(uuid())
+  doctorId  String
+  doctor    Doctor   @relation(fields: [doctorId], references: [id])
+  name      String
+  content   Json
+  updatedAt DateTime @updatedAt
+
+  @@unique([doctorId, name])
+}
+
+/// Every attempt to send a prescription to a patient.
+model Delivery {
+  id             String       @id @default(uuid())
+  doctorId       String
+  doctor         Doctor       @relation(fields: [doctorId], references: [id])
+  prescriptionId String
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id])
+  channel        String
+  recipient      String
+  status         String
+  error          String       @default("")
+  createdAt      DateTime     @default(now())
+
+  @@index([prescriptionId, createdAt])
+  @@index([doctorId])
+}
+
+model Medicine {
+  id           String  @id @default(uuid())
+  brand        String
+  generic      String  @default("")
+  strength     String  @default("")
+  form         String  @default("")
+  manufacturer String  @default("")
+  isSample     Boolean @default(false)
+  // Null means a shared entry (seeded sample); otherwise private to the importing doctor.
+  doctorId     String?
+  /// Set for entries copied from the connected catalogue.
+  sourceId     String? @unique
+
+  @@index([doctorId])
+  @@index([brand])
+  @@index([brand(ops: raw("gin_trgm_ops"))], type: Gin, map: "Medicine_brand_trgm")
+  @@index([generic(ops: raw("gin_trgm_ops"))], type: Gin, map: "Medicine_generic_trgm")
+}
+
+model AuditLog {
+  id       String   @id @default(uuid())
+  doctorId String
+  deviceId String
+  action   String
+  entityId String
+  at       DateTime @default(now())
+}
+
+/// One-time codes and short-lived sign-in handoffs.
+model Code {
+  key       String   @id
+  hash      String
+  data      Json     @default("{}")
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}

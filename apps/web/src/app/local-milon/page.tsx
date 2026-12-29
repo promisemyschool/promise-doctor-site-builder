@@ -22,6 +22,7 @@ export default function LocalMilonPage() {
   return (
     <SiteRenderer model={{
       ...demo,
+      locale: demo.locale === 'bn' ? 'bn' : 'en',
       name: doctor.clinicName,
       doctorName: doctor.doctor.fullName,
       professionalTitle: doctor.doctor.professionalTitle,

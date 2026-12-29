@@ -10,6 +10,7 @@ import {
   standardSectionId,
 } from '@doctorsite/template-engine';
 import { SiteAnalytics } from '@/components/site-analytics';
+import { prescriptionSitePath, prescriptionWorkspaceForSite } from '@/lib/prescription-site-link';
 import { normalizeHost } from '@/lib/hosts';
 import { canonicalHost, canonicalRedirectHost, canonicalUrl, siteOrigin } from '@/lib/seo';
 import {
@@ -157,6 +158,13 @@ export default async function PublicSitePage({ params, searchParams }: Props) {
           </Link>
         )}
       />
+      {path === '/' && prescriptionWorkspaceForSite(host) && (
+        <div className="border-t border-slate-200 bg-white px-5 py-3 text-center text-sm">
+          <Link href={prescriptionSitePath} className="text-slate-700 underline underline-offset-4">
+            {model.locale === 'bn' ? 'ডাক্তারের লগইন' : 'Doctor sign-in'}
+          </Link>
+        </div>
+      )}
     </>
   );
 }

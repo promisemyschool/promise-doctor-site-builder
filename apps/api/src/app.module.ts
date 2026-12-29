@@ -30,6 +30,7 @@ import { PublicModule } from './modules/public/public.module';
 import { MediaModule } from './modules/media/media.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 
+import { PrescriptionsModule } from './modules/prescriptions/prescriptions.module';
 import { StaffModule } from './modules/staff/staff.module';
 
 @Module({
@@ -64,6 +65,7 @@ import { StaffModule } from './modules/staff/staff.module';
     SpecialtiesModule,
     AuditModule,
     StaffModule,
+    PrescriptionsModule,
     HealthModule,
     TemplatesModule,
     WebsitesModule,

@@ -1,0 +1,32 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "web-only",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@doctorsite/web",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "web-3210",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd apps/web && NEXT_PUBLIC_API_URL=http://localhost:4999/v1 API_URL=http://localhost:4999 INTERNAL_API_URL=http://localhost:4999/v1 node --require ./polyfill-localstorage.cjs ./node_modules/next/dist/bin/next dev --turbopack --port 3210"
+      ],
+      "port": 3210
+    }
+  ]
+}

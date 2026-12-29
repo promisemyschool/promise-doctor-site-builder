@@ -5,11 +5,17 @@ import {
   isPublicDoctorHost,
   normalizeHost,
 } from './lib/hosts';
+import { prescriptionSitePath, prescriptionWorkspaceForSite } from './lib/prescription-site-link';
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = normalizeHost(request.headers.get('host'));
   const authed = request.cookies.get('ds_auth')?.value === '1';
+
+  if (pathname === prescriptionSitePath && isPublicDoctorHost(host)) {
+    const workspace = prescriptionWorkspaceForSite(host);
+    if (workspace) return NextResponse.redirect(workspace);
+  }
 
   // Skip internal/public renderer paths, preview, and static assets
   const skipRewrite =
